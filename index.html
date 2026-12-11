@@ -57,7 +57,7 @@ button{font:inherit;color:inherit}
 #mv:not(.far) .hs:not(.on){opacity:0;pointer-events:none}
 .hs.on{background:var(--ember);opacity:1}.hs.on::before{background:#fff}
 #mv.pay .hs,#mv.feat .hs:not(.on){opacity:0!important;pointer-events:none}
-.hsnote{position:relative;z-index:3;grid-row:1;grid-column:1;align-self:end;justify-self:start;margin:0 0 92px max(5vw,16px);width:min(380px,calc(100% - 32px));background:rgba(15,15,17,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:16px 20px 18px;animation:noteIn .35s ease both}
+.hsnote{position:relative;z-index:3;grid-row:1;grid-column:1;align-self:end;justify-self:start;margin:0 0 92px max(5vw,16px);width:min(380px,calc(100% - 32px));background:none;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.55);animation:noteIn .35s ease both}
 .hsnote[hidden]{display:none}
 @keyframes noteIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .hsnote h3{font-size:26px}.hsnote p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#d8d4cd}.hsnote p:empty{display:none}
@@ -492,8 +492,8 @@ button{font:inherit;color:inherit}
   <div class="wrap">
     <div class="flyK">Try it now</div>
     <h2 id="flyH">Fly the <em>CX10</em></h2>
-    <p class="flyP">Fly the CX10 over the Sandhamn archipelago at dusk. Your computer is the DragonEye screen and your phone is the controller: scan the QR code, tilt to aim, tap a boat to track it.</p>
-    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div>
+    <p class="flyP">Fly the CX10 over the Sandhamn archipelago at dusk. Best on a computer, with your phone as the controller: scan the QR code, tilt the phone to aim, tap a boat to track it. It can also be played on just a phone.</p>
+    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div><div class="howto"><div><b>1</b><h4>Open on a computer</h4><p>Press <em>Fly the DragonEye</em>. A QR code appears on the screen.</p></div><div><b>2</b><h4>Scan it with your phone</h4><p>Open the link and press <em>Connect</em>. Your phone is now the controller.</p></div><div><b>3</b><h4>Fly, track, photograph</h4><p>Sticks fly the drone towards the crosshair, tilt the phone to aim, tap a boat, car or person to track it. Within 200 m, press the white button to score.</p></div></div><p class="alone">No computer? You can also fly on just your phone.</p>
   </div>
 </section>
 <script type="module" id="deFlySrc">
@@ -528,6 +528,7 @@ const CSS = `
 #defly .dfBar{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);padding:8px;background:rgba(10,12,14,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #defly .dfBar button{background:rgba(236,233,228,.09);border:0;color:#f2efe9;padding:9px 13px;min-height:40px;font:500 13px Poppins,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #defly .dfBar button:hover{background:rgba(193,72,41,.4)}
+#defly .dfBar button[hidden]{display:none}
 #defly .dfBar button[aria-pressed=true]{background:#c14829;color:#fff}
 #defly .dfBar label{display:flex;align-items:center;gap:8px;padding:0 6px;color:#cfcac3}
 #defly .dfBar input{width:150px;accent-color:#c14829}
@@ -551,7 +552,8 @@ const CSS = `
 #defly .dfPair b.code{display:block;font:700 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#db5c3d;margin:10px 0}
 #defly .dfPair button{margin-top:8px;background:rgba(236,233,228,.12);border:0;color:#fff;padding:9px 14px;font:500 13px Poppins,sans-serif;cursor:pointer}
 #defly .dfBar[hidden]{display:none}
-#defly .dfBar{bottom:66px}
+#defly .dfBar{bottom:14px}
+#defly .dfOpt[hidden]{display:none}
 #defly .dfOpt{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,12,14,.66);border:1px solid rgba(255,255,255,.25);color:#fff;padding:10px 22px;font:600 13px Poppins,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #defly .dfOpt[aria-expanded=true]{background:#c14829;border-color:#c14829}
 #defly .dfZoom{position:absolute;z-index:5;right:18px;top:210px;bottom:200px;width:46px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;cursor:ns-resize}
@@ -568,6 +570,24 @@ const CSS = `
 #defly.touch .dfOpt{bottom:10px;padding:8px 16px}#defly.touch .dfBar{bottom:56px;max-width:calc(100% - 320px)}
 #defly.touch .dfScore{top:44px;font-size:10px;padding:4px 10px}#defly.touch .dfScore b{font-size:13px}
 #defly.touch .dfRight{display:none}
+#defly .dfRotate{display:none;position:absolute;inset:0;z-index:20;background:#0d0d0e;align-items:center;justify-content:center;text-align:center}
+#defly .dfRotate>div{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px}#defly .dfRotate b{font:700 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}#defly .dfRotate span{color:#cfcac3;font-size:14px}
+@media (orientation:portrait){#defly.touch .dfRotate{display:flex}}
+#defly .dfMis,#defly .dfEnd{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(12,13,15,.94);border:1px solid rgba(255,255,255,.14);padding:20px 22px}
+#defly .dfMis[hidden],#defly .dfEnd[hidden],#defly .dfMB[hidden]{display:none}
+#defly .dfMis h3,#defly .dfEnd h3{margin:0 0 12px;font:700 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+#defly .mlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#defly .mlist button{text-align:left;background:rgba(236,233,228,.07);border:1px solid rgba(255,255,255,.1);color:#f2efe9;padding:12px 14px;cursor:pointer;font:400 12px/1.4 Poppins,sans-serif}
+#defly .mlist button:hover{background:rgba(193,72,41,.3);border-color:#c14829}
+#defly .mlist b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:3px;color:#fff}
+#defly .mlist i{font-style:normal;color:#db5c3d}
+#defly .cta{margin:14px 0 0;font-size:13px;color:#cfcac3}#defly .cta a{color:#fff;font-weight:600;text-decoration:none;border-bottom:2px solid #c14829}
+#defly .dfEnd .stars{font-size:38px;letter-spacing:6px;color:#db5c3d;margin:0 0 6px}#defly .dfEnd p{margin:0 0 6px;color:#cfcac3}
+#defly .dfEnd .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#defly .dfEnd .row button,#defly .dfEnd .row a{background:rgba(236,233,228,.12);border:0;color:#fff;padding:11px 16px;font:600 13px Poppins,sans-serif;cursor:pointer;text-decoration:none}
+#defly .dfEnd .row .hi{background:#c14829}
+#defly .dfMB{position:absolute;z-index:4;left:50%;top:56px;transform:translateX(-50%);background:rgba(193,72,41,.88);color:#fff;padding:6px 14px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.04em;white-space:nowrap}
+#defly.touch .dfMB{top:40px;font-size:10px;padding:4px 10px}
+@media(max-height:520px){#defly .mlist{grid-template-columns:1fr 1fr 1fr}#defly .mlist button{padding:8px 10px;font-size:11px}#defly .dfMis h3{font-size:22px;margin-bottom:8px}}
 #defly .dfMsg{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:rgba(10,12,14,.75);padding:8px 14px;font-size:14px;display:none;pointer-events:none}
 #defly.touch .dfBar{padding:5px;gap:5px}
 #defly.touch .dfBar button{padding:6px 9px;min-height:34px;font-size:12px}
@@ -576,7 +596,7 @@ const CSS = `
 #defly.touch .dfLeft,#defly.touch .dfRight{font-size:10px;padding:3px 8px;white-space:nowrap}
 #defly.touch .dfLeft{top:auto;bottom:0;left:0;right:0;text-align:center;background:rgba(0,0,0,.5)}
 #defly.touch .dfTop{display:none}#defly.touch .dfScore{top:8px;right:auto;left:50%;transform:translateX(-50%)}
-#defly.touch .dfStick{bottom:30px}#defly.touch .dfOpt{bottom:28px}#defly.touch .dfBar{bottom:74px}#defly.touch .dfShot{bottom:44px}
+#defly.touch .dfStick{bottom:30px}#defly.touch .dfBar{bottom:26px}#defly.touch .dfShot{bottom:44px}
 #defly.touch .dfLeft{left:12px}
 #defly.touch .dfCred{display:none}#defly.touch .dfTop{top:10px;left:12px}#defly.touch .dfTag{font-size:10px;padding:5px 8px}
 #defly.touch .dfX{top:8px;right:10px;width:42px;height:42px;font-size:26px}
@@ -600,7 +620,11 @@ async function open(o = {}) {
   <div class="dfTop"><div class="dfTag"><i>SIM</i>DragonEye 2 · simulated view · Sandhamn</div><div class="dfTag dfNet" hidden></div></div>
   <button class="dfX" aria-label="Close">×</button>
   <div class="dfMsg"></div>
+  <div class="dfRotate"><div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 14a9 9 0 0 0 6 7M21 10a9 9 0 0 0-6-7"/></svg><b>Turn your phone sideways</b><span>The DragonEye works in landscape</span></div></div>
   <div class="dfPair" hidden></div>
+  <div class="dfMB" hidden></div>
+  <div class="dfMis" hidden><h3>Choose a mission</h3><div class="mlist"></div><p class="cta">Like it? <a href="https://airolit.com" target="_blank" rel="noopener">Fly the real CX10 · airolit.com</a></p></div>
+  <div class="dfEnd" hidden></div>
   <div class="dfStick" style="left:22px"><i></i><span>Climb · turn</span></div>
   <div class="dfStick" style="right:22px"><i></i><span>Fly</span></div>
   <div class="dfZoom" aria-label="Zoom" role="slider" aria-valuemin="1" aria-valuemax="40" aria-valuenow="1"><b class="dfZ">1×</b><div class="dfRail"><i></i></div><span>ZOOM</span></div>
@@ -644,7 +668,8 @@ async function open(o = {}) {
   };
   on($('.dfX'), 'click', close);
   try { const r = root.requestFullscreen && root.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (e) { }
-  on(document, 'fullscreenchange', () => { if (!document.fullscreenElement && alive && fsWas) close(); if (document.fullscreenElement === root) fsWas = true; });
+  on(document, 'fullscreenchange', () => { if (!document.fullscreenElement && alive && fsWas && !matchMedia('(pointer: coarse)').matches) close(); if (document.fullscreenElement === root) fsWas = true; });
+  on(root, 'pointerdown', () => { if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement) { try { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (r && r.catch) r.catch(() => { }); } catch (e) { } try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } } }, true);
   let fsWas = false, renderer = null;
 
   try {
@@ -682,7 +707,7 @@ async function open(o = {}) {
   const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
   const ccam = new T3.PerspectiveCamera(55, 1, 0.3, 12000);
   const SUN = new T3.Vector3(-0.94, 0.09, 0.30).normalize();   // low evening sun in the west-south-west
-  scene.add(new T3.HemisphereLight(0xd9a882, 0x3a2c20, 1.35));
+  const hemi = new T3.HemisphereLight(0xd9a882, 0x3a2c20, 1.35); scene.add(hemi);
   const sunL = new T3.DirectionalLight(0xff9440, 2.9); sunL.position.copy(SUN).multiplyScalar(1000); scene.add(sunL);
 
   // thermal: shared uniforms; one small shader for everything
@@ -708,13 +733,16 @@ async function open(o = {}) {
    vT=0.;
    #endif
    vec4 mv=viewMatrix*w;vDist=-mv.z;gl_Position=projectionMatrix*mv;}`;
-  const IRF = PAL + `uniform float uT,uTime,uAmb,uFar;uniform vec3 uSun;uniform sampler2D uTex;varying vec2 vUv;varying float vDist;varying vec3 vN;varying float vT;
+  const IRF = PAL + `uniform float uT,uTime,uAmb,uFar;uniform vec3 uSun;uniform sampler2D uTex,uAlpha;varying vec2 vUv;varying float vDist;varying vec3 vN;varying float vT;
    void main(){float T=uT;
    #ifdef USE_TEX
    T=texture2D(uTex,vUv).r;
    #endif
    #ifdef USE_ATTR
    T=vT;
+   #endif
+   #ifdef USE_ALPHA
+   if(texture2D(uAlpha,vUv).a<.5)discard;
    #endif
    T+=.07*max(dot(normalize(vN),uSun),0.);
    T=mix(T,uAmb,smoothstep(0.,uFar,vDist)*.6);
@@ -723,11 +751,11 @@ async function open(o = {}) {
   const irCache = new Map();
   const irMat = (t, opts = {}) => {
     const k = t + (opts.tex ? 'tex' : '') + (opts.attr ? 'attr' : '') + (opts.side || '');
-    if (!opts.tex && irCache.has(k)) return irCache.get(k);
+    if (!opts.tex && !opts.alpha && irCache.has(k)) return irCache.get(k);
     const m = new T3.ShaderMaterial({ vertexShader: IRV, fragmentShader: IRF, side: opts.side || T3.FrontSide,
-      defines: Object.assign({}, opts.tex ? { USE_TEX: '' } : {}, opts.attr ? { USE_ATTR: '' } : {}),
-      uniforms: { ...U, uT: { value: t }, uTex: { value: opts.tex || null } } });
-    if (!opts.tex) irCache.set(k, m); return m;
+      defines: Object.assign({}, opts.tex ? { USE_TEX: '' } : {}, opts.attr ? { USE_ATTR: '' } : {}, opts.alpha ? { USE_ALPHA: '' } : {}),
+      uniforms: { ...U, uT: { value: t }, uTex: { value: opts.tex || null }, uAlpha: { value: opts.alpha || null } } });
+    if (!opts.tex && !opts.alpha) irCache.set(k, m); return m;
   };
   const swaps = []; // [obj, eoMaterial, irMaterial]
   const dual = (obj, eo, ir) => { obj.material = eo; swaps.push([obj, eo, ir]); return obj; };
@@ -736,14 +764,26 @@ async function open(o = {}) {
   scene.fog = FOG_EO;
 
   // sky dome
-  const skyEO = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false, uniforms: { uSun: U.uSun },
+  const uNight = { value: 0 };
+  const skyEO = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false, uniforms: { uSun: U.uSun, uNight, uTime: U.uTime },
     vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform vec3 uSun;varying vec3 vD;void main(){float h=max(vD.y,0.);float w=pow(max(dot(normalize(vD.xz+1e-4),normalize(uSun.xz)),0.),2.);
+    fragmentShader: `uniform vec3 uSun;uniform float uNight,uTime;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+      float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.004,-t*.004);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}
+      void main(){float h=max(vD.y,0.);float w=pow(max(dot(normalize(vD.xz+1e-4),normalize(uSun.xz)),0.),2.);
       vec3 hz=mix(vec3(.80,.56,.38),vec3(1.,.70,.42),w),zn=vec3(.30,.27,.30);
-      vec3 c=mix(hz,zn,pow(h,.42));float s=max(dot(vD,uSun),0.);c+=vec3(1.,.55,.22)*(pow(s,5.)*.45+pow(s,90.)*.7)+vec3(1.,.85,.6)*pow(s,900.)*6.;if(vD.y<0.)c=hz*.8;gl_FragColor=vec4(c,1.);}` });
+      vec3 c=mix(hz,zn,pow(h,.42));float s=max(dot(vD,uSun),0.);c+=vec3(1.,.55,.22)*(pow(s,5.)*.45+pow(s,90.)*.7)+vec3(1.,.85,.6)*pow(s,900.)*6.;if(vD.y<0.)c=hz*.8;
+      {vec3 d=normalize(vD);float cl=cloud(d,uTime),th=cloud(d+vec3(uSun.x,0.,uSun.z)*.012,uTime);float sd=pow(max(dot(normalize(d.xz+1e-4),normalize(uSun.xz)),0.),2.);
+       vec3 lit=mix(vec3(.95,.62,.45),vec3(1.,.72,.42),sd)*(1.15-th*.55)+vec3(1.,.6,.3)*pow(max(dot(d,uSun),0.),6.)*(1.-th)*1.4;vec3 dark=vec3(.42,.32,.32);
+       c=mix(c,mix(dark,lit,.35+.65*(1.-th)),cl*.92);}
+      c=mix(c,vec3(.012,.016,.03)+vec3(.05,.03,.02)*pow(1.-h,8.),uNight);gl_FragColor=vec4(c,1.);}` });
   const skyIR = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { ...U },
     vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: PAL + `uniform float uTime;varying vec3 vD;void main(){float t=mix(.2,.03,pow(max(vD.y,0.),.4));t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.03;gl_FragColor=vec4(pal(agc(t)),1.);}` });
+    fragmentShader: PAL + `uniform float uTime;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+      float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.004,-t*.004);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}void main(){float t=mix(.2,.03,pow(max(vD.y,0.),.4));t=mix(t,.17,cloud(normalize(vD),uTime));t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.03;gl_FragColor=vec4(pal(agc(t)),1.);}` });
   const sky = dual(new T3.Mesh(new T3.SphereGeometry(10000, 32, 16), skyEO), skyEO, skyIR); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
   // ---------- terrain ----------
@@ -754,12 +794,34 @@ async function open(o = {}) {
   colTex.colorSpace = T3.SRGBColorSpace; colTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const tg = new T3.PlaneGeometry(S, S, N - 1, N - 1); tg.rotateX(-Math.PI / 2);
   { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, HT[i]); tg.computeVertexNormals(); }
-  const terrain = dual(new T3.Mesh(tg), new T3.MeshLambertMaterial({ map: colTex }), irMat(0, { tex: tmpTex })); scene.add(terrain);
+  const terrEO = new T3.MeshLambertMaterial({ map: colTex });
+  terrEO.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;varying vec3 vWn;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vWp;varying vec3 vWn;
+      float th2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float tvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th2(i),th2(i+vec2(1,0)),f.x),mix(th2(i+vec2(0,1)),th2(i+1.),f.x),f.y);}
+      float tfb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*tvn(p);p=p*2.1+3.1;a*=.5;}return s;}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { vec2 q=vWp.xz;float n1=tfb(q*.09),n2=tfb(q*.6),n3=tvn(q*2.7);
+        diffuseColor.rgb*=.78+.42*n1*(.7+.6*n2);
+        float slope=1.-clamp(vWn.y,0.,1.);
+        float shore=(1.-smoothstep(.4,2.6+2.2*n1,vWp.y))*smoothstep(-.6,.15,vWp.y);
+        float rock=clamp(max(shore,smoothstep(.22,.42,slope+n2*.15)),0.,1.);
+        vec3 gran=mix(vec3(.40,.35,.34),vec3(.56,.49,.47),n2)*(.8+.35*n3);
+        float crack=smoothstep(.035,0.,abs(tvn(q*.35+n2*1.6)-.5))*.55;gran*=1.-crack;
+        gran=mix(gran,vec3(.16,.15,.13),smoothstep(.3,-.1,vWp.y)*.8);
+        diffuseColor.rgb=mix(diffuseColor.rgb,gran,rock*.85); }`);
+  };
+  const terrain = dual(new T3.Mesh(tg), terrEO, irMat(0, { tex: tmpTex })); scene.add(terrain);
   const floorEO = new T3.MeshBasicMaterial({ color: 0x0b1a1e });
   const floor = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8).rotateX(-Math.PI / 2), floorEO), floorEO, irMat(.2)); floor.position.y = -22; scene.add(floor);
 
-  // water
-  const waterU = { uWind, uTime: U.uTime, uSun: U.uSun, uCam: { value: new T3.Vector3() }, uFogC: { value: FOG_EO.color }, uFogN: { value: FOG_EO.near }, uFogF: { value: FOG_EO.far }, uPal: U.uPal };
+  // water: depth below the surface (0-6 m) for shallow colour and foam at the shore
+  const depthTex = (() => { const d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, -HT[i] / 6 * 255)); d[i * 4] = v; d[i * 4 + 3] = 255; }
+    const tx = new T3.DataTexture(d, N, N, T3.RGBAFormat); tx.magFilter = tx.minFilter = T3.LinearFilter; tx.flipY = false; tx.needsUpdate = true; return tx; })();
+  const waterU = { uDep: { value: depthTex }, uS: { value: S }, uNight, uWind, uTime: U.uTime, uSun: U.uSun, uCam: { value: new T3.Vector3() }, uFogC: { value: FOG_EO.color }, uFogN: { value: FOG_EO.near }, uFogF: { value: FOG_EO.far }, uPal: U.uPal };
   const WV = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
   const WN = `uniform float uTime;uniform vec2 uWind;vec3 wn(vec2 p,float d){float t=uTime;p-=uWind*t*1.6;float h1=clamp(1.-d/220.,0.,1.),h2=clamp(1.-d/600.,0.,1.),h3=clamp(1.-d/1800.,0.,1.);
      vec2 q=p+vec2(sin(p.y*.013+t*.05)*35.,cos(p.x*.011-t*.04)*35.);
@@ -769,12 +831,21 @@ async function open(o = {}) {
        +h3*.05*sin(q.y*.067+q.x*.081+t*.7);
      return normalize(vec3(dx*.28,1.,dz*.28));}`;
   const waterEO = new T3.ShaderMaterial({ transparent: true, uniforms: waterU, vertexShader: WV,
-    fragmentShader: WN + `uniform vec3 uSun,uCam,uFogC;uniform float uFogN,uFogF;varying vec3 vW;void main(){
+    fragmentShader: WN + `uniform vec3 uSun,uCam,uFogC;uniform float uFogN,uFogF,uNight,uS;uniform sampler2D uDep;varying vec3 vW;
+     float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+     float wvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y);}
+     void main(){
      float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);
      float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 rf=reflect(-v,n);float w=pow(max(dot(normalize(rf.xz+1e-4),normalize(uSun.xz)),0.),3.);
      vec3 deep=vec3(.075,.06,.055),skyc=mix(vec3(.62,.46,.34),vec3(1.,.66,.36),w);
-     vec3 c=mix(deep,skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
-     float a=mix(.86,.99,fr);c=mix(c,uFogC,smoothstep(uFogN,uFogF,d));gl_FragColor=vec4(c,a);}` });
+     skyc=mix(skyc,vec3(.02,.025,.04),uNight);vec3 c=mix(deep*(1.-.7*uNight),skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(1.-uNight)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
+     vec2 tuv=(vW.xz+uS*.5)/uS;float dep=6.;if(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)dep=texture2D(uDep,tuv).r*6.;
+     float sh=1.-smoothstep(0.,4.5,dep);c=mix(c,mix(c,vec3(.20,.21,.15),.55*(1.-fr))*(1.-.75*uNight),sh*smoothstep(1500.,200.,d));
+     float fn=wvn(vW.xz*.9+uTime*.3)*.6+wvn(vW.xz*3.1-uTime*.5)*.4;
+     float band=.5+.5*sin(dep*7.-uTime*1.3+fn*3.);
+     float foam=smoothstep(.75,.05,dep)*smoothstep(.35,.75,fn*.7+band*.5)+smoothstep(.25,0.,dep)*.6;
+     foam*=smoothstep(900.,150.,d);c=mix(c,vec3(.92,.80,.70)*(1.-.85*uNight),clamp(foam,0.,1.)*.85);
+     float a=mix(.86,.99,fr);a=max(a,foam);c=mix(c,uFogC,smoothstep(uFogN,uFogF,d));gl_FragColor=vec4(c,a);}` });
   const waterIR = new T3.ShaderMaterial({ uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
     fragmentShader: WN + PAL + `uniform vec3 uCam;uniform float uAmb,uFar;varying vec3 vW;void main(){
      float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);
@@ -789,24 +860,58 @@ async function open(o = {}) {
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(nor, 3)); return g;
   };
   const M4 = (x, y, z, sx = 1, sy = 1, sz = 1) => new T3.Matrix4().compose(new T3.Vector3(x, y, z), new T3.Quaternion(), new T3.Vector3(sx, sy, sz));
-  const spruceG = mergeGeos([[new T3.ConeGeometry(.30, .62, 7), M4(0, .45, 0)], [new T3.ConeGeometry(.22, .46, 7), M4(0, .76, 0)], [new T3.ConeGeometry(.13, .3, 6), M4(0, .96, 0)], [new T3.CylinderGeometry(.03, .04, .2, 5), M4(0, .1, 0)]]);
-  const leafG = mergeGeos([[new T3.IcosahedronGeometry(.34, 0), M4(0, .64, 0, 1, .95, 1)], [new T3.CylinderGeometry(.03, .045, .36, 5), M4(0, .18, 0)]]);
+  // tree pictures drawn once on canvases: ragged branch layers, lit from the sun side
+  const treeTex = kind => {
+    const W = 128, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    let sd = kind * 977 + 1; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#3b2a1e'; g.fillRect(W / 2 - 3, H * .55, 6, H * .45);
+    if (kind === 0) { // spruce
+      for (let k = 0; k < 520; k++) {
+        const y = H * (.04 + .9 * Math.pow(rnd(), .8)), half = (y / H) * W * .46 * (.55 + .45 * rnd()), side = rnd() < .5 ? -1 : 1;
+        const x0 = W / 2, x1 = x0 + side * half, l = 70 + 60 * (side < 0 ? .3 : 1) * rnd();
+        g.strokeStyle = `hsl(${105 + 30 * rnd()},${22 + 15 * rnd()}%,${14 + l * .2}%)`; g.lineWidth = 2 + 3 * rnd();
+        g.beginPath(); g.moveTo(x0, y - 3); g.quadraticCurveTo((x0 + x1) / 2, y - 2 + 6 * rnd(), x1, y + 6 + 8 * rnd()); g.stroke();
+      }
+    } else { // birch / pine-ish leafy crown
+      for (let k = 0; k < 900; k++) {
+        const a2 = rnd() * Math.PI * 2, r = Math.sqrt(rnd()), x = W / 2 + Math.cos(a2) * r * W * .44, y = H * .36 + Math.sin(a2) * r * H * .3;
+        const lit = Math.cos(a2) < 0 ? .4 : 1; g.fillStyle = `hsl(${75 + 35 * rnd()},${28 + 20 * rnd()}%,${18 + 26 * lit * rnd()}%)`;
+        g.beginPath(); g.arc(x, y, 2 + 4 * rnd(), 0, 7); g.fill();
+      }
+    }
+    const tx = new T3.CanvasTexture(cv); tx.colorSpace = T3.SRGBColorSpace; tx.anisotropy = 4; return tx;
+  };
+  const crossG = (w, h, y0) => { // three vertical planes at 60°, normals bent outwards/upwards so they shade like a round crown
+    const P = [], Nn = [], UV = [];
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, cx = Math.cos(a) * w / 2, cz = Math.sin(a) * w / 2;
+      const v = [[-cx, y0, -cz, 0, 0], [cx, y0, cz, 1, 0], [cx, y0 + h, cz, 1, 1], [-cx, y0 + h, -cz, 0, 1]];
+      for (const i of [0, 1, 2, 0, 2, 3]) { const q = v[i]; P.push(q[0], q[1], q[2]); UV.push(q[3], q[4]); const n = new T3.Vector3(q[0], .9 * w, q[2]).normalize(); Nn.push(n.x, n.y, n.z); } }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(UV, 2)); return g;
+  };
+  const coreG = (r, h, y0) => { const g = new T3.ConeGeometry(r, h, 6, 1, true); g.translate(0, y0 + h / 2, 0); return g; };
+  const spruceT = treeTex(0), leafT = treeTex(1);
   const tv = new Int16Array(treesBuf), nT = tv.length / 5, step = touch ? 2 : 1;
   const sp = [], lf = [];
   for (let i = 0; i < nT; i += step) (((tv[i * 5 + 4] >> 8) & 7) < 4 ? sp : lf).push(i);
-  const mkTrees = (geo, idx, cols, temp) => {
-    const eo = new T3.MeshLambertMaterial({ color: 0xffffff }), m = new T3.InstancedMesh(geo, eo, idx.length);
+  const mkTrees = (geo, idx, cols, temp, tex) => {
+    const eo = tex ? new T3.MeshLambertMaterial({ color: 0xffffff, map: tex, alphaTest: .5, side: T3.DoubleSide }) : new T3.MeshLambertMaterial({ color: 0xffffff });
+    if (tex) eo.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T3.ShaderChunk.normal_fragment_begin.split('normal *= faceDirection;').join('')); };
+    const m = new T3.InstancedMesh(geo, eo, idx.length);
     const mat = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(), c = new T3.Color();
     idx.forEach((i, k) => {
       const x = tv[i * 5] / 8, z = -tv[i * 5 + 1] / 8, s = tv[i * 5 + 3] / 100, yaw = (tv[i * 5 + 4] & 255) / 256 * Math.PI * 2, hgt = 11 * s * (0.85 + ((i * 7919) % 100) / 300);
-      q.setFromEuler(e.set(0, yaw, 0)); mat.compose(new T3.Vector3(x, heightAt(x, z) - .3, z), q, new T3.Vector3(hgt * .9, hgt, hgt * .9)); m.setMatrixAt(k, mat);
-      m.setColorAt(k, c.set(cols[(i * 31) % cols.length]).multiplyScalar(.85 + ((i * 13) % 30) / 100));
+      const lean = (((i * 2654435761) >>> 0) % 100 - 50) / 1400;
+      q.setFromEuler(e.set(lean, yaw, -lean)); mat.compose(new T3.Vector3(x, heightAt(x, z) - .3, z), q, new T3.Vector3(hgt * .9, hgt, hgt * .9)); m.setMatrixAt(k, mat);
+      m.setColorAt(k, c.set(cols[(i * 31) % cols.length]).multiplyScalar(.8 + ((i * 13) % 40) / 100));
     });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    dual(m, eo, irMat(temp)); scene.add(m); return m;
+    dual(m, eo, tex ? irMat(temp, { alpha: tex, side: T3.DoubleSide }) : irMat(temp)); scene.add(m); return m;
   };
-  mkTrees(spruceG, sp, ['#1f3a22', '#24412a', '#2b4630', '#1c3320'], .34);
-  mkTrees(leafG, lf, ['#3d5a2a', '#4a6631', '#55703a', '#38502a'], .37);
+  const W1 = '#ffffff', W2 = '#e6eadf', W3 = '#d8dccf', W4 = '#f2efe4';
+  mkTrees(crossG(.78, 1.04, 0), sp, [W1, W2, W3, W4], .34, spruceT);
+  mkTrees(coreG(.16, .7, .22), sp, ['#14241a', '#18291c'], .34);
+  mkTrees(crossG(.84, .98, 0), lf, [W1, W2, W3, W4], .37, leafT);
+  mkTrees(coreG(.2, .45, .4), lf, ['#26361b', '#2c3d20'], .37);
 
   // ---------- houses (one merged mesh with vertex colours and temperatures) ----------
   {
@@ -835,7 +940,7 @@ async function open(o = {}) {
           const a = W(x, y0, zc - .45), b2 = W(x, y0, zc + .45), c2 = W(x, y0 + 1.1, zc + .45), d2 = W(x, y0 + 1.1, zc - .45);
           WP.push(...a, ...b2, ...c2, ...a, ...c2, ...d2); for (let q = 0; q < 6; q++) { WC.push(...col); WT.push(tp); } } }
       const wg = new T3.BufferGeometry(); wg.setAttribute('position', new T3.Float32BufferAttribute(WP, 3)); wg.setAttribute('color', new T3.Float32BufferAttribute(WC, 3)); wg.setAttribute('temp', new T3.Float32BufferAttribute(WT, 1)); wg.computeVertexNormals();
-      scene.add(dual(new T3.Mesh(wg), new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide }), irMat(0, { attr: true, side: T3.DoubleSide }))); }
+      scene.add(dual(new T3.Mesh(wg), new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide, toneMapped: false }), irMat(0, { attr: true, side: T3.DoubleSide }))); }
     scene.add(dual(new T3.Mesh(g), new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }), irMat(0, { attr: true, side: T3.DoubleSide })));
   }
 
@@ -844,7 +949,7 @@ async function open(o = {}) {
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.18, 'rgba(255,255,255,.9)'); gr.addColorStop(.45, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const tx = new T3.CanvasTexture(c); tx.colorSpace = T3.SRGBColorSpace; return tx; })();
   const noIR = new T3.SpriteMaterial({ visible: false });
-  const lamp = (parent, color, pos, size = .0055, atten = false) => { const m = new T3.SpriteMaterial({ map: glowTex, color, blending: T3.AdditiveBlending, depthWrite: false, sizeAttenuation: atten, transparent: true, fog: false });
+  const lamp = (parent, color, pos, size = .0055, atten = false) => { const m = new T3.SpriteMaterial({ map: glowTex, color, blending: T3.AdditiveBlending, depthWrite: false, sizeAttenuation: atten, transparent: true, fog: false, toneMapped: false });
     const s = new T3.Sprite(m); s.scale.setScalar(size); s.position.set(...pos); s.renderOrder = 3; dual(s, m, noIR); parent.add(s); return s; };
   const navLights = (g, hw, bowZ, h, mastY, sternZ) => { lamp(g, 0xff2a1a, [-hw, h, bowZ]); lamp(g, 0x22ff66, [hw, h, bowZ]); lamp(g, 0xfff4d8, [0, mastY, sternZ], .005); };
   // ---------- targets: boats and people ----------
@@ -892,6 +997,16 @@ async function open(o = {}) {
       for (const [x, z] of [[-.95, -1.4], [.95, -1.4], [-.95, 1.4], [.95, 1.4]]) part(W2, '#111', .64, [x, .38, z], g);
       for (const x of [-.65, .65]) { lamp(g, 0xfff0c8, [x, .95, -2.35], .005); lamp(g, 0xff2010, [x, .95, 2.32], .0035); }
       addTarget(g, 'Vehicle', loop, 4 + i * 1.5, i * 20, 'vehicle'); }); }
+  // a person hiding in the forest: hard to see by eye, bright in thermal
+  { const C = 20, cnt = new Map(); for (let i = 0; i < nT; i++) { const x = tv[i * 5] / 8, z = -tv[i * 5 + 1] / 8, d = Math.hypot(x - mp.start[0], z - mp.start[1]); if (d < 250 || d > 750) continue; const k = Math.round(x / C) + ',' + Math.round(z / C); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    let bk = null, bn = 0; for (const [k, n] of cnt) if (n > bn) { bn = n; bk = k; }
+    if (bk) { const [cx2, cz2] = bk.split(',').map(v => +v * C); const g = new T3.Group(); const pp = person(g, 0, 0, 0, '#2c3424'); pp.scale.setScalar(.8); pp.rotation.x = .25;
+      addTarget(g, 'Hidden person', [[cx2, cz2], [cx2 + .4, cz2], [cx2 + .4, cz2 + .4]], .03, 0, 'person'); } }
+  // a boat drifting with its engine off (no wake, cold engine)
+  if (mp.routes[1]) { const r1 = mp.routes[1]; let bp = r1[0], bd2 = 1e9; for (const q of r1) { const d = Math.hypot(q[0] - mp.start[0], q[1] - mp.start[1]); if (d > 200 && d < bd2) { bd2 = d; bp = q; } }
+    const loop = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; loop.push([bp[0] + Math.cos(a) * 22, bp[1] + Math.sin(a) * 22]); }
+    const g = new T3.Group(); part(hull(2.2, .8, 6, 1.8), '#e8e6e1', .36, [0, .15, 0], g); part(new T3.BoxGeometry(1.4, .7, 1.6), '#cfcbc3', .38, [0, .7, .6], g); part(new T3.BoxGeometry(.45, .8, .45), '#222', .42, [0, .5, 2.9], g);
+    person(g, -.3, .5, 1.4, '#8e2b20'); person(g, .4, .5, 2, '#2f4f6f'); navLights(g, 1, -1.5, .9, 1.9, 2.6); addTarget(g, 'Drifting boat', loop, .35, 0, 'boat'); }
   // the operator at the take-off spot
   const [sx, sz] = mp.start;
   { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); g.position.set(sx + 3, groundAt(sx + 3, sz + 4), sz + 4); scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
@@ -921,7 +1036,7 @@ async function open(o = {}) {
   } catch (e) { const b = new T3.Mesh(new T3.BoxGeometry(1.2, .3, 1.2), new T3.MeshLambertMaterial({ color: 0x222222 })); drone.add(b); drone.userData.h = .3; }
 
   // ---------- flight state ----------
-  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: 'gimbal', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
+  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: (CAM || touch) ? 'gimbal' : 'chase', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
   { const b = targets.find(t => t.kind === 'boat' && t.route); if (b) { let best = 1e9, bp = null; for (const p of b.route) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (d < best) { best = d; bp = p; } } if (bp) st.yaw = Math.atan2(bp[0] - st.x, -(bp[1] - st.z)); } }
   root._st = st;
   const keys = new Set();
@@ -930,12 +1045,12 @@ async function open(o = {}) {
   // ---------- controls ----------
   const bar = $('.dfBar'), zoomEl = $('.dfZoom'), rail = $('.dfRail'), knob = $('.dfRail i'), zb = $('.dfZ');
   const zoomFromSlider = v => Math.exp(v / 1000 * Math.log(40)); const sliderFromZoom = z => Math.round(Math.log(z) / Math.log(40) * 1000);
-  const setZoom = z => { const z2 = Math.max(1, Math.min(40, z)); if (Math.abs(z2 - st.zoom) > 1e-3) st.zoomT = performance.now() / 1000; st.zoom = z2; knob.style.bottom = (sliderFromZoom(st.zoom) / 10) + '%'; zoomEl.setAttribute('aria-valuenow', st.zoom.toFixed(1)); zb.textContent = (st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)) + '×'; };
+  const setZoom = z => { const z2 = Math.max(1, Math.min(40, z)); if (st.track && z2 < st.zoom - .02 && !setZoom.remote) setTrack(null); if (Math.abs(z2 - st.zoom) > 1e-3) st.zoomT = performance.now() / 1000; st.zoom = z2; knob.style.bottom = (sliderFromZoom(st.zoom) / 10) + '%'; zoomEl.setAttribute('aria-valuenow', st.zoom.toFixed(1)); zb.textContent = (st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)) + '×'; };
   { let zid = null; const zAt = e => { const r = rail.getBoundingClientRect(); const k = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); setZoom(zoomFromSlider(k * 1000)); };
     on(zoomEl, 'pointerdown', e => { zid = e.pointerId; zoomEl.setPointerCapture(e.pointerId); zAt(e); e.stopPropagation(); });
     on(zoomEl, 'pointermove', e => { if (zid === e.pointerId) zAt(e); });
     const zEnd = e => { if (zid === e.pointerId) zid = null; }; on(zoomEl, 'pointerup', zEnd); on(zoomEl, 'pointercancel', zEnd); }
-  { const ob = $('.dfOpt'); on(ob, 'click', () => { bar.hidden = !bar.hidden; ob.setAttribute('aria-expanded', !bar.hidden); }); }
+  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
   const PALN = ['White hot', 'Black hot', 'Colour'];
   const irBtn = bar.querySelector('[data-a=ir]'), trBtn = bar.querySelector('[data-a=track]'), flBtn = bar.querySelector('[data-a=follow]'), flyBtn = bar.querySelector('[data-a=fly]');
   const cycleIR = () => { st.irPal = st.irPal >= 2 ? -1 : st.irPal + 1; if (st.irPal >= 0) U.uPal.value = st.irPal; irBtn.textContent = 'Thermal: ' + (st.irPal < 0 ? 'off' : PALN[st.irPal]); irBtn.setAttribute('aria-pressed', st.irPal >= 0); };
@@ -965,10 +1080,10 @@ async function open(o = {}) {
   const setMotion = async (v, asked) => {
     const btn = root.querySelector('[data-a=motion]');
     if (v && !asked && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { msg('Motion was not allowed'); return; } } catch (e) { msg('Motion is not available'); return; } }
-    motion.on = v; motion.prev = null; btn.setAttribute('aria-pressed', v); if (v) { msg('Tilt the phone to aim the camera up and down', 2500); const n0 = motion.n || 0; setTimeout(() => { if (alive && motion.on && (motion.n || 0) === n0) msg('The tilt sensor is blocked here. Drag up and down on the screen to tilt the camera', 6000); }, 3000); }
+    motion.on = v; motion.prev = null; btn.setAttribute('aria-pressed', v); if (v) { msg('Turn and tilt the phone to aim the camera', 2500); const n0 = motion.n || 0; setTimeout(() => { if (alive && motion.on && (motion.n || 0) === n0) msg('The tilt sensor is blocked here. Drag on the screen to aim the camera', 6000); }, 3000); }
   };
   on(window, 'deviceorientation', onOri);
-  if (CAM) { root.querySelector('[data-a=motion]').hidden = false; root.querySelector('[data-a=centre]').hidden = false; root.querySelector('[data-a=swap]').hidden = true; }
+  if (CAM) { root.querySelector('[data-a=centre]').hidden = false; root.querySelector('[data-a=swap]').hidden = true; }
   // ---- link between the computer and the phone ----
   const netEl = $('.dfNet'); let netS = null, netC = null, netSent = 0, peerSeen = 0;
   const pairEl = $('.dfPair');
@@ -979,15 +1094,15 @@ async function open(o = {}) {
   let lastNetD = null, netN = 0;
   const pollNet = now => { if (!NET) return; let g = null; try { g = NET.get(CAM ? 's' : 'c'); } catch (e) { } if (!g || !g.d || g.d === lastNetD) return; lastNetD = g.d;
     const d = Object.assign({}, g.d, { at: now - Math.max(0, Math.min(1000, Date.now() - g.at)) }); if (CAM) netS = d; else netC = d;
-    if (!peerSeen) { pairEl.hidden = true; if (HOST) $('.dfHelp').hidden = false; }
+    if (!peerSeen) { pairEl.hidden = true; if (HOST) { $('.dfHelp').hidden = false; st.main = 'chase'; } }
     if (!peerSeen || netEl.textContent.indexOf('connected') < 0) { netEl.textContent = CAM ? 'Phone camera · connected to the computer' : 'Phone camera · connected';  } peerSeen = now; };
   const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
-  const help = $('.dfHelp');
-  if (HOST) { help.innerHTML = '<h3>Your phone is the controller</h3><p>The computer is the DragonEye screen. Fly and aim from the phone, held sideways.</p><table>' +
-    '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Tilt and turn the phone</td><td>Aim the camera · Recentre resets it</td></tr>' +
+  const help = $('.dfHelp'), helpKeys = help.innerHTML;
+  if (HOST) { help.innerHTML = '<h3>Your phone is the controller</h3><p>The computer shows the drone, with the DragonEye picture in the corner. Fly and aim from the phone, held sideways.</p><table>' +
+    '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Turn and tilt the phone (or drag)</td><td>Aim the camera: the drone flies towards the crosshair</td></tr>' +
     '<tr><td>Tap a boat, vehicle or person</td><td>Track it: the camera stays locked on while you fly</td></tr><tr><td>Zoom slider (right edge)</td><td>Zoom up to 40×</td></tr>' +
-    '<tr><td>White button</td><td>Take a photo: close, centred photos of new targets score most</td></tr><tr><td>Options</td><td>Thermal, land, sound, follow target</td></tr></table><button>Start flying</button>'; }
-  on(help.querySelector('button'), 'click', () => { help.hidden = true; if (HOST) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
+    '<tr><td>White button</td><td>Take a photo: close, centred photos of new targets score most</td></tr><tr><td>Thermal</td><td>White hot, black hot, colour, off</td></tr><tr><td>Recentre</td><td>Camera straight ahead, stops tracking</td></tr></table><button>Start flying</button>'; }
+  on(help, 'click', e => { if (!e.target.closest('button')) return; help.hidden = true; if (AUTH && ms.p === 'none') startMission(-1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
   on(bar, 'click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'ir') cycleIR();
@@ -996,7 +1111,7 @@ async function open(o = {}) {
     else if (a === 'fly') { if (CAM) netFly++; else doFly(); }
     else if (a === 'motion') setMotion(!motion.on);
     else if (a === 'sound') { soundOn = !soundOn; b.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); b.setAttribute('aria-pressed', soundOn); if (snd) snd.master.gain.setTargetAtTime(soundOn ? .55 : 0, AC.currentTime, .05); else if (soundOn) startSound(); }
-    else if (a === 'centre') { if (st.track) setTrack(null); st.home = true; }
+    else if (a === 'centre') { if (st.track) setTrack(null); st.home = true; msg('Camera recentred', 1200); }
     else if (a === 'track') { if (st.track) setTrack(null); else { const t = nearestToCross(); if (t) setTrack(t); else msg('Point the camera at a boat or a person, or click one'); } }
     else if (a === 'follow') { st.follow = !st.follow; b.setAttribute('aria-pressed', st.follow); msg(st.follow ? 'The drone follows the target' : 'Follow off'); }
   });
@@ -1026,13 +1141,13 @@ async function open(o = {}) {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (!CAM) st.gy -= dx * f; st.gp = clampP(st.gp - dy * f); if (st.track) setTrack(null); }
+    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); st.gy -= dx * f; st.gp = clampP(st.gp - dy * f); if (st.track) setTrack(null); }
   });
   const up = e => {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
     if (drag && drag.id === e.pointerId && !drag.moved) {
       if (inPip(e.clientX, e.clientY)) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal';
-      else if (st.main === 'gimbal') { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) { setTrack(null); msg('Tracking off'); } else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
+      else if (st.main === 'gimbal') { if (st.track) { setTrack(null); msg('Tracking off'); return; } const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
     }
     drag = null;
   };
@@ -1155,50 +1270,87 @@ async function open(o = {}) {
   const showScore = (p, n, s) => { scoreB.textContent = p; scoreS.textContent = `${n} photo${n === 1 ? '' : 's'} · ${s} target${s === 1 ? '' : 's'}`; };
   const takePhoto = () => {
     flash.style.transition = 'none'; flash.style.opacity = .8; requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = 'opacity .4s'; flash.style.opacity = 0; }));
-    gcam.updateMatrixWorld(); let best = null; const w = new T3.Vector3();
+    gcam.updateMatrixWorld(); let best = null, far = null; const w = new T3.Vector3();
     for (const tg of targets) { if (!tg.route) continue; const b = tg.box, g2 = tg.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
       for (let i = 0; i < 8; i++) { w.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(g2.matrixWorld).project(gcam); if (w.z > 1) { ok = false; break; } x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); }
       if (!ok) continue; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (Math.abs(cx) > 1 || Math.abs(cy) > 1) continue;
       const c = g2.position.clone().add(new T3.Vector3(0, 1, 0)), o2 = gcam.position, d = c.clone().sub(o2), L = d.length(); d.normalize(); let hid = false;
       for (let s = 2; s < L - 3; s += Math.max(1, s * .02)) if (o2.y + d.y * s < groundAt(o2.x + d.x * s, o2.z + d.z * s) - .5) { hid = true; break; }
       if (hid) continue;
-      const size = Math.max(y1 - y0, (x1 - x0)) / 2, centre = Math.min(1, Math.hypot(cx, cy) / 1.2);
-      const sF = size < .015 ? 0 : size < .15 ? size / .15 : size < .7 ? 1 : .6, sc = (BASE[tg.kind] || 100) * sF * (1 - .6 * centre);
-      if (!best || sc > best.sc) best = { tg, sc, size, centre }; }
-    if (!best || best.sc < 5) { msg(best ? 'Too far away: zoom in on it' : 'Nothing in the photo. Aim at a boat, a vehicle or a person'); return; }
+      const size = Math.max(y1 - y0, (x1 - x0)) / 2, centre = Math.min(1, Math.hypot(cx, cy) / 1.2), dist = L;
+      if (dist > 200) { if (!far || dist < far.dist) far = { tg, dist }; continue; }
+      const sF = Math.min(1, size / .15), sc = (BASE[tg.kind] || 100) * (.5 + .5 * sF) * (1 - .4 * centre);
+      if (!best || sc > best.sc) best = { tg, sc, size, centre, dist }; }
+    if (!best) { msg(far ? `${far.tg.name} is ${Math.round(far.dist)} m away: get within 200 m to score` : 'Nothing in the photo. Aim at a boat, a vehicle or a person', 3200); return; }
     const first = !score.seen.has(best.tg); if (first) score.seen.add(best.tg);
     const pts = Math.max(5, Math.round(best.sc * (first ? 1 : .25) * (st.irPal >= 0 ? 1.15 : 1) / 5) * 5);
     score.pts += pts; score.n++; showScore(score.pts, score.n, score.seen.size);
-    const how = best.size >= .15 && best.centre < .25 ? 'sharp and well framed' : best.size < .15 ? 'zoom closer for more' : 'centre it for more';
+    const how = best.size >= .15 && best.centre < .25 ? 'sharp and well framed' : best.size < .15 ? 'zoom in for more' : 'centre it for more';
     msg(`+${pts} · ${best.tg.name}${first ? ' · new target' : ''} · ${how}`, 2600);
   };
   on($('.dfShot'), 'click', takePhoto);
+  // ---------- missions (run by the computer, or by the phone when it flies alone; the phone mirrors them) ----------
+  const MIS = [{ t: 'Free flight', d: 'Fly anywhere. Photograph anything within 200 m for points.' },
+    { t: 'Find the patrol boat', d: 'Photograph the patrol boat.', time: 180, goal: s => s.has(targets.find(x => x.name === 'Patrol boat')) },
+    { t: 'Three of a kind', d: 'Photograph 3 different targets.', time: 120, goal: s => s.size >= 3, prog: s => `${Math.min(3, s.size)}/3` },
+    { t: 'Shadow the RIB', d: 'Keep the RIB tracked for 60 seconds in total.', time: 150, follow: 60 },
+    { t: 'Night search', d: 'It is dark. Use thermal to find and photograph the person hiding in the forest.', time: 240, night: true, goal: s => s.has(targets.find(x => x.name === 'Hidden person')) },
+    { t: 'The drifting boat', d: 'A boat is drifting with its engine off. Find it and photograph it.', time: 180, goal: s => s.has(targets.find(x => x.name === 'Drifting boat')) }];
+  const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB');
+  misEl.querySelector('.mlist').innerHTML = MIS.map((m, i) => `<button type="button" data-m="${i}"><b>${m.t}</b>${m.d}${m.time ? ` <i>${Math.round(m.time / 60 * 10) / 10} min</i>` : ''}</button>`).join('');
+  const AUTH = !CAM; // this device runs the missions
+  let ms = { p: 'none', i: 0, t0: 0, base: new Set(), fol: 0, res: null }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, nightOn = false;
+  const setNight = on2 => { if (on2 === nightOn) return; nightOn = on2; uNight.value = on2 ? 1 : 0; renderer.toneMappingExposure = on2 ? .55 : 1.16; hemi.intensity = on2 ? .22 : 1.35; sunL.intensity = on2 ? .03 : 2.9;
+    FOG_EO.color.set(on2 ? 0x07090d : 0xb88158); FOG_EO.near = on2 ? 150 : 380; FOG_EO.far = on2 ? 2600 : 6000; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
+  const allSeen = () => remoteSeen || score.seen;
+  const startMission = i => { if (i < 0) { ms = { p: 'choose', i: 0, t0: tAll, base: new Set(), fol: 0, res: null }; setNight(false); return; } const m = MIS[i % MIS.length]; ms = { p: 'run', i: i % MIS.length, t0: tAll, base: new Set(allSeen()), fol: 0, res: null }; setNight(!!m.night); if (m.night && st.irPal < 0) msg('Tip: press Thermal', 3000); };
+  const requestMission = i => { if (AUTH) startMission(i); else netMis = { i, n: netMis.n + 1 }; };
+  on(misEl, 'click', e => { const b = e.target.closest('[data-m]'); if (b) requestMission(+b.dataset.m); });
+  on(endEl, 'click', e => { const b = e.target.closest('[data-go]'); if (!b) return; requestMission(+b.dataset.go); });
+  const misTick = () => { if (ms.p !== 'run') return; const m = MIS[ms.i]; if (!m.time) return; const el = tAll - ms.t0, rem = Math.max(0, m.time - el);
+    const s = new Set([...allSeen()].filter(x => !ms.base.has(x)));
+    if (m.follow) { if (st.track && st.track.name === 'RIB') ms.fol += Math.min(.05, dtNow); }
+    const done = m.follow ? ms.fol >= m.follow : m.goal(s);
+    if (done) { const k = rem / m.time; ms.res = { ok: true, stars: k > .5 ? 3 : k > .2 ? 2 : 1, time: Math.round(el) }; ms.p = 'end'; }
+    else if (rem <= 0) { ms.res = { ok: false, stars: 0, time: Math.round(el) }; ms.p = 'end'; } };
+  const misLine = () => { if (ms.p !== 'run') return ''; const m = MIS[ms.i]; if (!m.time) return 'FREE FLIGHT'; const rem = Math.max(0, m.time - (tAll - ms.t0)), mm = Math.floor(rem / 60), ss = String(Math.floor(rem % 60)).padStart(2, '0');
+    const s = new Set([...allSeen()].filter(x => !ms.base.has(x))); const pr = m.follow ? ` · ${Math.floor(ms.fol)}/${m.follow} s` : m.prog ? ` · ${m.prog(s)}` : ''; return `${m.t.toUpperCase()} · ${mm}:${ss}${pr}`; };
+  let shownP = '', shownRes = '';
+  const misShow = (p, i, line, res) => { mbEl.hidden = !line; if (line) mbEl.textContent = line; misEl.hidden = p !== 'choose';
+    const key = p === 'end' && res ? JSON.stringify(res) + i : ''; if (key !== shownRes) { shownRes = key; endEl.hidden = !key;
+      if (key) { const m = MIS[i]; endEl.innerHTML = `<h3>${res.ok ? 'Mission complete' : 'Time is up'}</h3><div class="stars">${res.ok ? '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars) : '☆☆☆'}</div><p><b></b></p><p>Score so far: <b class="sc"></b> points</p>
+        <div class="row"><button class="hi" data-go="${(i + 1) % MIS.length || 1}">Next mission</button><button data-go="${i}">Try again</button><button data-go="-1">All missions</button><a href="https://airolit.com" target="_blank" rel="noopener">Fly the real CX10 · airolit.com</a></div>`;
+        endEl.querySelector('p b').textContent = `${m.t}: ${res.ok ? 'done in ' + res.time + ' s' : 'not finished'}`; endEl.querySelector('.sc').textContent = scoreB.textContent; } }
+    if (p === 'end' && !nightOn) {} };
+  let dtNow = 0;
   on(window, 'keydown', e => { if (alive && e.key.toLowerCase() === 'p') takePhoto(); });
   const frame = now => {
     if (!alive) return; raf = requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll;
+    const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll; dtNow = dt;
     pollNet(now);
+    if (AUTH) { misTick(); misShow(ms.p, ms.i, misLine(), ms.res); } else if (netS && netS.ms) { const q = netS.ms; misShow(q.p, num(q.i), typeof q.l === 'string' ? q.l : '', q.r && typeof q.r === 'object' ? q.r : null); setNight(!!netS.nt); }
     // inputs
     const K = k => keys.has(k) ? 1 : 0;
     let f = K('w') - K('s'), r = K('d') - K('a'), u = K('r') + K(' ') - K('f') - K('c'), yw = K('e') - K('q');
     let gyi = K('arrowright') - K('arrowleft'), gpi = K('arrowup') - K('arrowdown'), zi = K('+') + K('=') - K('-');
-    const L = sticks[0], R = sticks[1]; if (L) { u += L.y; yw += L.x; } if (R) { f += R.y; r += R.x; }
+    const EX = v => .5 * v + .5 * v * v * v; const L = sticks[0], R = sticks[1]; if (L) { u += EX(L.y); yw += EX(L.x); } if (R) { f += EX(R.y); r += EX(R.x); }
     const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) { if (!p) continue; const a = i => { const v = p.axes[i] || 0; return Math.abs(v) < .1 ? 0 : v; };
-      yw += a(0); u -= a(1); r += a(2); f -= a(3); const b = i => p.buttons[i] ? (p.buttons[i].value || (p.buttons[i].pressed ? 1 : 0)) : 0; zi += b(7) - b(5); gpi += b(4) - b(6) + b(12) - b(13); gyi += b(15) - b(14); if (b(3) && !p._y) cycleIR(); p._y = b(3); if (b(0) && !p._x) takePhoto(); p._x = b(0); break; }
+      yw += EX(a(0)); u -= EX(a(1)); r += EX(a(2)); f -= EX(a(3)); const b = i => p.buttons[i] ? (p.buttons[i].value || (p.buttons[i].pressed ? 1 : 0)) : 0; zi += b(7) - b(5); gpi += b(4) - b(6) + b(12) - b(13); gyi += b(15) - b(14); if (b(3) && !p._y) cycleIR(); p._y = b(3); if (b(0) && !p._x) takePhoto(); p._x = b(0); break; }
     const rc = HOST && netC && now - netC.at < 900 ? netC : null;
     if (rc) { f += num(rc.f); r += num(rc.r); u += num(rc.u); yw += num(rc.yw); if (num(rc.fly) > lastFly) { lastFly = num(rc.fly); doFly(); } }
     f = Math.max(-1, Math.min(1, f)); r = Math.max(-1, Math.min(1, r)); u = Math.max(-1, Math.min(1, u)); yw = Math.max(-1, Math.min(1, yw));
     if (NET && peerSeen && now - peerSeen > 4000 && netEl.textContent.indexOf('connected') >= 0) netEl.textContent = CAM ? 'Phone camera · lost the computer' : 'Phone camera · lost the phone';
     if (zi) setZoom(st.zoom * Math.exp(zi * dt * 1.6));
     if (gyi || gpi) { st.home = false; const sp2 = 1.1 / Math.sqrt(st.zoom); st.gy += gyi * sp2 * dt; st.gp = clampP(st.gp + gpi * sp2 * dt); if (st.track) setTrack(null); }
-    if (motion.on && motion.dev) { if (motion.prev && !st.track && !(drag && drag.moved)) { const k2 = 1 / Math.sqrt(st.zoom); if (Math.abs(motion.dev[1] - motion.prev[1]) > .004) st.home = false; st.gp = clampP(st.gp + (motion.dev[1] - motion.prev[1]) * k2); } motion.prev = motion.dev.slice(); }
+    if (motion.on && motion.dev) { if (motion.prev && !st.track && !(drag && drag.moved)) { const k2 = 1 / Math.sqrt(st.zoom); const dyw = wrapA(motion.dev[0] - motion.prev[0]), dpt = motion.dev[1] - motion.prev[1]; if (Math.abs(dyw) + Math.abs(dpt) > .004) st.home = false; st.gy -= dyw * k2; st.gp = clampP(st.gp + dpt * k2); } motion.prev = motion.dev.slice(); }
     const userFly = Math.abs(f) + Math.abs(r) + Math.abs(u) + Math.abs(yw) > .05;
     if (userFly) { st.auto = null; if (st.landed && u > .2) st.landed = false; }
     // flight
     let ax = 0, az = 0; const sf = Math.sin(st.yaw), cf = Math.cos(st.yaw);
     if (CAM) {
       const n = netS; if (n) { const k = Math.min(1, dt * 10); st.x += (num(n.x, st.x) - st.x) * k; st.y += (num(n.y, st.y) - st.y) * k; st.z += (num(n.z, st.z) - st.z) * k; st.yaw += wrapA(num(n.yaw) - st.yaw) * k;
-        st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz);
+        const yawWas = st.yaw;
+        st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz); if (!st.track) st.gy -= wrapA(st.yaw - yawWas);
         if (Array.isArray(n.s)) targets.forEach((t, i) => { if (!t.route || typeof n.s[i] !== 'number') return; const want = n.s[i] + t.speed * (now - n.at) / 1000; t.s = Math.abs(want - t.s) > 30 ? want : t.s + (want - t.s) * k; }); }
       flyBtn.textContent = st.landed ? 'Take off' : 'Land';
     } else {
@@ -1218,6 +1370,7 @@ async function open(o = {}) {
     ax = (dvx - st.vx); az = (dvz - st.vz); const kA = Math.min(1, dt * 1.6);
     st.vx += ax * kA; st.vz += az * kA; st.vy += (dvy - st.vy) * Math.min(1, dt * 3);
     const gust = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wx = WIND_DIR.x * WIND * gust, wz = WIND_DIR.y * WIND * gust;
+    if (!st.track && !st.landed && Math.abs(st.gy) > .002) { const dyw2 = Math.max(-1.3 * dt, Math.min(1.3 * dt, wrapA(st.gy) * Math.min(1, dt * 2.2))); st.yaw += dyw2; st.gy -= dyw2; }
     st.x += st.vx * dt; st.z += st.vz * dt; st.y += st.vy * dt;
     if (!st.landed && !(st.follow && st.track)) { st.x += wx * .1 * dt; st.z += wz * .1 * dt; }
     const lim = S / 2 - 60; if (Math.abs(st.x) > lim || Math.abs(st.z) > lim) { st.x = Math.max(-lim, Math.min(lim, st.x)); st.z = Math.max(-lim, Math.min(lim, st.z)); if (!msg.edge) { msg('Edge of the map'); msg.edge = 1; setTimeout(() => msg.edge = 0, 4000); } }
@@ -1242,13 +1395,15 @@ async function open(o = {}) {
     gcam.position.set(v3.x + Math.sin(st.yaw) * .25, Math.min(v3.y - .12, st.y - .06), v3.z - Math.cos(st.yaw) * .25);
     if (st.track) { const tc = st.track.g.position.clone().add(new T3.Vector3(0, st.track.kind === 'boat' ? 1 : 1.1, 0)); const d = tc.sub(gcam.position); const wy = Math.atan2(d.x, -d.z), wp = Math.atan2(d.y, Math.hypot(d.x, d.z));
       let dy = ((wy - st.yaw - st.gy + Math.PI * 3) % (Math.PI * 2)) - Math.PI; st.gy += dy * Math.min(1, dt * 6); st.gp = clampP(st.gp + (wp - st.gp) * Math.min(1, dt * 6)); }
-    if (rc) { st.gy += wrapA(num(rc.gy) - st.gy) * Math.min(1, dt * 12); st.gp = clampP(st.gp + (num(rc.gp) - st.gp) * Math.min(1, dt * 12)); if (Math.abs(num(rc.z, 1) - st.zoom) > .01) setZoom(num(rc.z, 1));
+    if (rc) { st.gy += wrapA(num(rc.gy) - st.gy) * Math.min(1, dt * 12); st.gp = clampP(st.gp + (num(rc.gp) - st.gp) * Math.min(1, dt * 12)); if (Math.abs(num(rc.z, 1) - st.zoom) > .01) { setZoom.remote = true; setZoom(num(rc.z, 1)); setZoom.remote = false; }
       const pal = Math.round(num(rc.p, -1)); if (pal !== st.irPal && pal >= -1 && pal <= 2) { st.irPal = pal; if (pal >= 0) U.uPal.value = pal; irBtn.textContent = 'Thermal: ' + (pal < 0 ? 'off' : PALN[pal]); irBtn.setAttribute('aria-pressed', pal >= 0); }
       if (num(rc.sn) > 0) showScore(num(rc.sp), num(rc.sn), num(rc.ss));
+      if (Array.isArray(rc.sid)) remoteSeen = new Set(rc.sid.map(i => targets[i]).filter(Boolean));
+      if (num(rc.mn) > lastMn) { lastMn = num(rc.mn); startMission(Math.round(num(rc.mc, -1))); }
       const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
     if (NET && now - netSent > 66) { netSent = now; try {
-      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0) });
-      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size });
+      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ms: { p: ms.p, i: ms.i, l: misLine(), r: ms.res }, nt: nightOn });
+      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)) });
     } catch (e) { } }
     if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.gy = wrapA(st.gy) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(st.gy) + Math.abs(st.gp) < .002) { st.gy = 0; st.gp = 0; st.home = false; } }
     const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
@@ -1304,7 +1459,10 @@ async function open(o = {}) {
     }
   };
   $('.dfL').remove(); help.hidden = !!(HOST && o.qr) || CAM;
-  if (CAM) { root.querySelector('[data-a=help]').hidden = true; trBtn.hidden = true; msg('Tap a boat, vehicle or person to track it', 4000); if (o.motion) setMotion(true, true); } raf = requestAnimationFrame(frame);
+  trBtn.hidden = true;
+  if (touch && !NET) { help.hidden = true; root.querySelector('[data-a=centre]').hidden = false; if (o.motion) setMotion(true, true);
+    msg('Tap a boat, vehicle or person to track it. Get within 200 m of one and take a photo to score', 5000); setTimeout(() => { if (alive && st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; } startMission(-1); }, 1200); }
+  if (CAM) { if (o.motion) setMotion(true, true); root.querySelector('[data-a=help]').hidden = true; msg('Tap a boat, vehicle or person to track it. Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); } raf = requestAnimationFrame(frame);
   o.onReady && o.onReady();
   return { close };
 }
@@ -1325,7 +1483,9 @@ window.deFly={open};
  const qrSvg=txt=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});}catch(e){return '';}};
  const here=location.origin+location.pathname;
  // computer
- btn&&btn.addEventListener('click',async()=>{if(busy)return;if(!window.Peer){alert('Could not load the phone link. Check the connection and try again.');return;}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();
+ const phone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820;
+ btn&&btn.addEventListener('click',async()=>{if(busy)return;if(phone){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));return;}
+  if(!window.Peer){alert('Could not load the phone link. Check the connection and try again.');return;}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();
   const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
     p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
@@ -1335,7 +1495,7 @@ window.deFly={open};
  const m=/cam=(\d{6})/.exec(location.hash||'');
  if(m){const code=m[1],ov=document.createElement('div');ov.id='phoneJoin';
   ov.innerHTML='<style>#phoneJoin{position:fixed;inset:0;z-index:390;background:#0d0d0e url(assets/fly-bg-poster.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px 40px;color:#f2efe9;font-family:Poppins,system-ui,sans-serif}#phoneJoin:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,9,.3),rgba(8,8,9,.9))}#phoneJoin>*{position:relative}#phoneJoin h2{font:700 44px/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:6px 0 10px}#phoneJoin h2 em{font-style:normal;color:#db5c3d}#phoneJoin p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#e9e5de;max-width:420px}#phoneJoin button{align-self:flex-start;border:0;background:#c14829;color:#fff;padding:15px 24px;font:700 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer}#phoneJoin span{margin-top:12px;font-size:13px;color:#ffb4a0;min-height:1em}</style>'+
-   '<div style="font-size:13px;color:#db5c3d">Airolit CX10 · DragonEye 2</div><h2>Phone <em>controller</em></h2><p>Hold the phone sideways. Left stick climbs and turns, right stick flies, tilt the phone to aim the camera up and down, tap a boat to track it.</p><button type="button">Connect</button><span></span>';
+   '<div style="font-size:13px;color:#db5c3d">Airolit CX10 · DragonEye 2</div><h2>Phone <em>controller</em></h2><p>Hold the phone sideways. Left stick climbs and turns, right stick flies, turn and tilt the phone to aim the camera, tap a boat to track it.</p><button type="button">Connect</button><span></span>';
   document.body.appendChild(ov);const go=ov.querySelector('button'),st=ov.querySelector('span');
   go.addEventListener('click',async()=>{if(busy)return;let mo=Promise.resolve('granted');try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}
    try{const de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
@@ -1354,6 +1514,7 @@ window.deFly={open};
 
 
 <style>
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:10px;margin-top:20px}.howto>div{background:rgba(13,13,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:14px 16px}.howto b{font:700 30px/1 "Barlow Condensed",sans-serif;color:#db5c3d}.howto h4{margin:6px 0 5px;font:700 20px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff}.howto p{margin:0;font-size:13px;line-height:1.45;color:#e2ded7;max-width:none;text-shadow:none}.howto em{font-style:normal;color:#fff;font-weight:600}.alone{font-size:13px;color:#cfcac3;margin:10px 0 0}@media(max-width:760px){.howto{grid-template-columns:minmax(0,1fr)}}@media(max-height:520px){.howto,.alone{display:none}}
 footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--dim);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 dialog{width:min(1120px,calc(100% - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
