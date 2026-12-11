@@ -95,6 +95,15 @@ button{font:inherit;color:inherit}
 .meter{height:6px;background:#2a2a2e;margin-top:6px}
 .meter i{display:block;height:100%;background:var(--ember);transition:width .4s}
 .hint{display:none!important}
+.scue{grid-row:1;grid-column:1;align-self:end;justify-self:center;z-index:4;margin-bottom:84px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ece9e4;text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.8);transition:opacity .4s}
+.scue i{width:22px;height:34px;border:2px solid rgba(236,233,228,.75);border-radius:12px;position:relative}
+.scue i:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--ember2);animation:scueM 1.6s ease-in-out infinite}
+@keyframes scueM{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:0}}
+.scue.gone{opacity:0;pointer-events:none}
+.ztip{grid-row:1;grid-column:1;align-self:center;justify-self:center;z-index:5;background:rgba(13,13,14,.78);color:#fff;padding:12px 18px;font-size:14px;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ztip[hidden]{display:none}
+@media(max-width:900px){.scue,.ztip{display:none}}
+@media(prefers-reduced-motion:reduce){.scue i:after{animation:none}}
 
 
 .load{position:absolute;z-index:1;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none}
@@ -110,7 +119,7 @@ button{font:inherit;color:inherit}
       <div>10 kg<small>payload</small></div>
       <div>IP55<small>weather rating</small></div>
     </div>
-    <p style="font-size:13px;color:var(--dim);margin-top:22px">Drag to orbit.</p>
+    <p style="font-size:13px;color:var(--dim);margin-top:22px">Drag to rotate · Ctrl + scroll to zoom</p>
   </div>
   <model-viewer id="mv" src="assets/cx10.gltf.json" alt="3D model of the Airolit CX10 drone" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="14deg" interaction-prompt="none" environment-image="assets/env.jpg" exposure="3.2" tone-mapping="aces" shadow-intensity="1.1" shadow-softness=".9" camera-orbit="52.5deg 73.5deg 16.9m" field-of-view="12deg" camera-target="0m -0.3m 0m" disable-tap min-field-of-view="2deg" max-camera-orbit="auto auto 80m" touch-action="pan-y">
     <button class="hs" slot="hotspot-contacts" data-position="0m 0.72m -1.6m" data-normal="0 0 -1" data-hs="contacts">Connectors</button>
@@ -187,6 +196,8 @@ button{font:inherit;color:inherit}
   <div class="pact"><button id="psave" class="primary">Save photo</button><button id="pagain">Take another</button><button id="pdone">Done</button><span id="pmsg" role="status"></span></div>
 </dialog>
 
+  <a class="scue" id="scue" href="#payloads"><span>Scroll for payloads, specs and more</span><i aria-hidden="true"></i></a>
+  <div class="ztip" id="ztip" hidden>Hold <b>Ctrl</b> and scroll to zoom the model</div>
   <div class="hpay" id="payloads">
     <div class="wrap">
       <h2 class="vh">Pick a payload</h2>
@@ -523,6 +534,7 @@ const CSS = `
 #defly canvas.dfMap{position:absolute;z-index:4;pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 30px rgba(0,0,0,.5);width:auto;height:auto;inset:auto}
 #defly canvas.dfMap[hidden]{display:none}
 #defly .dfVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 42%,rgba(0,0,0,.62) 100%)}
+#defly.dfGim .dfVig{background:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 28%,rgba(0,0,0,.55) 70%,rgba(0,0,0,.96) 100%)}
 #defly .dfL{position:absolute;inset:0;display:grid;place-items:center;background:#05070a;z-index:9;font-size:15px;color:#cfcac3}
 #defly .dfL b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff;text-transform:uppercase;margin-bottom:8px;text-align:center}
 #defly .dfTop{position:absolute;top:14px;left:16px;right:78px;display:flex;align-items:center;gap:12px;pointer-events:none}
@@ -712,7 +724,9 @@ async function open(o = {}) {
 
   // ---------- renderer, scene, cameras ----------
   renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5));
+  // resolution adapts to the graphics card: it drops when frames get slow and climbs back when there is headroom
+  const PR_MAX = Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5); let prNow = Math.min(PR_MAX, 1.25), ftAvg = 1 / 60, prT = 0;
+  renderer.setPixelRatio(prNow);
   renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .93;
   const scene = new T3.Scene();
   // computers get the expensive look: water reflections, sun shadows, glow and light rays. Phones keep the light version.
@@ -752,10 +766,10 @@ async function open(o = {}) {
   const IRF = PAL + `uniform float uT,uTime,uAmb,uFar;uniform vec3 uSun;uniform sampler2D uTex,uAlpha;varying vec2 vUv;varying float vDist;varying vec3 vN;varying float vT;
    void main(){float T=uT;
    #ifdef USE_TEX
-   T=.13+(texture2D(uTex,vUv).r-.2)*.35;
+   T=.13+(texture2D(uTex,vUv).r-.2)*.35+.1*max(dot(normalize(vN),uSun),0.);
    #endif
    #ifdef USE_ATTR
-   T=vT;
+   T=.12+(vT-.12)*.6;
    #endif
    #ifdef USE_ALPHA
    if(texture2D(uAlpha,vUv).a<.5)discard;
@@ -804,6 +818,18 @@ async function open(o = {}) {
       float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.004,-t*.004);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}void main(){float t=mix(.2,.03,pow(max(vD.y,0.),.4));t=mix(t,.17,cloud(normalize(vD),uTime));t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.03;gl_FragColor=vec4(pal(agc(t)),1.);}` });
   const sky = dual(new T3.Mesh(new T3.SphereGeometry(10000, 32, 16), skyEO), skyEO, skyIR); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
+  // cloud shadows drifting over the ground, and a thin haze lying low over the sea
+  const ATMO = `uniform float uTime,uNight;uniform vec2 uWind;
+    float ah(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float avn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ah(i),ah(i+vec2(1,0)),f.x),mix(ah(i+vec2(0,1)),ah(i+1.),f.x),f.y);}
+    float cshade(vec2 p){vec2 u=p*.0011-uWind*uTime*.0018;float n=avn(u)*.62+avn(u*2.3+5.)*.38;return 1.-.36*smoothstep(.5,.7,n)*(1.-uNight);}
+    float hazeK(vec3 wp){float d=length(wp-cameraPosition);return (1.-exp(-d*.00042))*exp(-max(wp.y,0.)*.045)*.5;}`;
+  const atmoU = sh => { sh.uniforms.uTime = U.uTime; sh.uniforms.uNight = uNight; sh.uniforms.uWind = uWind; };
+  const atmoEnd = `#include <fog_fragment>
+      #ifdef USE_FOG
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hazeK(vWp));
+      #endif`;
+
   // ---------- terrain ----------
   loadT.textContent = 'Building the islands…';
   const tl = new T3.TextureLoader();
@@ -820,7 +846,8 @@ async function open(o = {}) {
       varying vec3 vWp;varying vec3 vWn;
       float th2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float tvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th2(i),th2(i+vec2(1,0)),f.x),mix(th2(i+vec2(0,1)),th2(i+1.),f.x),f.y);}
-      float tfb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*tvn(p);p=p*2.1+3.1;a*=.5;}return s;}`)
+      float tfb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*tvn(p);p=p*2.1+3.1;a*=.5;}return s;}`+ATMO)
+      .replace('#include <fog_fragment>', atmoEnd)
       .replace('#include <map_fragment>', `#include <map_fragment>
       { vec2 q=vWp.xz;float n1=tfb(q*.09),n2=tfb(q*.6),n3=tvn(q*2.7);
         diffuseColor.rgb*=.78+.42*n1*(.7+.6*n2);
@@ -830,7 +857,8 @@ async function open(o = {}) {
         vec3 gran=mix(vec3(.40,.35,.34),vec3(.56,.49,.47),n2)*(.8+.35*n3);
         float crack=smoothstep(.035,0.,abs(tvn(q*.35+n2*1.6)-.5))*.55;gran*=1.-crack;
         gran=mix(gran,vec3(.16,.15,.13),smoothstep(.3,-.1,vWp.y)*.8);
-        diffuseColor.rgb=mix(diffuseColor.rgb,gran,rock*.85); }`);
+        diffuseColor.rgb=mix(diffuseColor.rgb,gran,rock*.85); diffuseColor.rgb*=cshade(vWp.xz); }`);
+    atmoU(sh);
   };
   const terrain = dual(new T3.Mesh(tg), terrEO, irMat(0, { tex: tmpTex })); scene.add(terrain);
   const floorEO = new T3.MeshBasicMaterial({ color: 0x0b1a1e });
@@ -856,7 +884,7 @@ async function open(o = {}) {
      void main(){
      float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);
      float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 rf=reflect(-v,n);float w=pow(max(dot(normalize(rf.xz+1e-4),normalize(uSun.xz)),0.),3.);
-     vec3 deep=vec3(.075,.06,.055),skyc=mix(vec3(.62,.46,.34),vec3(1.,.66,.36),w);
+     vec3 deep=vec3(.15,.125,.11),skyc=mix(vec3(.62,.46,.34),vec3(1.,.66,.36),w);
      skyc=mix(skyc,vec3(.02,.025,.04),uNight);
      if(uRefOn>.5){vec2 ru=vR.xy/vR.w+n.xz*(.55/(1.+d*.01));skyc=mix(skyc,pow(texture2D(uRef,clamp(ru,.001,.999)).rgb,vec3(1./2.2)),.92);}
      vec3 c=mix(deep*(1.-.7*uNight),skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(1.-uNight)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
@@ -866,7 +894,8 @@ async function open(o = {}) {
      float band=.5+.5*sin(dep*7.-uTime*1.3+fn*3.);
      float foam=smoothstep(.75,.05,dep)*smoothstep(.35,.75,fn*.7+band*.5)+smoothstep(.25,0.,dep)*.6;
      foam*=smoothstep(900.,150.,d);c=mix(c,vec3(.92,.80,.70)*(1.-.85*uNight),clamp(foam,0.,1.)*.85);
-     float a=mix(.86,.99,fr);a=max(a,foam);c=mix(c,pow(uFogC,vec3(1./2.2)),smoothstep(uFogN,uFogF,d));gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),a);
+     {vec2 cu=vW.xz*.0011-uWind*uTime*.0018;float cn=wvn(cu)*.62+wvn(cu*2.3+5.)*.38;c*=1.-.24*smoothstep(.5,.7,cn)*(1.-uNight);}
+     float a=mix(.86,.99,fr);a=max(a,foam);c=mix(c,pow(uFogC,vec3(1./2.2)),smoothstep(uFogN,uFogF,d));c=mix(c,pow(uFogC,vec3(1./2.2)),(1.-exp(-d*.00042))*.5);gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),a);
 #include <colorspace_fragment>
 }` });
   const waterIR = new T3.ShaderMaterial({ uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
@@ -918,7 +947,22 @@ async function open(o = {}) {
   for (let i = 0; i < nT; i += step) (((tv[i * 5 + 4] >> 8) & 7) < 4 ? sp : lf).push(i);
   const mkTrees = (geo, idx, cols, temp, tex) => {
     const eo = tex ? new T3.MeshLambertMaterial({ color: 0xffffff, map: tex, alphaTest: .5, side: T3.DoubleSide }) : new T3.MeshLambertMaterial({ color: 0xffffff });
-    if (tex) eo.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T3.ShaderChunk.normal_fragment_begin.split('normal *= faceDirection;').join('')); };
+    eo.onBeforeCompile = sh => { atmoU(sh);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;uniform vec2 uWind;varying vec3 vWp;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        { vec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.043+ip.z*.061;float g=.55+.45*sin(uTime*.31+ip.x*.004+ip.z*.003);
+          float sw=(sin(uTime*1.25+ph)*.6+sin(uTime*2.05+ph*1.9)*.4)*g;float hh=max(position.y,0.);transformed.xz+=uWind*sw*.05*hh*hh; }
+        #endif`)
+        .replace('#include <project_vertex>', `#include <project_vertex>
+        { vec4 tw=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+        tw=instanceMatrix*tw;
+        #endif
+        vWp=(modelMatrix*tw).xyz; }`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;' + ATMO)
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=cshade(vWp.xz);').replace('#include <fog_fragment>', atmoEnd);
+      if (tex) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T3.ShaderChunk.normal_fragment_begin.split('normal *= faceDirection;').join('')); };
     const m = new T3.InstancedMesh(geo, eo, idx.length);
     const mat = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(), c = new T3.Color();
     idx.forEach((i, k) => {
@@ -1034,6 +1078,50 @@ async function open(o = {}) {
   // the operator at the take-off spot
   const [sx, sz] = mp.start;
   { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); g.position.set(sx + 3, groundAt(sx + 3, sz + 4), sz + 4); scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
+  // ---- life on the water: spreading boat wakes, gulls, warm footprints (thermal) ----
+  const TRN = 56, TRAGE = 20, hidden = new T3.MeshBasicMaterial({ visible: false });
+  const trailMat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, uniforms: { uNight },
+    vertexShader: `attribute vec2 sa;varying vec2 vS;void main(){vS=sa;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `uniform float uNight;varying vec2 vS;void main(){float s=abs(vS.x),e=smoothstep(.55,.93,s)*(1.-smoothstep(.93,1.,s));
+      float a=(e*.85+.16*(1.-s))*pow(1.-vS.y,1.7)*.55;gl_FragColor=vec4(vec3(.86,.88,.88)*(1.-.85*uNight),a);}` });
+  const trails = [];
+  const mkTrail = (t, w) => { const g = new T3.BufferGeometry(), P = new Float32Array(TRN * 2 * 3), A = new Float32Array(TRN * 2 * 2), I = [];
+    for (let i = 0; i < TRN - 1; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setAttribute('position', new T3.BufferAttribute(P, 3)); g.setAttribute('sa', new T3.BufferAttribute(A, 2)); g.setIndex(I);
+    const m = dual(new T3.Mesh(g, trailMat), trailMat, hidden); m.frustumCulled = false; m.renderOrder = 2; scene.add(m); trails.push({ t, w, m, pts: [], acc: 0 }); };
+  // gulls: small flocks circling over the water, one follows the patrol boat
+  const GN = 9, gullG = new T3.BufferGeometry(), gullP = new Float32Array(GN * 6 * 3);
+  gullG.setAttribute('position', new T3.BufferAttribute(gullP, 3)); gullG.setAttribute('normal', new T3.BufferAttribute(new Float32Array(GN * 6 * 3).map((v, i) => i % 3 === 1 ? 1 : 0), 3)); gullG.setAttribute('uv', new T3.BufferAttribute(new Float32Array(GN * 6 * 2), 2));
+  const gullEO = new T3.MeshBasicMaterial({ color: 0x9c968c, side: T3.DoubleSide }), gulls = dual(new T3.Mesh(gullG, gullEO), gullEO, irMat(.5, { side: T3.DoubleSide })); gulls.frustumCulled = false; scene.add(gulls);
+  const gullS = []; for (let i = 0; i < GN; i++) gullS.push({ f: i < 4 ? 0 : i < 7 ? 1 : 2, r: 18 + (i * 37) % 40, h: 14 + (i * 23) % 26, w: (.18 + (i % 3) * .05) * (i % 2 ? 1 : -1), a: i * 1.7, fl: 3 + (i % 4) * .4, ph: i * 2.1 });
+  // footprints: warm marks where people walked, only visible in thermal, cooling over about a minute
+  const FPN = 80, fpTemp = new Float32Array(FPN).fill(0), fpAge = new Float32Array(FPN).fill(999);
+  const fpG = new T3.CircleGeometry(.28, 8).rotateX(-Math.PI / 2); fpG.setAttribute('temp', new T3.InstancedBufferAttribute(fpTemp, 1));
+  const fpM = dual(new T3.InstancedMesh(fpG, hidden, FPN), hidden, irMat(0, { attr: true })); fpM.frustumCulled = false; scene.add(fpM);
+  { const z = new T3.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < FPN; i++) fpM.setMatrixAt(i, z); }
+  let fpI = 0, fpAcc = 0; const _m4 = new T3.Matrix4();
+  const lifeTick = dt => {
+    for (const tr of trails) { const p = tr.t.g.position; tr.acc += dt;
+      if (tr.acc > .35) { tr.acc = 0; const last = tr.pts[0]; const hx = last ? p.x - last.x : 0, hz = last ? p.z - last.z : 1, hl = Math.hypot(hx, hz) || 1;
+        tr.pts.unshift({ x: p.x, z: p.z, nx: -hz / hl, nz: hx / hl, t: tAll }); if (tr.pts.length > TRN) tr.pts.pop(); }
+      const P = tr.m.geometry.attributes.position.array, A = tr.m.geometry.attributes.sa.array, sp = tr.t.speed;
+      for (let i = 0; i < TRN; i++) { const q = tr.pts[Math.min(i, tr.pts.length - 1)] || { x: p.x, z: p.z, nx: 1, nz: 0, t: tAll };
+        const ag = i === 0 ? 0 : Math.min(1, (tAll - q.t) / TRAGE), hw = tr.w * .5 + (tAll - q.t) * sp * .36, x = i === 0 ? p.x : q.x, z = i === 0 ? p.z : q.z;
+        P.set([x + q.nx * hw, .06, z + q.nz * hw, x - q.nx * hw, .06, z - q.nz * hw], i * 6); A.set([1, i >= tr.pts.length ? 1 : ag, -1, i >= tr.pts.length ? 1 : ag], i * 4); }
+      tr.m.geometry.attributes.position.needsUpdate = true; tr.m.geometry.attributes.sa.needsUpdate = true; }
+    const pb = targets.find(x => x.name === 'Patrol boat'), C = [[mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], [st.x + 260, st.z - 220]];
+    gullS.forEach((s, i) => { s.a += s.w * dt; const c = C[s.f], x = c[0] + Math.cos(s.a) * s.r, z = c[1] + Math.sin(s.a) * s.r, y = Math.max(groundAt(x, z), 0) + s.h + Math.sin(tAll * .4 + s.ph) * 2;
+      const fx = -Math.sin(s.a) * Math.sign(s.w), fz = Math.cos(s.a) * Math.sign(s.w), rx = -fz, rz = fx, glide = Math.sin(tAll * .23 + s.ph) > .3 ? .15 : 1, wy = Math.sin(tAll * s.fl * 6.28 + s.ph) * .32 * glide, bank = s.w > 0 ? .12 : -.12;
+      const b0 = [x + fx * .25, y, z + fz * .25], b1 = [x - fx * .3, y, z - fz * .3];
+      gullP.set([...b0, ...b1, x + rx * .7, y + wy + bank, z + rz * .7, ...b0, ...b1, x - rx * .7, y + wy - bank, z - rz * .7], i * 18); });
+    gullG.attributes.position.needsUpdate = true;
+    fpAcc += dt; if (fpAcc > .5) { const step2 = fpAcc; fpAcc = 0; let ch = false;
+      for (const tg of targets) { if (tg.kind !== 'person' || !tg.route || tg.speed < .5) continue; tg._fp = (tg._fp || 0) + step2; if (tg._fp < 1.4) continue; tg._fp = 0;
+        const p = tg.g.position; if (Math.hypot(p.x - st.x, p.z - st.z) > 900) continue; _m4.makeTranslation(p.x, groundAt(p.x, p.z) + .04, p.z); fpM.setMatrixAt(fpI, _m4); fpAge[fpI] = 0; fpI = (fpI + 1) % FPN; ch = true; }
+      for (let i = 0; i < FPN; i++) { fpAge[i] += step2; fpTemp[i] = fpAge[i] > 90 ? 0 : .14 + .5 * Math.exp(-fpAge[i] / 35); }
+      fpG.attributes.temp.needsUpdate = true; if (ch) fpM.instanceMatrix.needsUpdate = true; }
+  };
+  for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting boat') mkTrail(tg, tg.name === 'Patrol boat' ? 4.5 : tg.name === 'RIB' ? 2.6 : 2.2);
   const routeLen = r => { if (r._L) return r._L; let L = 0; r._s = [0]; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); r._s.push(L); } return (r._L = L); };
   const routeAt = (r, s) => { const L = routeLen(r); s = ((s % L) + L) % L; let lo = 0, hi = r.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r._s[m] <= s) lo = m; else hi = m; } const a = r[lo], b = r[(lo + 1) % r.length], k = (s - r._s[lo]) / ((r._s[lo + 1] - r._s[lo]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], -(b[1] - a[1]))]; };
 
@@ -1167,7 +1255,7 @@ async function open(o = {}) {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); st.gy -= dx * f; st.gp = clampP(st.gp - dy * f); if (st.track) setTrack(null); }
+    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); st.gy += dx * f; st.gp = clampP(st.gp - dy * f); if (st.track) setTrack(null); }
   });
   const up = e => {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
@@ -1223,6 +1311,9 @@ async function open(o = {}) {
     uv+=uShim*vec2(sin(uv.y*230.+uTime*9.)+.5*sin(uv.y*577.-uTime*14.)+.3*sin(uv.x*90.+uTime*3.),.6*cos(uv.x*170.+uTime*7.)+.3*sin(uv.y*350.+uTime*11.))*.0012;
     vec3 c;if(uBlur>.0002){c=vec3(0.);vec2 k=vec2(uRes.y/uRes.x,1.)*uBlur;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.);c+=texture2D(t,uv+vec2(cos(a),sin(a))*r*k).rgb;}c/=12.;}else c=texture2D(t,uv).rgb;
     ${eo ? `if(uSunK>.001){vec2 a=vec2(uRes.x/uRes.y,1.);vec2 p=(vUv-uSunUV)*a;float g=exp(-dot(p,p)*22.)*1.0+exp(-length(p)*4.5)*.22;c+=vec3(1.,.70,.40)*g*uSunK;
+     {vec2 q=vUv*a*7.;float sp=0.;for(int i=0;i<3;i++){vec2 cl=floor(q),f=fract(q)-.5;float r=fract(sin(dot(cl,vec2(41.3,289.1)))*43758.5);vec2 o=vec2(fract(r*13.1),fract(r*7.7))-.5;sp+=smoothstep(.24,0.,length(f-o*.6))*step(.6,r)*r;q=q*1.9+3.7;}
+      float st2=pow(abs(sin((vUv.x*.6+vUv.y*1.1)*38.+fract(sin(floor(vUv.y*27.))*91.)*6.)),70.)*.3;
+      float nr=exp(-length(p)*2.);c+=vec3(1.,.74,.48)*(sp*.55+st2)*nr*uSunK*.4;}
      for(int j=1;j<5;j++){vec2 gp=uSunUV+(vec2(.5)-uSunUV)*(.45*float(j));vec2 q=(vUv-gp)*a;float s=.012+.02*float(j);c+=vec3(1.,.55,.3)*.08*uSunK*(1.-smoothstep(s*.55,s,length(q)));}}
     if(uHQ>.5){vec2 k=vec2(uRes.y/uRes.x,1.);vec3 b=vec3(0.);
       for(int i=0;i<16;i++){float a=float(i)*2.39996,r=.004+.05*sqrt((float(i)+.5)/16.);vec3 s=texture2D(t,uv+vec2(cos(a),sin(a))*r*k).rgb;b+=max(s-vec3(1.35),0.)/(1.+r*25.);}
@@ -1255,7 +1346,7 @@ async function open(o = {}) {
     return [k, new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2)]; };
   const renderView = (cam, ir, x, y, w, h, post, big) => {
     cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    if (HQ && !ir && !post) { const [k, uv] = sunAt(cam); post = { sunK: big ? k * .7 : 0, sunUV: uv, expo: 1 }; }
+    if (HQ && !ir && !post) { const [k, uv] = sunAt(cam); post = { sunK: big ? k * .7 : 0, sunUV: uv, expo: big ? (st.cexpo || 1) : 1 }; }
     waterU.uRefOn.value = 0; if (HQ && !ir && big && !nightOn) { setMode(false); reflect(cam, w, h); }
     setMode(ir); sky.position.copy(cam.position); waterU.uCam.value.copy(cam.position);
     if (!post && !ir) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam); return; }
@@ -1378,6 +1469,9 @@ async function open(o = {}) {
   const frame = now => {
     if (!alive) return; raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll; dtNow = dt;
+    if (!document.hidden) { ftAvg += (dt - ftAvg) * .05; prT += dt;
+      if (tAll > 4 && prT > 1.5) { prT = 0; const np = ftAvg > 1 / 40 ? Math.max(.6, prNow - .1) : ftAvg < 1 / 55 ? Math.min(PR_MAX, prNow + .05) : prNow;
+        if (Math.abs(np - prNow) > .01) { prNow = np; renderer.setPixelRatio(prNow); renderer.setSize(VW(), VH(), false); } } }
     pollNet(now);
     if (AUTH) { misTick(); misShow(ms.p, ms.i, misLine(), ms.res); } else if (netS && netS.ms) { const q = netS.ms; misShow(q.p, num(q.i), typeof q.l === 'string' ? q.l : '', q.r && typeof q.r === 'object' ? q.r : null); setNight(!!netS.nt); }
     // inputs
@@ -1470,6 +1564,7 @@ async function open(o = {}) {
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
+    lifeTick(dt);
     // camera finishing: autofocus, heat shimmer, sun glare and exposure, thermal quirks
     const nowS = now / 1000; let blur = 0;
     if (st.zoom > 1.6) { const za = nowS - st.zoomT, fa = nowS - st.focT, x = Math.min(za, fa); blur = za < .08 ? 1 : Math.exp(-x * 5) * (.55 + .45 * Math.abs(Math.cos(x * 13))); blur *= .0045 * Math.min(1, (st.zoom - 1.6) / 4); }
@@ -1477,7 +1572,10 @@ async function open(o = {}) {
     let sunK = 0; const sp = gcam.position.clone().add(SUN.clone().multiplyScalar(4000)).project(gcam);
     if (!ir && sp.z < 1) { const rr = Math.hypot(sp.x * gcam.aspect, sp.y); sunK = Math.pow(Math.max(0, 1 - rr / 1.5), 2);
       if (sunK > 0) for (let s = 20; s < 3000; s *= 1.25) { const q = gcam.position.clone().addScaledVector(SUN, s); if (q.y < groundAt(q.x, q.z) + 8) { sunK = 0; break; } } }
-    st.expo += ((1 - .34 * sunK) - st.expo) * Math.min(1, dt * 1.5);
+    // auto-exposure: brighter when the view is mostly dark ground, darker towards the bright sky and the sun
+    const expoFor = (pitch, fov, k) => { const sky = Math.max(0, Math.min(1, .5 + pitch / (fov * Math.PI / 360) * .5)); return (1 + .4 * (1 - sky)) * (1 - .34 * k); };
+    st.expo += (expoFor(gcam.rotation.x, gcam.fov, sunK) - st.expo) * Math.min(1, dt * 1.1);
+    { ccam.getWorldDirection(_d); const [ck] = sunAt(ccam); st.cexpo = (st.cexpo || 1) + (expoFor(Math.asin(Math.max(-1, Math.min(1, _d.y))), ccam.fov, ck * .7) - (st.cexpo || 1)) * Math.min(1, dt * 1.1); }
     let freeze = false; if (ir) { st.irT += dt; if (st.irT > st.nucNext) { st.nucUntil = st.irT + .45; st.nucNext = st.irT + 60 + Math.random() * 30; } freeze = st.irT < st.nucUntil; }
     if (ir) { let hot = 0; for (const tg of targets) { if (!tg.route) continue; const d = tg.g.position.distanceTo(gcam.position); const pr = tg.g.position.clone().project(gcam); if (pr.z > 1 || Math.abs(pr.x) > 1 || Math.abs(pr.y) > 1) continue; hot += ((tg.kind === 'boat' ? 9 : tg.kind === 'vehicle' ? 4 : 1.6) / Math.max(1, d)) / (gcam.fov * Math.PI / 180); }
       hot = Math.min(1, hot * 1.2); U.uLo.value += (.16 * hot - U.uLo.value) * Math.min(1, dt * 2); U.uHi.value += (1 + .22 * hot - U.uHi.value) * Math.min(1, dt * 2); }
@@ -1493,7 +1591,7 @@ async function open(o = {}) {
     pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px`;
     pipT.textContent = CAM ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
     if (CAM) { if (st.mapMain) drawMap([0, 0, W, H], true, vw.pip); else drawMap(vw.pip); }
-    $('.dfVig').style.display = $('.dfGrain').style.display = CAM && st.mapMain ? 'none' : '';
+    $('.dfVig').style.display = $('.dfGrain').style.display = CAM && st.mapMain ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
     $('.dfCross').style.display = st.main === 'gimbal' && !(CAM && st.mapMain) ? '' : 'none';
     { const gr = $('.dfGrain'); const eoMain = !(ir && st.main === 'gimbal'); gr.style.display = eoMain ? '' : 'none'; if (eoMain) gr.style.backgroundPosition = `${(Math.random() * 256) | 0}px ${(Math.random() * 256) | 0}px`; }
     // track box
@@ -1906,6 +2004,12 @@ function tetherPayload(){if(!T2)return;if(t2p){T2.root.remove(t2p);t2p=null;}con
 function motorLoop(ts){if(!motors){mraf=0;return;}spin=ts/1000*34;pose();mraf=requestAnimationFrame(motorLoop);}
 function setMotors(on){const E=ensureExtras();motors=!!on&&st.arms<.02&&!!E;if(E)E.discs.forEach(d=>d.visible=motors);if(motors&&!mraf)mraf=requestAnimationFrame(motorLoop);if(!motors){spin=0;pose();}}
 function setCable(on){const E=ensureExtras();if(E){E.cable.visible=on;const S=scn();if(S&&S.queueRender)S.queueRender();}}
+// ---- mouse wheel: the page scrolls; Ctrl + wheel zooms the model ----
+{const tip=$('ztip'),cue=$('scue');let tipT=0,lastTip=0;
+ // caught on the way in (capture), before the 3D viewer sees it: a plain wheel never reaches the viewer, so the page scrolls
+ mv.addEventListener('wheel',e=>{e.stopPropagation();if(e.ctrlKey||e.metaKey){e.preventDefault();try{const f=mv.getFieldOfView();mv.fieldOfView=Math.max(2,Math.min(40,f*Math.exp(e.deltaY*.0018)))+'deg';}catch(x){}return;}
+  const now=Date.now();if(now-lastTip>6000&&scrollY<innerHeight*.6){lastTip=now;tip.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>tip.hidden=true,1600);}},{passive:false,capture:true});
+ const cueUp=()=>cue.classList.toggle('gone',scrollY>60);addEventListener('scroll',cueUp,{passive:true});cueUp();}
 // ---- scroll-driven hero ----
 const SD_ON=false,SEGS={arms:[.2,.45],legs:[.45,.7],contacts:[.7,.95]};
 const ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
