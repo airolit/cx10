@@ -469,6 +469,8 @@ button{font:inherit;color:inherit}
 .flyP{max-width:420px;margin:14px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .flyPlug{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px 10px 12px;background:rgba(13,13,14,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:600;color:#fff}
 .flyPlug svg{flex:none;color:var(--ember2)}
+#realSim[hidden]{display:none}.simSt{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:13px;font-weight:600;color:#fff}.simSt:before{content:"";width:9px;height:9px;border-radius:50%;background:#9a958e}.simSt.ok:before{background:#46c46a;box-shadow:0 0 10px #46c46a}.simSt.no:before{background:var(--ember2)}
+.simAsk{display:block;margin-top:18px;background:none;border:0;padding:4px 0;color:rgba(236,233,228,.55);font:500 12px Poppins,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.simAsk:hover{color:#fff}
 .flyGo{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:12px;margin-top:26px}
 .flyGo a{display:flex;flex-direction:column;min-height:128px;padding:16px 18px 18px;gap:14px;background:rgba(15,15,17,.6);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);text-decoration:none;transition:background .25s,transform .25s}
 .flyGo small{font-size:13px;color:#cfcac3}
@@ -490,10 +492,20 @@ button{font:inherit;color:inherit}
 <section id="fly" aria-labelledby="flyH">
   <video class="flyV" id="flyV" muted loop playsinline preload="none" poster="assets/fly-bg-poster.jpg" aria-hidden="true"><source src="assets/fly-bg.mp4" type="video/mp4"></video>
   <div class="wrap">
-    <div class="flyK">Try it now</div>
+    <div class="flyK" id="flyK" data-sim="Airolit simulator">Try it now</div>
     <h2 id="flyH">Fly the <em>CX10</em></h2>
-    <p class="flyP">Fly the CX10 over the Sandhamn archipelago at dusk. Best on a computer, with your phone as the controller: scan the QR code, tilt the phone to aim, tap a boat to track it. It can also be played on just a phone.</p>
-    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div><div class="howto"><div><b>1</b><h4>Open on a computer</h4><p>Press <em>Fly the DragonEye</em>. A QR code appears on the screen.</p></div><div><b>2</b><h4>Scan it with your phone</h4><p>Open the link and press <em>Connect</em>. Your phone is now the controller.</p></div><div><b>3</b><h4>Fly, track, photograph</h4><p>Sticks fly the drone towards the crosshair, tilt the phone to aim, tap a boat, car or person to track it. Within 200 m, press the white button to score.</p></div></div><p class="alone">No computer? You can also fly on just your phone.</p>
+    <p class="flyP" id="flyP" data-sim="The full Airolit simulator is on this computer, so use that: plug in the UXV and pick where you want to fly. No simulator? Fly the DragonEye in the browser instead.">Fly the CX10 over the Sandhamn archipelago at dusk. Best on a computer, with your phone as the controller: scan the QR code, drag a finger to aim, tap a boat to track it, touch and hold to stop. It can also be played on just a phone.</p>
+    <div id="realSim" hidden>
+      <div class="simSt" id="simSt">Airolit simulator on this computer</div>
+      <div class="flyPlug"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>Plug in the UXV before starting</div>
+      <div class="flyGo">
+        <a data-fly="molndal" href="http://localhost:8765/#/fly?map=molndal&amp;drone=cx10&amp;fullscreen=1"><b>Mölndal</b><span>Fly Mölndal <i aria-hidden="true">→</i></span></a>
+        <a data-fly="goteborg" href="http://localhost:8765/#/fly?map=goteborg&amp;drone=cx10&amp;fullscreen=1"><b>Göteborg</b><span>Fly Göteborg <i aria-hidden="true">→</i></span></a>
+        <a data-fly="sandhamn" href="http://localhost:8765/#/fly?map=sandhamn&amp;drone=cx10&amp;fullscreen=1"><b>Sandhamn</b><span>Fly Sandhamn <i aria-hidden="true">→</i></span></a>
+      </div>
+    </div>
+    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div><div class="howto"><div><b>1</b><h4>Open on a computer</h4><p>Press <em>Fly the DragonEye</em>. A QR code appears on the screen.</p></div><div><b>2</b><h4>Scan it with your phone</h4><p>Open the link and press <em>Connect</em>. Your phone is now the controller.</p></div><div><b>3</b><h4>Fly, track, photograph</h4><p>Sticks fly the drone towards the crosshair, drag a finger to aim, tap a boat, car or person to track it. Within 200 m, press the white button to score. Touch and hold to stop tracking.</p></div></div><p class="alone">No computer? You can also fly on just your phone.</p>
+    <button type="button" class="simAsk" id="simAsk">Have the Airolit simulator on this computer?</button>
   </div>
 </section>
 <script type="module" id="deFlySrc">
@@ -701,7 +713,7 @@ async function open(o = {}) {
   // ---------- renderer, scene, cameras ----------
   renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5));
-  renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.16;
+  renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .93;
   const scene = new T3.Scene();
   const FOG_EO = new T3.Fog(0xb88158, 380, 6000);
   const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
@@ -736,7 +748,7 @@ async function open(o = {}) {
   const IRF = PAL + `uniform float uT,uTime,uAmb,uFar;uniform vec3 uSun;uniform sampler2D uTex,uAlpha;varying vec2 vUv;varying float vDist;varying vec3 vN;varying float vT;
    void main(){float T=uT;
    #ifdef USE_TEX
-   T=texture2D(uTex,vUv).r;
+   T=.13+(texture2D(uTex,vUv).r-.2)*.35;
    #endif
    #ifdef USE_ATTR
    T=vT;
@@ -908,10 +920,10 @@ async function open(o = {}) {
     dual(m, eo, tex ? irMat(temp, { alpha: tex, side: T3.DoubleSide }) : irMat(temp)); scene.add(m); return m;
   };
   const W1 = '#ffffff', W2 = '#e6eadf', W3 = '#d8dccf', W4 = '#f2efe4';
-  mkTrees(crossG(.78, 1.04, 0), sp, [W1, W2, W3, W4], .34, spruceT);
-  mkTrees(coreG(.16, .7, .22), sp, ['#14241a', '#18291c'], .34);
-  mkTrees(crossG(.84, .98, 0), lf, [W1, W2, W3, W4], .37, leafT);
-  mkTrees(coreG(.2, .45, .4), lf, ['#26361b', '#2c3d20'], .37);
+  mkTrees(crossG(.78, 1.04, 0), sp, [W1, W2, W3, W4], .17, spruceT);
+  mkTrees(coreG(.16, .7, .22), sp, ['#14241a', '#18291c'], .17);
+  mkTrees(crossG(.84, .98, 0), lf, [W1, W2, W3, W4], .19, leafT);
+  mkTrees(coreG(.2, .45, .4), lf, ['#26361b', '#2c3d20'], .19);
 
   // ---------- houses (one merged mesh with vertex colours and temperatures) ----------
   {
@@ -1099,8 +1111,8 @@ async function open(o = {}) {
   const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
   const help = $('.dfHelp'), helpKeys = help.innerHTML;
   if (HOST) { help.innerHTML = '<h3>Your phone is the controller</h3><p>The computer shows the drone, with the DragonEye picture in the corner. Fly and aim from the phone, held sideways.</p><table>' +
-    '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Turn and tilt the phone (or drag)</td><td>Aim the camera: the drone flies towards the crosshair</td></tr>' +
-    '<tr><td>Tap a boat, vehicle or person</td><td>Track it: the camera stays locked on while you fly</td></tr><tr><td>Zoom slider (right edge)</td><td>Zoom up to 40×</td></tr>' +
+    '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Hold and drag a finger</td><td>Aim the camera: the drone flies towards the crosshair</td></tr>' +
+    '<tr><td>Tap a boat, vehicle or person</td><td>Track it: the camera stays locked on while you fly</td></tr><tr><td>Touch and hold</td><td>Stop tracking</td></tr><tr><td>Zoom slider (right edge)</td><td>Zoom up to 40×</td></tr>' +
     '<tr><td>White button</td><td>Take a photo: close, centred photos of new targets score most</td></tr><tr><td>Thermal</td><td>White hot, black hot, colour, off</td></tr><tr><td>Recentre</td><td>Camera straight ahead, stops tracking</td></tr></table><button>Start flying</button>'; }
   on(help, 'click', e => { if (!e.target.closest('button')) return; help.hidden = true; if (AUTH && ms.p === 'none') startMission(-1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
   on(bar, 'click', e => {
@@ -1132,12 +1144,14 @@ async function open(o = {}) {
   const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(Math.min(W * .26, 240)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [8, 8, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
   const inPip = (x, y) => { const p = view().pip; return x > p[0] && x < p[0] + p[2] && y > p[1] && y < p[1] + p[3]; };
   on(canvas, 'pointerdown', e => {
-    if (pinch.size === 0) drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, moved: false };
+    if (pinch.size === 0) { const d = drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, moved: false, held: false };
+      // touch and hold (without moving) stops tracking
+      d.timer = setTimeout(() => { if (drag === d && !d.moved && pinch.size < 2 && st.track && !inPip(d.sx, d.sy)) { d.held = true; setTrack(null); msg('Tracking off'); try { navigator.vibrate && navigator.vibrate(30); } catch (x) { } } }, 550); }
     pinch.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
   });
   on(canvas, 'pointermove', e => {
     const prev = pinch.get(e.pointerId); if (prev) pinch.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch.size === 2 && prev) { const [a, b] = [...pinch.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch.d) setZoom(st.zoom * d / pinch.d); pinch.d = d; drag = null; return; }
+    if (pinch.size === 2 && prev) { const [a, b] = [...pinch.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch.d) setZoom(st.zoom * d / pinch.d); pinch.d = d; if (drag) clearTimeout(drag.timer); drag = null; return; }
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
@@ -1145,9 +1159,10 @@ async function open(o = {}) {
   });
   const up = e => {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
-    if (drag && drag.id === e.pointerId && !drag.moved) {
+    if (drag) clearTimeout(drag.timer);
+    if (drag && drag.id === e.pointerId && !drag.moved && !drag.held) {
       if (inPip(e.clientX, e.clientY)) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal';
-      else if (st.main === 'gimbal') { if (st.track) { setTrack(null); msg('Tracking off'); return; } const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
+      else if (st.main === 'gimbal') { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Touch and hold to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
     }
     drag = null;
   };
@@ -1300,7 +1315,7 @@ async function open(o = {}) {
   misEl.querySelector('.mlist').innerHTML = MIS.map((m, i) => `<button type="button" data-m="${i}"><b>${m.t}</b>${m.d}${m.time ? ` <i>${Math.round(m.time / 60 * 10) / 10} min</i>` : ''}</button>`).join('');
   const AUTH = !CAM; // this device runs the missions
   let ms = { p: 'none', i: 0, t0: 0, base: new Set(), fol: 0, res: null }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, nightOn = false;
-  const setNight = on2 => { if (on2 === nightOn) return; nightOn = on2; uNight.value = on2 ? 1 : 0; renderer.toneMappingExposure = on2 ? .55 : 1.16; hemi.intensity = on2 ? .22 : 1.35; sunL.intensity = on2 ? .03 : 2.9;
+  const setNight = on2 => { if (on2 === nightOn) return; nightOn = on2; uNight.value = on2 ? 1 : 0; renderer.toneMappingExposure = on2 ? .55 : .93; hemi.intensity = on2 ? .22 : 1.35; sunL.intensity = on2 ? .03 : 2.9;
     FOG_EO.color.set(on2 ? 0x07090d : 0xb88158); FOG_EO.near = on2 ? 150 : 380; FOG_EO.far = on2 ? 2600 : 6000; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
   const allSeen = () => remoteSeen || score.seen;
   const startMission = i => { if (i < 0) { ms = { p: 'choose', i: 0, t0: tAll, base: new Set(), fol: 0, res: null }; setNight(false); return; } const m = MIS[i % MIS.length]; ms = { p: 'run', i: i % MIS.length, t0: tAll, base: new Set(allSeen()), fol: 0, res: null }; setNight(!!m.night); if (m.night && st.irPal < 0) msg('Tip: press Thermal', 3000); };
@@ -1460,9 +1475,9 @@ async function open(o = {}) {
   };
   $('.dfL').remove(); help.hidden = !!(HOST && o.qr) || CAM;
   trBtn.hidden = true;
-  if (touch && !NET) { help.hidden = true; root.querySelector('[data-a=centre]').hidden = false; if (o.motion) setMotion(true, true);
+  if (touch && !NET) { help.hidden = true; root.querySelector('[data-a=centre]').hidden = false; 
     msg('Tap a boat, vehicle or person to track it. Get within 200 m of one and take a photo to score', 5000); setTimeout(() => { if (alive && st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; } startMission(-1); }, 1200); }
-  if (CAM) { if (o.motion) setMotion(true, true); root.querySelector('[data-a=help]').hidden = true; msg('Tap a boat, vehicle or person to track it. Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); } raf = requestAnimationFrame(frame);
+  if (CAM) {  root.querySelector('[data-a=help]').hidden = true; msg('Tap a boat, vehicle or person to track it. Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); } raf = requestAnimationFrame(frame);
   o.onReady && o.onReady();
   return { close };
 }
@@ -1484,7 +1499,7 @@ window.deFly={open};
  const here=location.origin+location.pathname;
  // computer
  const phone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820;
- btn&&btn.addEventListener('click',async()=>{if(busy)return;if(phone){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));return;}
+ btn&&btn.addEventListener('click',async()=>{if(busy)return;if(phone){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(false)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));return;}
   if(!window.Peer){alert('Could not load the phone link. Check the connection and try again.');return;}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();
   const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
     p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
@@ -1495,9 +1510,9 @@ window.deFly={open};
  const m=/cam=(\d{6})/.exec(location.hash||'');
  if(m){const code=m[1],ov=document.createElement('div');ov.id='phoneJoin';
   ov.innerHTML='<style>#phoneJoin{position:fixed;inset:0;z-index:390;background:#0d0d0e url(assets/fly-bg-poster.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px 40px;color:#f2efe9;font-family:Poppins,system-ui,sans-serif}#phoneJoin:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,9,.3),rgba(8,8,9,.9))}#phoneJoin>*{position:relative}#phoneJoin h2{font:700 44px/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:6px 0 10px}#phoneJoin h2 em{font-style:normal;color:#db5c3d}#phoneJoin p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#e9e5de;max-width:420px}#phoneJoin button{align-self:flex-start;border:0;background:#c14829;color:#fff;padding:15px 24px;font:700 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer}#phoneJoin span{margin-top:12px;font-size:13px;color:#ffb4a0;min-height:1em}</style>'+
-   '<div style="font-size:13px;color:#db5c3d">Airolit CX10 · DragonEye 2</div><h2>Phone <em>controller</em></h2><p>Hold the phone sideways. Left stick climbs and turns, right stick flies, turn and tilt the phone to aim the camera, tap a boat to track it.</p><button type="button">Connect</button><span></span>';
+   '<div style="font-size:13px;color:#db5c3d">Airolit CX10 · DragonEye 2</div><h2>Phone <em>controller</em></h2><p>Hold the phone sideways. Left stick climbs and turns, right stick flies, drag a finger to aim the camera, tap a boat to track it, touch and hold to stop tracking.</p><button type="button">Connect</button><span></span>';
   document.body.appendChild(ov);const go=ov.querySelector('button'),st=ov.querySelector('span');
-  go.addEventListener('click',async()=>{if(busy)return;let mo=Promise.resolve('granted');try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}
+  go.addEventListener('click',async()=>{if(busy)return;let mo=Promise.resolve('granted');try{if(false)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}
    try{const de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
    if(!window.Peer){st.textContent='Could not load the phone link. Check the connection.';return;}busy=true;st.textContent='Connecting…';const L=link();
    peer=new Peer({debug:0});let ok=false;const fail=msg=>{if(ok)return;st.textContent=msg;done();};
@@ -1966,6 +1981,19 @@ mv.addEventListener('load', ()=>{$('load').textContent='';mv.classList.add('on')
  mv.addEventListener('load',()=>{root=null;lift();});}
 
 mv.addEventListener('error', ()=>{mv.classList.add('on');$('load').textContent='The 3D model could not load in this browser.';});
+{const $=id=>document.getElementById(id),box=$('realSim'),stl=$('simSt'),ask=$('simAsk'),K='airolitSim';
+ const viaLab=location.pathname.includes('/vendor/cx10');
+ const flag=()=>{try{return localStorage.getItem(K)==='1';}catch(e){return false;}};
+ const setFlag=v=>{try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K);}catch(e){}};
+ const swap=on=>{for(const el of [$('flyK'),$('flyP')]){if(!el)continue;if(!el.dataset.web)el.dataset.web=el.textContent;el.textContent=on?el.dataset.sim:el.dataset.web;}};
+ const probe=async()=>{stl.className='simSt';stl.textContent='Looking for the Airolit simulator…';
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),2500);let ok=false;
+  try{await fetch('http://localhost:8765/',{mode:'no-cors',cache:'no-store',signal:c.signal});ok=true;}catch(e){}clearTimeout(tm);
+  stl.className='simSt '+(ok?'ok':'no');stl.textContent=ok?'Airolit simulator running on this computer':'Could not see the simulator. If it is running, pick a map below; if not, start it and reload';};
+ const show=on=>{box.hidden=!on;swap(on);if(ask){ask.hidden=viaLab;ask.textContent=on?'Stop showing the simulator on this computer':'Have the Airolit simulator on this computer?';}
+  if(on){if(viaLab){stl.className='simSt ok';stl.textContent='Airolit simulator running on this computer';}else probe();}};
+ ask&&ask.addEventListener('click',()=>{const on=!flag();setFlag(on);show(on);});
+ show(viaLab||flag());}
 radSet('silvus');
 select('base');
 }
