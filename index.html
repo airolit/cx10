@@ -715,12 +715,16 @@ async function open(o = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5));
   renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .93;
   const scene = new T3.Scene();
+  // computers get the expensive look: water reflections, sun shadows, glow and light rays. Phones keep the light version.
+  const HQ = !touch && renderer.capabilities.isWebGL2;
+  if (HQ) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; }
   const FOG_EO = new T3.Fog(0xb88158, 380, 6000);
   const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
   const ccam = new T3.PerspectiveCamera(55, 1, 0.3, 12000);
   const SUN = new T3.Vector3(-0.94, 0.09, 0.30).normalize();   // low evening sun in the west-south-west
   const hemi = new T3.HemisphereLight(0xd9a882, 0x3a2c20, 1.35); scene.add(hemi);
-  const sunL = new T3.DirectionalLight(0xff9440, 2.9); sunL.position.copy(SUN).multiplyScalar(1000); scene.add(sunL);
+  const sunL = new T3.DirectionalLight(0xff9440, 2.9); sunL.position.copy(SUN).multiplyScalar(1000); scene.add(sunL); scene.add(sunL.target);
+  if (HQ) { sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048); const sc = sunL.shadow.camera; sc.left = sc.bottom = -320; sc.right = sc.top = 320; sc.near = 10; sc.far = 4000; sunL.shadow.bias = -.0006; sunL.shadow.normalBias = .8; sunL.shadow.radius = 2; }
 
   // thermal: shared uniforms; one small shader for everything
   const U = { uPal: { value: 0 }, uTime: { value: 0 }, uAmb: { value: 0.3 }, uFar: { value: 6000 }, uSun: { value: SUN }, uLo: { value: 0 }, uHi: { value: 1 } };
@@ -777,7 +781,7 @@ async function open(o = {}) {
 
   // sky dome
   const uNight = { value: 0 };
-  const skyEO = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false, uniforms: { uSun: U.uSun, uNight, uTime: U.uTime },
+  const skyEO = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { uSun: U.uSun, uNight, uTime: U.uTime },
     vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `uniform vec3 uSun;uniform float uNight,uTime;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
@@ -789,7 +793,9 @@ async function open(o = {}) {
       {vec3 d=normalize(vD);float cl=cloud(d,uTime),th=cloud(d+vec3(uSun.x,0.,uSun.z)*.012,uTime);float sd=pow(max(dot(normalize(d.xz+1e-4),normalize(uSun.xz)),0.),2.);
        vec3 lit=mix(vec3(.95,.62,.45),vec3(1.,.72,.42),sd)*(1.15-th*.55)+vec3(1.,.6,.3)*pow(max(dot(d,uSun),0.),6.)*(1.-th)*1.4;vec3 dark=vec3(.42,.32,.32);
        c=mix(c,mix(dark,lit,.35+.65*(1.-th)),cl*.92);}
-      c=mix(c,vec3(.012,.016,.03)+vec3(.05,.03,.02)*pow(1.-h,8.),uNight);gl_FragColor=vec4(c,1.);}` });
+      c=mix(c,vec3(.012,.016,.03)+vec3(.05,.03,.02)*pow(1.-h,8.),uNight);gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),1.);
+#include <colorspace_fragment>
+}` });
   const skyIR = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { ...U },
     vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: PAL + `uniform float uTime;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -833,8 +839,9 @@ async function open(o = {}) {
   // water: depth below the surface (0-6 m) for shallow colour and foam at the shore
   const depthTex = (() => { const d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, -HT[i] / 6 * 255)); d[i * 4] = v; d[i * 4 + 3] = 255; }
     const tx = new T3.DataTexture(d, N, N, T3.RGBAFormat); tx.magFilter = tx.minFilter = T3.LinearFilter; tx.flipY = false; tx.needsUpdate = true; return tx; })();
-  const waterU = { uDep: { value: depthTex }, uS: { value: S }, uNight, uWind, uTime: U.uTime, uSun: U.uSun, uCam: { value: new T3.Vector3() }, uFogC: { value: FOG_EO.color }, uFogN: { value: FOG_EO.near }, uFogF: { value: FOG_EO.far }, uPal: U.uPal };
-  const WV = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+  const rtRef = new T3.WebGLRenderTarget(4, 4, { type: T3.HalfFloatType });
+  const waterU = { uRef: { value: rtRef.texture }, uRefM: { value: new T3.Matrix4() }, uRefOn: { value: 0 }, uDep: { value: depthTex }, uS: { value: S }, uNight, uWind, uTime: U.uTime, uSun: U.uSun, uCam: { value: new T3.Vector3() }, uFogC: { value: FOG_EO.color }, uFogN: { value: FOG_EO.near }, uFogF: { value: FOG_EO.far }, uPal: U.uPal };
+  const WV = `uniform mat4 uRefM;varying vec3 vW;varying vec4 vR;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRefM*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
   const WN = `uniform float uTime;uniform vec2 uWind;vec3 wn(vec2 p,float d){float t=uTime;p-=uWind*t*1.6;float h1=clamp(1.-d/220.,0.,1.),h2=clamp(1.-d/600.,0.,1.),h3=clamp(1.-d/1800.,0.,1.);
      vec2 q=p+vec2(sin(p.y*.013+t*.05)*35.,cos(p.x*.011-t*.04)*35.);
      float dx=h3*.14*cos(q.x*.173+q.y*.061+t*1.1)+h2*.11*cos(q.x*.419+q.y*.287+t*1.7)+h2*.07*cos(q.x*1.137-q.y*.731+t*2.3)+h1*.05*cos(q.y*2.31+q.x*1.53+t*3.1)+h1*.03*cos(q.x*3.71+q.y*2.9+t*4.)
@@ -842,22 +849,26 @@ async function open(o = {}) {
      float dz=h3*.13*cos(q.y*.157-q.x*.083+t*.9)+h2*.11*cos(q.y*.463-q.x*.297+t*1.5)+h2*.07*cos(q.y*1.217+q.x*.833+t*2.6)+h1*.05*cos(q.x*2.43-q.y*1.17+t*3.3)+h1*.03*cos(q.y*3.9-q.x*2.7+t*4.2)
        +h3*.05*sin(q.y*.067+q.x*.081+t*.7);
      return normalize(vec3(dx*.28,1.,dz*.28));}`;
-  const waterEO = new T3.ShaderMaterial({ transparent: true, uniforms: waterU, vertexShader: WV,
-    fragmentShader: WN + `uniform vec3 uSun,uCam,uFogC;uniform float uFogN,uFogF,uNight,uS;uniform sampler2D uDep;varying vec3 vW;
+  const waterEO = new T3.ShaderMaterial({ transparent: true, toneMapped: false, uniforms: waterU, vertexShader: WV,
+    fragmentShader: WN + `uniform vec3 uSun,uCam,uFogC;uniform float uFogN,uFogF,uNight,uS,uRefOn;uniform sampler2D uDep,uRef;varying vec3 vW;varying vec4 vR;
      float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
      float wvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y);}
      void main(){
      float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);
      float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 rf=reflect(-v,n);float w=pow(max(dot(normalize(rf.xz+1e-4),normalize(uSun.xz)),0.),3.);
      vec3 deep=vec3(.075,.06,.055),skyc=mix(vec3(.62,.46,.34),vec3(1.,.66,.36),w);
-     skyc=mix(skyc,vec3(.02,.025,.04),uNight);vec3 c=mix(deep*(1.-.7*uNight),skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(1.-uNight)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
+     skyc=mix(skyc,vec3(.02,.025,.04),uNight);
+     if(uRefOn>.5){vec2 ru=vR.xy/vR.w+n.xz*(.55/(1.+d*.01));skyc=mix(skyc,pow(texture2D(uRef,clamp(ru,.001,.999)).rgb,vec3(1./2.2)),.92);}
+     vec3 c=mix(deep*(1.-.7*uNight),skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(1.-uNight)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
      vec2 tuv=(vW.xz+uS*.5)/uS;float dep=6.;if(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)dep=texture2D(uDep,tuv).r*6.;
      float sh=1.-smoothstep(0.,4.5,dep);c=mix(c,mix(c,vec3(.20,.21,.15),.55*(1.-fr))*(1.-.75*uNight),sh*smoothstep(1500.,200.,d));
      float fn=wvn(vW.xz*.9+uTime*.3)*.6+wvn(vW.xz*3.1-uTime*.5)*.4;
      float band=.5+.5*sin(dep*7.-uTime*1.3+fn*3.);
      float foam=smoothstep(.75,.05,dep)*smoothstep(.35,.75,fn*.7+band*.5)+smoothstep(.25,0.,dep)*.6;
      foam*=smoothstep(900.,150.,d);c=mix(c,vec3(.92,.80,.70)*(1.-.85*uNight),clamp(foam,0.,1.)*.85);
-     float a=mix(.86,.99,fr);a=max(a,foam);c=mix(c,uFogC,smoothstep(uFogN,uFogF,d));gl_FragColor=vec4(c,a);}` });
+     float a=mix(.86,.99,fr);a=max(a,foam);c=mix(c,pow(uFogC,vec3(1./2.2)),smoothstep(uFogN,uFogF,d));gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),a);
+#include <colorspace_fragment>
+}` });
   const waterIR = new T3.ShaderMaterial({ uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
     fragmentShader: WN + PAL + `uniform vec3 uCam;uniform float uAmb,uFar;varying vec3 vW;void main(){
      float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);
@@ -917,6 +928,7 @@ async function open(o = {}) {
       m.setColorAt(k, c.set(cols[(i * 31) % cols.length]).multiplyScalar(.8 + ((i * 13) % 40) / 100));
     });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    if (tex) m.customDepthMaterial = new T3.MeshDepthMaterial({ depthPacking: T3.RGBADepthPacking, map: tex, alphaTest: .5 });
     dual(m, eo, tex ? irMat(temp, { alpha: tex, side: T3.DoubleSide }) : irMat(temp)); scene.add(m); return m;
   };
   const W1 = '#ffffff', W2 = '#e6eadf', W3 = '#d8dccf', W4 = '#f2efe4';
@@ -1204,14 +1216,20 @@ async function open(o = {}) {
   const rtIR = new T3.WebGLRenderTarget(640, 480, { type: T3.UnsignedByteType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
   const rtEO = new T3.WebGLRenderTarget(4, 4, { type: T3.HalfFloatType, samples: 4 });
   const quadS = new T3.Scene(), quadC = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const PU = { t: { value: null }, uRes: { value: new T3.Vector2(1, 1) }, uBlur: { value: 0 }, uShim: { value: 0 }, uTime: U.uTime, uSunUV: { value: new T3.Vector2() }, uSunK: { value: 0 }, uExpo: { value: 1 }, uCrop: { value: 1 } };
+  const PU = { t: { value: null }, uRes: { value: new T3.Vector2(1, 1) }, uBlur: { value: 0 }, uShim: { value: 0 }, uTime: U.uTime, uSunUV: { value: new T3.Vector2() }, uSunK: { value: 0 }, uExpo: { value: 1 }, uCrop: { value: 1 }, uHQ: { value: 0 } };
   const POSTV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
-  const POSTF = (eo) => `uniform sampler2D t;uniform vec2 uRes,uSunUV;uniform float uBlur,uShim,uTime,uSunK,uExpo,uCrop;varying vec2 vUv;
+  const POSTF = (eo) => `uniform sampler2D t;uniform vec2 uRes,uSunUV;uniform float uBlur,uShim,uTime,uSunK,uExpo,uCrop,uHQ;varying vec2 vUv;
    void main(){vec2 uv=.5+(vUv-.5)*uCrop;
     uv+=uShim*vec2(sin(uv.y*230.+uTime*9.)+.5*sin(uv.y*577.-uTime*14.)+.3*sin(uv.x*90.+uTime*3.),.6*cos(uv.x*170.+uTime*7.)+.3*sin(uv.y*350.+uTime*11.))*.0012;
     vec3 c;if(uBlur>.0002){c=vec3(0.);vec2 k=vec2(uRes.y/uRes.x,1.)*uBlur;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.);c+=texture2D(t,uv+vec2(cos(a),sin(a))*r*k).rgb;}c/=12.;}else c=texture2D(t,uv).rgb;
     ${eo ? `if(uSunK>.001){vec2 a=vec2(uRes.x/uRes.y,1.);vec2 p=(vUv-uSunUV)*a;float g=exp(-dot(p,p)*22.)*1.0+exp(-length(p)*4.5)*.22;c+=vec3(1.,.70,.40)*g*uSunK;
      for(int j=1;j<5;j++){vec2 gp=uSunUV+(vec2(.5)-uSunUV)*(.45*float(j));vec2 q=(vUv-gp)*a;float s=.012+.02*float(j);c+=vec3(1.,.55,.3)*.08*uSunK*(1.-smoothstep(s*.55,s,length(q)));}}
+    if(uHQ>.5){vec2 k=vec2(uRes.y/uRes.x,1.);vec3 b=vec3(0.);
+      for(int i=0;i<16;i++){float a=float(i)*2.39996,r=.004+.05*sqrt((float(i)+.5)/16.);vec3 s=texture2D(t,uv+vec2(cos(a),sin(a))*r*k).rgb;b+=max(s-vec3(1.35),0.)/(1.+r*25.);}
+      c+=b*.06;
+      if(uSunK>.001){vec2 dl=(uSunUV-uv)/24.;vec2 q=uv;float il=0.,w=1.;float jit=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);q+=dl*jit;
+       for(int i=0;i<24;i++){q+=dl;vec3 s=texture2D(t,clamp(q,0.,1.)).rgb;il+=smoothstep(1.1,2.6,dot(s,vec3(.3,.5,.2)))*w;w*=.95;}
+       c+=vec3(1.,.62,.32)*il/24.*.55*uSunK;}}
     c*=uExpo;` : ''}
     gl_FragColor=vec4(c,1.);
     ${eo ? '#include <tonemapping_fragment>\n    #include <colorspace_fragment>' : ''}
@@ -1219,15 +1237,33 @@ async function open(o = {}) {
   const postEO = new T3.ShaderMaterial({ uniforms: PU, vertexShader: POSTV, fragmentShader: POSTF(true), depthTest: false, depthWrite: false });
   const postIR = new T3.ShaderMaterial({ uniforms: PU, vertexShader: POSTV, fragmentShader: POSTF(false), depthTest: false, depthWrite: false, toneMapped: false });
   const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), postEO); quad.frustumCulled = false; quadS.add(quad);
-  const renderView = (cam, ir, x, y, w, h, post) => {
-    cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; cam.updateProjectionMatrix();
+  const mcam = new T3.PerspectiveCamera(), clipUp = [new T3.Plane(new T3.Vector3(0, 1, 0), .05)], BIAS = new T3.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+  const _d = new T3.Vector3(), _u = new T3.Vector3();
+  const reflect = (cam, w, h) => { // mirror the camera under the sea surface and draw what the water should reflect
+    const pr = renderer.getPixelRatio(), rw = Math.max(64, Math.round(w * pr * .5)), rh = Math.max(64, Math.round(h * pr * .5)); if (rtRef.width !== rw || rtRef.height !== rh) rtRef.setSize(rw, rh);
+    cam.getWorldDirection(_d); _u.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    mcam.fov = cam.fov; mcam.aspect = cam.aspect; mcam.near = cam.near; mcam.far = cam.far; mcam.position.set(cam.position.x, -cam.position.y, cam.position.z);
+    mcam.up.set(_u.x, -_u.y, _u.z); mcam.lookAt(mcam.position.x + _d.x, mcam.position.y - _d.y, mcam.position.z + _d.z); mcam.updateMatrixWorld(); mcam.projectionMatrix.copy(cam.projectionMatrix);
+    waterU.uRefM.value.copy(BIAS).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
+    water.visible = false; floor.visible = false; sky.position.copy(mcam.position); renderer.clippingPlanes = clipUp;
+    renderer.setScissorTest(false); renderer.setRenderTarget(rtRef); renderer.render(scene, mcam); renderer.setRenderTarget(null);
+    renderer.clippingPlanes = []; water.visible = true; floor.visible = true; waterU.uRefOn.value = 1;
+  };
+  const sunAt = cam => { const sp = cam.position.clone().add(SUN.clone().multiplyScalar(4000)).project(cam); let k = 0;
+    if (sp.z < 1) { const rr = Math.hypot(sp.x * cam.aspect, sp.y); k = Math.pow(Math.max(0, 1 - rr / 1.5), 2);
+      if (k > 0) for (let s = 20; s < 3000; s *= 1.25) { const q = cam.position.clone().addScaledVector(SUN, s); if (q.y < groundAt(q.x, q.z) + 8) { k = 0; break; } } }
+    return [k, new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2)]; };
+  const renderView = (cam, ir, x, y, w, h, post, big) => {
+    cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    if (HQ && !ir && !post) { const [k, uv] = sunAt(cam); post = { sunK: big ? k * .7 : 0, sunUV: uv, expo: 1 }; }
+    waterU.uRefOn.value = 0; if (HQ && !ir && big && !nightOn) { setMode(false); reflect(cam, w, h); }
     setMode(ir); sky.position.copy(cam.position); waterU.uCam.value.copy(cam.position);
     if (!post && !ir) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam); return; }
     let rt; if (ir) { const rh = 480, rw = Math.round(480 * w / h); if (rtIR.width !== rw) rtIR.setSize(rw, rh); rt = rtIR; } else { const pr = renderer.getPixelRatio(), bw = Math.round(w * pr), bh = Math.round(h * pr); if (rtEO.width !== bw || rtEO.height !== bh) rtEO.setSize(bw, bh); rt = rtEO; }
     const p = post || {};
     if (!(ir && p.freeze)) { renderer.setScissorTest(false); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); }
     quad.material = ir ? postIR : postEO; PU.t.value = rt.texture; PU.uRes.value.set(rt.width, rt.height);
-    PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uCrop.value = p.crop || 1;
+    PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uCrop.value = p.crop || 1; PU.uHQ.value = HQ && big && !ir ? 1 : 0;
     renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(quadS, quadC);
     if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); }
   };
@@ -1235,7 +1271,7 @@ async function open(o = {}) {
   // ---------- main loop ----------
   const fmt = (v, n = 0) => v.toFixed(n);
   const deg = r => ((r * 180 / Math.PI) % 360 + 360) % 360;
-  let last = performance.now(), hudT = 0, laserR = null, laserN = 0, tAll = 0;
+  let last = performance.now(), hudT = 0, laserR = null, laserN = 0, tAll = 0, hqCast = false;
   const osd = root.querySelector('canvas.dfOsd'), og = osd.getContext('2d'); const t0rec = performance.now();
   // ---- phone: map in the small window ----
   const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + 'sh-color.jpg'; let mapR = 600;
@@ -1425,8 +1461,8 @@ async function open(o = {}) {
     gcam.rotation.set(st.gp + jit * (Math.sin(tAll * 11.3) + .6 * Math.sin(tAll * 17.9) + .3 * Math.sin(tAll * 31.1)), -(st.yaw + st.gy) + jit * (Math.sin(tAll * 9.7 + 1) + .6 * Math.sin(tAll * 15.1) + .3 * Math.sin(tAll * 27.3)), 0); gcam.fov = 50 / st.zoom;
     // chase camera
     fwd.set(sf, 0, -cf);
-    const cp = new T3.Vector3(st.x - fwd.x * 9, st.y + 3.4, st.z - fwd.z * 9); cp.y = Math.max(cp.y, groundAt(cp.x, cp.z) + 1.5);
-    ccam.position.lerp(cp, Math.min(1, dt * 3)); ccam.lookAt(st.x + fwd.x * 3, st.y + .6, st.z + fwd.z * 3);
+    const cp = new T3.Vector3(st.x - fwd.x * 5.2, st.y + 1.9, st.z - fwd.z * 5.2); cp.y = Math.max(cp.y, groundAt(cp.x, cp.z) + 1.5);
+    ccam.position.lerp(cp, Math.min(1, dt * 3)); ccam.lookAt(st.x + fwd.x * 2, st.y + .35, st.z + fwd.z * 2);
     // render
     const vw = view(), W = vw.W, H = vw.H, [px, py, pw, ph] = vw.pip;
     const ir = st.irPal >= 0;
@@ -1447,8 +1483,12 @@ async function open(o = {}) {
       hot = Math.min(1, hot * 1.2); U.uLo.value += (.16 * hot - U.uLo.value) * Math.min(1, dt * 2); U.uHi.value += (1 + .22 * hot - U.uHi.value) * Math.min(1, dt * 2); }
     const irDig = ir && st.zoom > 8;
     const post = { soft: .0011, blur, shim, sunK, sunUV: new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2), expo: st.expo, crop: irDig ? 8 / st.zoom : 1, fov: irDig ? 6.25 : 0, freeze };
+    if (HQ) { if (!hqCast) { hqCast = true; scene.traverse(ob => { if (!(ob.isMesh || ob.isInstancedMesh) || ob === sky || ob === water || ob === floor) return; const m = ob.material; if (!m || m.transparent || m.isMeshBasicMaterial) return; ob.castShadow = true; if (!ob.isInstancedMesh) ob.receiveShadow = true; }); }
+      sunL.castShadow = !nightOn; mainCam.getWorldDirection(_d); const ahead = Math.min(220, Math.max(60, mainCam.position.y * 3));
+      const cx = mainCam.position.x + _d.x * ahead, cz = mainCam.position.z + _d.z * ahead, cy = groundAt(cx, cz);
+      sunL.target.position.set(cx, cy, cz); sunL.position.set(cx, cy, cz).addScaledVector(SUN, 2000); sunL.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
     if (CAM && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
-    else { renderView(mainCam, ir && mainCam === gcam, 0, 0, W, H, mainCam === gcam ? post : null); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
+    else { renderView(mainCam, ir && mainCam === gcam, 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
     if (!CAM) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
     pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px`;
     pipT.textContent = CAM ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
@@ -1496,7 +1536,8 @@ window.deFly={open};
  const waitFly=async()=>{for(let i=0;i<50&&!window.deFly;i++)await new Promise(r=>setTimeout(r,100));return window.deFly;};
  const done=()=>{busy=false;if(peer){try{peer.destroy();}catch(e){}peer=null;}if(mv)mv.autoRotate=true;};
  const qrSvg=txt=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});}catch(e){return '';}};
- const here=location.origin+location.pathname;
+ // the phone must open a public address: inside Airolab (or any local copy) the QR points at the GitHub page instead
+ const here=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://airolit.github.io/cx10/';
  // computer
  const phone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820;
  btn&&btn.addEventListener('click',async()=>{if(busy)return;if(phone){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(false)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));return;}
@@ -1994,6 +2035,7 @@ mv.addEventListener('error', ()=>{mv.classList.add('on');$('load').textContent='
   if(on){if(viaLab){stl.className='simSt ok';stl.textContent='Airolit simulator running on this computer';}else probe();}};
  ask&&ask.addEventListener('click',()=>{const on=!flag();setFlag(on);show(on);});
  show(viaLab||flag());}
+if(location.pathname.includes('/vendor/cx10')){const lg=document.querySelector('.logo');lg.href='/#/';lg.title='Back to Airolab';document.querySelectorAll('[data-fly]').forEach(l=>l.href='/#/fly?map='+l.dataset.fly+'&drone=cx10&fullscreen=1');}
 radSet('silvus');
 select('base');
 }
