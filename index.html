@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airolit CX10 configurator</title>
+<meta name="claude:search" content="An interactive product page for the Airolit CX10 multirotor drone. Visitors spin a 3D model, pick payloads such as EO/IR gimbals, a passive EW sensor, a sea radar or a power tether, see the estimated flight time change on a bar chart, and watch the arms fold and legs pull out. Dark near-black design with an ember-orange accent, like a mission loadout sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE product site for defence buyers: confident, exact, quiet
+   IDEA a mission loadout sheet: pick a store, see what it costs in endurance
+   PICTURE the real CX10 in 3D, large, with a live loadout readout on it
+   COLOUR near-black ground, bone ink, ember #c14829 for the selected thing only
+   TYPE Barlow Condensed display + Poppins text (Airolit house faces)
+   LAYOUT model full-bleed with title in its quiet corner; cards, chart, scenarios as bands */
+:root{color-scheme:dark;--bg:#0d0d0e;--panel:#151517;--line:#26262a;--ink:#ece9e4;--dim:#9a968f;--ember:#c14829;--ember2:#db5c3d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.band{padding:clamp(40px,5vw,80px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--ember2)}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px);background:rgba(13,13,14,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 22px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.logo img{display:block;height:34px;width:auto}.logo span{color:var(--dim);font-weight:600;padding-left:12px;border-left:1px solid var(--line)}
+.nav nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.nav nav a{color:var(--dim);text-decoration:none;padding:10px 12px;font-size:15px}
+.nav nav a:hover{color:var(--ink)}
+</style>
+<header class="nav">
+  <a class="logo" href="#top"><img src="assets/airolit-logo.png" alt="Airolit" width="89" height="34"><span>CX10</span></a>
+  <nav><a href="#payloads">Payloads</a><a href="#endurance">Endurance</a><a href="#specs">Specs</a><a href="#radio">Radio</a><a href="#tether">Tether</a><a href="#fly">Fly</a></nav>
+</header>
+
+<style>
+.hero{position:relative;display:grid;grid-template-rows:clamp(760px,calc(100svh - 56px),1040px) auto;background:radial-gradient(62% 60% at 50% 52%,#4d423a 0%,#2b2623 36%,#151414 72%,var(--bg) 100%);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(circle at 50% 54%,transparent 0 78px,rgba(236,233,228,.055) 78px 79px);-webkit-mask-image:radial-gradient(circle at 50% 54%,#000 0,transparent 62%);mask-image:radial-gradient(circle at 50% 54%,#000 0,transparent 62%)}
+@media(min-width:901px){.dof{position:absolute;inset:0;pointer-events:none}.dof i{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,transparent 55%,#000 100%);mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,transparent 55%,#000 100%)}
+.dof i+i{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:radial-gradient(ellipse 60% 66% at 50% 50%,transparent 62%,#000 100%);mask-image:radial-gradient(ellipse 60% 66% at 50% 50%,transparent 62%,#000 100%)}}
+.hs{display:flex;align-items:center;gap:8px;background:rgba(13,13,14,.82);border:1px solid var(--ember);color:var(--ink);padding:6px 12px 6px 8px;font-size:13px;cursor:pointer;min-height:34px;transform:translate(-12px,-50%);transition:opacity .3s;white-space:nowrap}
+.hs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 4px rgba(193,72,41,.3)}
+.hs:hover{background:var(--ember);}.hs:hover::before{background:#fff}
+.hs:not([data-visible]){opacity:.35}
+#mv:not(.far) .hs:not(.on){opacity:0;pointer-events:none}
+.hs.on{background:var(--ember);opacity:1}.hs.on::before{background:#fff}
+#mv.pay .hs,#mv.feat .hs:not(.on){opacity:0!important;pointer-events:none}
+.hsnote{position:relative;z-index:3;grid-row:1;grid-column:1;align-self:end;justify-self:start;margin:0 0 92px max(5vw,16px);width:min(380px,calc(100% - 32px));background:rgba(15,15,17,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:16px 20px 18px;animation:noteIn .35s ease both}
+.hsnote[hidden]{display:none}
+@keyframes noteIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hsnote h3{font-size:26px}.hsnote p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#d8d4cd}.hsnote p:empty{display:none}
+.hsnote ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.hsnote ul:empty{display:none}
+.hsnote .pop{margin-top:12px;height:46px;overflow:hidden;font:700 34px/46px "Barlow Condensed",sans-serif;color:var(--ember2);letter-spacing:.01em}
+.hsnote .pop[hidden]{display:none}
+.hsnote .pop span{display:inline-block;transform-origin:left center;animation:popIn 2.2s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes popIn{0%{opacity:0;transform:translateY(70%) scale(.85)}14%{opacity:1;transform:translateY(0) scale(1.06)}22%{transform:scale(1)}78%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-55%)}}
+@media(prefers-reduced-motion:reduce){.hsnote .pop span{animation:none}}
+#mv:not(.feat) .hs{display:none!important}
+.hsnote li{font-size:12px;padding:4px 9px;background:rgba(236,233,228,.1);white-space:nowrap}
+.hsnote button{display:none}
+.hsnote #noteSpec:not([hidden]){display:inline-flex;align-items:center;margin-top:14px;background:rgba(236,233,228,.12);border:0;color:var(--ink);padding:9px 14px;min-height:40px;font-size:13px;font-weight:500;cursor:pointer}.hsnote #noteSpec:hover{background:var(--ember)}
+@media(prefers-reduced-motion:reduce){.hsnote{animation:none}}
+@media(max-width:900px){.hsnote{position:relative;grid-row:3;left:auto;bottom:auto;margin:0 16px 12px;width:auto}}
+.prog{position:absolute;z-index:3;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.prog i{width:4px;height:26px;background:rgba(236,233,228,.18);transition:background .3s}.prog i.on{background:var(--ember)}
+@media(max-width:900px),(prefers-reduced-motion:reduce){.prog{display:none}}
+#mv{opacity:0;transition:opacity .9s;will-change:transform}#mv.on{opacity:1}
+.readout::before,.readout::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--ember)}
+.readout::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.readout::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.hero model-viewer{position:absolute;inset:0;width:100%;height:100%;--poster-color:transparent;--progress-bar-color:transparent}
+.hero .copy{position:relative;z-index:2;grid-row:1;grid-column:1;align-self:start;padding:clamp(28px,5vw,64px) max(5vw,16px);max-width:560px;pointer-events:none}
+.hero h1{font-size:clamp(56px,9vw,112px)}
+.hero h1 span{display:block;font-size:.42em;color:var(--dim);font-weight:600;margin-top:6px}
+.hero p{max-width:30em;color:#e4e0d9;margin:18px 0 0}
+.hero .copy{text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}
+.facts div{font:600 34px/1 "Barlow Condensed",sans-serif}
+.facts small{display:block;font:500 13px Poppins,sans-serif;color:var(--dim);margin-top:6px}
+.readout{position:absolute;z-index:2;right:max(5vw,16px);top:clamp(28px,5vw,64px);width:min(320px,calc(100% - 32px));background:rgba(21,21,23,.86);backdrop-filter:blur(8px);border:1px solid var(--line);padding:16px 18px}
+.readout h3{font-size:24px}
+.readout .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--dim);margin-top:8px}
+.readout .row b{color:var(--ink);font-weight:600;white-space:nowrap}
+.meter{height:6px;background:#2a2a2e;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ember);transition:width .4s}
+.hint{display:none!important}
+
+
+.load{position:absolute;z-index:1;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none}
+@media(max-width:900px){.hpay{grid-row:6}.hero{min-height:auto;grid-template-rows:auto 420px auto auto auto auto}.hero model-viewer{position:relative;grid-row:2}.load{grid-row:2}.hero .copy{grid-row:1;padding-bottom:0}.readout{position:relative;grid-row:3;right:auto;top:auto;bottom:auto;margin:0 16px 20px;width:auto}.hint{display:none}}
+</style>
+<div class="pin" id="pin">
+<section class="hero" id="top">
+  <div class="copy">
+    <h1>CX10<span>Modular heavy-lift multirotor</span></h1>
+    <p>Swedish-built for Nordic conditions. Swap payloads in the field, or run it on a tether for radio-silent overwatch with no time limit.</p>
+    <div class="facts">
+      <div>90 min<small>max flight time</small></div>
+      <div>10 kg<small>payload</small></div>
+      <div>IP55<small>weather rating</small></div>
+    </div>
+    <p style="font-size:13px;color:var(--dim);margin-top:22px">Drag to orbit.</p>
+  </div>
+  <model-viewer id="mv" src="assets/cx10.gltf.json" alt="3D model of the Airolit CX10 drone" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="14deg" interaction-prompt="none" environment-image="assets/env.jpg" exposure="3.2" tone-mapping="aces" shadow-intensity="1.1" shadow-softness=".9" camera-orbit="52.5deg 73.5deg 16.9m" field-of-view="12deg" camera-target="0m -0.3m 0m" disable-tap min-field-of-view="2deg" max-camera-orbit="auto auto 80m" touch-action="pan-y">
+    <button class="hs" slot="hotspot-contacts" data-position="0m 0.72m -1.6m" data-normal="0 0 -1" data-hs="contacts">Connectors</button>
+    <button class="hs" slot="hotspot-legs" data-position="2.2m -1.5m 2.2m" data-normal="1 0 1" data-hs="legs">Legs</button>
+    <button class="hs" slot="hotspot-ports" data-position="1.44m 0.85m 0m" data-normal="0 1 0" data-hs="ports">Payload ports</button>
+    <button class="hs" slot="hotspot-rails" data-position="-0.5m 0.8m 0.4m" data-normal="0 1 0" data-hs="rails">Rails</button>
+    <button class="hs" slot="hotspot-cams" data-position="0m 0.75m 1.85m" data-normal="0 0 1" data-hs="cams">Cameras</button>
+    <button class="hs" slot="hotspot-arms" data-position="3.2m 0.7m 3.2m" data-normal="0 1 0" data-hs="arms">Arms</button>
+  </model-viewer>
+  <div class="hsnote" id="note" hidden><h3 id="noteT"></h3><p id="noteP"></p><ul id="noteL"></ul><div class="pop" id="notePop" aria-live="polite" hidden></div><button id="noteBack">Back to full view</button><button id="noteSpec" hidden>Spec sheet</button></div>
+  <div class="dof" aria-hidden="true"><i></i><i></i></div>
+  <div class="load" id="load">Loading 3D model… 0%</div>
+  <div class="readout" aria-live="polite">
+    <h3 id="roName">CX10</h3>
+    <div class="row">Est. flight time<b id="roTime">90 min</b></div>
+    <div class="row">Payload mass<b id="roMass">0 kg of 10 kg</b></div>
+    <div class="meter"><i id="roBar" style="width:0%"></i></div>
+    <div class="row">Link<b id="roLink">Radio</b></div>
+  </div>
+  <div class="hint" id="hint">Drag to orbit · zoom out to explore the connectors, legs and arms</div>
+  <div class="feat" id="field">
+      <button data-show="arms" data-on="Fold the arms" data-off="Unfold the arms" aria-pressed="false">Fold the arms</button>
+      <button data-show="legs" data-on="Pull the legs" data-off="Click the legs back in" aria-pressed="false">Pull the legs</button>
+      <button data-show="contacts" data-on="Rear connectors" data-off="Back to full view" aria-pressed="false">Rear connectors</button>
+      <button data-show="ports" data-on="Payload connectors" data-off="Back to full view" aria-pressed="false">Payload connectors</button>
+      <button data-show="cams" data-on="Cameras" data-off="Back to full view" aria-pressed="false">Cameras</button>
+      <button data-show="rails" data-on="Rails" data-off="Back to full view" aria-pressed="false">Rails</button>
+      <button data-show="handle" data-on="Carry handle" data-off="Back to full view" aria-pressed="false">Carry handle</button>
+      <button id="photoBtn" class="tour">Take a photo</button>
+    </div>
+  <div class="pfx pblur" id="pfxBlur" hidden></div>
+  <div class="ptop" id="ptop" hidden>
+    <div class="pgrp" role="group" aria-label="Payload"><span class="plab">Payload</span><button data-ppay="base">None</button><button data-ppay="dragoneye">DragonEye 2</button><button data-ppay="raptor">Raptor</button><button data-ppay="sirius">Sirius</button><button data-ppay="quantum">Quantum</button></div>
+    <div class="pgrp" role="group" aria-label="Lighting"><span class="plab">Lighting</span><button data-plp="front">Front</button><button data-plp="side">Side</button><button data-plp="under">From below</button><button data-plp="top">From above</button><button data-plp="rim">Back light</button></div>
+  </div>
+  <div class="pframe" id="pframe" hidden><div class="pfx pvig" id="pfxVig"></div><div class="pfx pgrain" id="pfxGrain"></div><img src="assets/airolit-logo.png" alt="" class="plogo" id="plogo"></div>
+  <div class="ppanel" id="ppanel" hidden>
+    <div class="pph"><b>Advanced</b><button id="preset">Reset</button></div>
+    <label><span>Exposure</span><input type="range" data-adj="exposure" min="-100" max="100" value="0"><output>0</output></label>
+    <label><span>Contrast</span><input type="range" data-adj="contrast" min="-100" max="100" value="0"><output>0</output></label>
+    <label><span>Highlights</span><input type="range" data-adj="highlights" min="-100" max="100" value="0"><output>0</output></label>
+    <label><span>Shadows</span><input type="range" data-adj="shadows" min="-100" max="100" value="0"><output>0</output></label>
+    <label><span>Saturation</span><input type="range" data-adj="saturation" min="-100" max="100" value="0"><output>0</output></label>
+    <label><span>Warmth</span><input type="range" data-adj="warmth" min="-100" max="100" value="0"><output>0</output></label>
+    <label><span>Vignette</span><input type="range" data-adj="vignette" min="0" max="100" value="0"><output>0</output></label>
+    <label><span>Blur</span><input type="range" data-adj="blur" min="0" max="100" value="0"><output>0</output></label>
+    <label><span>Grain</span><input type="range" data-adj="grain" min="0" max="100" value="0"><output>0</output></label>
+    <label><span>Ground shadow</span><input type="range" data-adj="ground" min="0" max="100" value="55"><output>55</output></label>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ptone" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR id="ptR" type="table" tableValues="0 1"/><feFuncG id="ptG" type="table" tableValues="0 1"/><feFuncB id="ptB" type="table" tableValues="0 1"/></feComponentTransfer><feColorMatrix id="ptS" type="saturate" values="1"/></filter></svg>
+  <div class="pbar" id="pbar" hidden>
+    <div class="pgrp" role="group" aria-label="Background">
+      <button data-scene="studio" aria-pressed="true">Studio</button>
+      <button data-scene="grey" aria-pressed="false">Light grey</button>
+      <button data-scene="black" aria-pressed="false">Black</button>
+    </div>
+    <div class="pgrp" role="group" aria-label="Picture shape">
+      <button data-shape="wide" aria-pressed="true">Wide 16:9</button>
+      <button data-shape="square" aria-pressed="false">Square</button>
+      <button data-shape="portrait" aria-pressed="false">Portrait 4:5</button>
+    </div>
+    <div class="pgrp">
+      <button id="parms" aria-pressed="false">Fold arms</button>
+      <button id="plegs" aria-pressed="false">Pull legs</button>
+    </div>
+    <button id="padv" aria-expanded="false" aria-controls="ppanel">Advanced</button>
+    <div class="plights"><label class="plight"><span>Turn</span><input type="range" id="plight" min="0" max="360" step="1" value="0" aria-label="Light direction"></label><label class="plight"><span>Height</span><input type="range" id="pheight" min="-80" max="80" step="1" value="-20" aria-label="Light height: left is from below, right is from above"></label></div>
+    <button class="pshot" id="pshot" aria-label="Take the photo"><i></i></button>
+  </div>
+  <div class="pflash" id="pflash"></div>
+  <button class="pclose" id="pclose" aria-label="Close photo mode" hidden>&times;</button>
+  <dialog class="pdlg" id="pdlg" aria-label="Your photo">
+  <img id="pimg" alt="Your CX10 photo">
+  <div class="pact"><button id="psave" class="primary">Save photo</button><button id="pagain">Take another</button><button id="pdone">Done</button><span id="pmsg" role="status"></span></div>
+</dialog>
+
+  <div class="hpay" id="payloads">
+    <div class="wrap">
+      <h2 class="vh">Pick a payload</h2>
+      <div class="cards" id="cards"></div>
+      <button class="clean" data-pick="base">Fly with no payload</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.head h2{font-size:clamp(36px,5vw,52px)}
+.head p{margin:0;color:var(--dim);max-width:34em}
+.feat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:relative;z-index:3;grid-row:1;grid-column:1;align-self:end;margin:0 max(3vw,16px) 22px}
+.feat button{background:rgba(17,17,19,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;color:var(--ink);padding:10px 18px;min-height:44px;font-size:14px;font-weight:500;cursor:pointer;transition:background .25s}
+.feat button:hover{background:rgba(58,22,15,.85)}
+.feat button[aria-pressed=true]{background:var(--ember);color:#fff}
+.feat .tour{box-shadow:inset 0 0 0 1px var(--ember)}
+/* photo mode: only the drone and its payload, three lighting scenes */
+.hero.photo .copy,.hero.photo .readout,.hero.photo .feat,.hero.photo .hsnote,.hero.photo .hpay,.hero.photo .dof,.hero.photo .hs{opacity:0!important;pointer-events:none!important;visibility:hidden}
+.hero.photo{position:fixed;inset:0;z-index:300;min-height:0;height:100vh;height:100dvh;grid-template-rows:1fr}
+.hero.photo .hpay{display:none}
+.hero.photo model-viewer{transform:none!important;opacity:1!important}
+.pclose{position:absolute;z-index:7;top:18px;right:18px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(17,17,19,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:30px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pclose[hidden]{display:none}.pclose:hover{background:var(--ember)}
+.hero{transition:background .6s}
+.hero.photo.sc-studio{background:radial-gradient(62% 60% at 50% 45%,#4d423a 0%,#2b2623 36%,#151414 72%,#0b0b0c 100%)}
+.hero.photo.sc-grey{background:radial-gradient(70% 70% at 50% 42%,#f4f4f2 0%,#e2e2df 45%,#c9c9c5 100%)}
+.hero.photo.sc-black{background:#000}
+.hero.photo::before{opacity:0}
+.pbar{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:8px;background:rgba(12,12,14,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pbar[hidden]{display:none}
+.pgrp{display:flex;gap:4px}
+.plights{display:flex;flex-direction:column;gap:2px}
+.plights .plight span{width:44px}
+.ptop{position:absolute;z-index:5;top:18px;left:18px;right:84px;display:flex;flex-wrap:wrap;gap:10px}
+.ptop[hidden]{display:none}
+.ptop .pgrp{align-items:center;padding:6px;background:rgba(12,12,14,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.plab{font-size:12px;color:#cfcac3;padding:0 6px 0 4px;letter-spacing:.04em;text-transform:uppercase}
+#pfxBlur{inset:auto;z-index:3}
+#pfxBlur[hidden]{display:none}
+.pbar button,.ptop button{background:rgba(236,233,228,.08);border:0;color:var(--ink);padding:9px 13px;min-height:42px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.pbar button:hover,.ptop button:hover{background:rgba(193,72,41,.35)}
+.pbar button[aria-pressed=true],.ptop button[aria-pressed=true]{background:var(--ember);color:#fff}
+.plight{display:flex;align-items:center;gap:8px;font-size:13px;color:#cfcac3;padding:0 4px}
+.plight input{width:130px;accent-color:var(--ember)}
+.pbar .pshot{width:62px;height:62px;padding:0;border-radius:50%;background:rgba(236,233,228,.18);display:grid;place-items:center;box-shadow:inset 0 0 0 3px #fff;margin-left:4px}
+.pbar .pshot:hover{background:rgba(236,233,228,.3)}
+.pbar .pshot i{width:46px;height:46px;border-radius:50%;background:#fff;transition:transform .15s}
+.pbar .pshot:hover i{transform:scale(.92)}
+.pframe{position:absolute;z-index:4;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.5);outline:1px solid rgba(255,255,255,.6)}
+.pframe[hidden]{display:none}
+.pfx{position:absolute;inset:0;pointer-events:none;opacity:0}
+.pblur{-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);-webkit-mask-image:radial-gradient(ellipse farthest-corner,transparent 18%,#000 68%);mask-image:radial-gradient(ellipse farthest-corner,transparent 18%,#000 68%)}
+.pvig{background:radial-gradient(ellipse farthest-corner,transparent 45%,#000 100%)}
+.pgrain{mix-blend-mode:overlay;background-size:200px 200px}
+.ppanel{position:absolute;z-index:6;left:18px;bottom:110px;width:300px;max-height:calc(100% - 200px);overflow:auto;padding:12px 16px 14px;background:rgba(12,12,14,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13px}
+.ppanel[hidden]{display:none}
+.pph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pph b{font-size:15px}
+.pph button{background:rgba(236,233,228,.1);border:0;color:var(--ink);padding:6px 12px;min-height:34px;cursor:pointer}
+.ppanel label{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;padding:5px 0;color:#d8d4cd}
+.ppanel input{width:100%;accent-color:var(--ember)}
+.ppanel output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.plogo{position:absolute;right:2.2%;bottom:3%;width:15%;min-width:60px;height:auto;opacity:.95}
+.hero.sc-grey .plogo{filter:none}
+.pflash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
+.pflash.go{animation:pflash .45s ease-out}
+@keyframes pflash{from{opacity:.85}to{opacity:0}}
+.pdlg{border:0;padding:0;background:#111113;color:var(--ink);max-width:min(1100px,94vw);width:auto}
+.pdlg::backdrop{background:rgba(0,0,0,.75)}
+.pdlg img{display:block;max-width:100%;max-height:72vh;width:auto;margin:0 auto}
+.pact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.pact button{background:rgba(236,233,228,.1);border:0;color:var(--ink);padding:10px 16px;min-height:44px;font-size:14px;cursor:pointer}
+.pact button.primary{background:var(--ember);color:#fff}
+.pact button:hover{filter:brightness(1.15)}
+#pmsg{font-size:13px;color:#cfcac3;margin-left:6px}
+@media(prefers-reduced-motion:reduce){.pflash.go{animation:none}.hero{transition:none}}
+
+
+@media(max-width:900px){.feat{position:relative;grid-row:4;left:auto;right:auto;bottom:auto;margin:0 16px 20px;justify-content:flex-start}}
+</style>
+
+
+<style>
+.hpay{position:relative;z-index:3;grid-row:2;grid-column:1;padding:0 0 clamp(32px,4vw,64px);pointer-events:none}
+.hpay .wrap>*{pointer-events:auto}
+@media(min-width:901px){
+.hpay .wrap{padding:0 max(3vw,16px)}
+.hpay .clean{display:block;margin:12px auto 0;background:rgba(16,16,18,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+.hpay .card{background:transparent;border-color:transparent;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.hpay .card:hover{border-color:transparent}
+.hpay .card[aria-pressed=true]{border-color:transparent}
+.hpay .card[aria-pressed=true] h3{color:var(--ember2)}
+.hpay .card .art{background:none;overflow:visible}
+.hpay .card .art{aspect-ratio:4/3}
+.hpay .card .art model-viewer{transform:translateY(-4%)}
+.hpay .card .txt{padding-top:2px}
+.hpay .card .chips span{background:rgba(16,16,18,.55)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clean{background:none;border:1px solid var(--line);padding:8px 14px;min-height:40px;font-size:14px;cursor:pointer;margin-top:10px}.clean:hover{border-color:var(--ember)}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);padding:0;cursor:pointer;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#44444a;transform:translateY(-2px)}
+.card[aria-pressed=true]{border-color:var(--ember)}
+.card .art{aspect-ratio:1/1;overflow:hidden;position:relative;background:radial-gradient(90% 90% at 50% 35%,#1c1c20,#101012)}
+.card .art model-viewer{width:100%;height:100%;display:block;pointer-events:none;--poster-color:transparent;background:transparent}
+.card .art svg,.card .art img,.dlg .art img{width:100%;height:100%;display:block;object-fit:cover}
+.card .txt{padding:12px 14px 16px}
+.card h3{font-size:24px}
+.card p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.card .t{margin-top:10px;font:600 20px "Barlow Condensed",sans-serif;color:var(--ink)}
+.card[aria-pressed=true] .t{color:var(--ember2)}
+</style>
+
+
+<style>
+#endurance{border-block:1px solid var(--line);background:radial-gradient(75% 30vw at 50% 12vw,transparent 40%,rgba(0,0,0,.62) 100%),linear-gradient(180deg,rgba(13,13,14,.1) 0,rgba(13,13,14,.15) 14vw,rgba(13,13,14,.88) 31vw,#0d0d0e 43vw),url(assets/field-photo.jpg) center -14vw/100% auto no-repeat #0d0d0e;padding-top:clamp(110px,19.5vw,410px);padding-bottom:clamp(48px,6vw,90px)}
+#endurance .head p,#endurance .note{color:#e4e0d9;text-shadow:0 1px 8px rgba(0,0,0,.7)}#endurance h2{text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.end{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.endL{background:rgba(17,17,19,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);padding:22px 24px 20px}
+.endTop{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.endBig{font:700 clamp(64px,8vw,104px)/.9 "Barlow Condensed",sans-serif;color:var(--ember2);white-space:nowrap}
+.endBig i{font-style:normal;font-size:.36em;color:var(--ink);margin-left:8px}
+.endSub{color:#cfcac3;margin-top:6px}
+.endChips{display:flex;gap:6px;flex-wrap:wrap}
+.endChips button{background:none;border:1px solid var(--line);padding:7px 12px;min-height:38px;font-size:13px;cursor:pointer;white-space:nowrap}
+.endChips button:hover{border-color:#55555c}
+.endChips button[aria-pressed=true]{border-color:var(--ember);color:#fff;background:rgba(193,72,41,.16)}
+.endFig{position:relative;height:300px;margin-top:14px;touch-action:pan-y;cursor:ew-resize}
+.endFig svg{position:absolute;inset:0;width:100%;height:100%}
+.endFig text{font:500 12px Poppins,sans-serif;fill:#9a968f}
+.endFig .dot{cursor:pointer}
+.endR{display:flex;flex-direction:column;border:1px solid var(--line);border-top:2px solid var(--ember);padding:22px;background:linear-gradient(180deg,rgba(193,72,41,.14),transparent 55%),rgba(17,17,19,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.endR small{font-size:13px;color:var(--dim)}
+.endR b{font:700 96px/.8 "Barlow Condensed",sans-serif;margin:14px 0 6px}
+.endR h3{font-size:28px}
+.endR p{margin:8px 0 0;font-size:14px;color:#cfcac3}
+.endR button{margin-top:auto;background:none;border:1px solid var(--ember);padding:10px 16px;min-height:44px;font-size:14px;cursor:pointer}
+.endR button:hover,.endR button[aria-pressed=true]{background:var(--ember)}
+.endR .sp{height:18px}
+#endRange{width:100%;margin:8px 0 0;accent-color:var(--ember);height:28px}
+.note{margin-top:14px;font-size:13px;color:var(--dim)}
+@media(max-width:860px){.end{grid-template-columns:minmax(0,1fr)}.endFig{height:240px}}
+</style>
+<section class="band" id="endurance">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="endTitle">The CX10 flies for 90 minutes</h2>
+      <p>Drag across the chart, or pick a payload, to see how weight changes time in the air.</p>
+    </div>
+    <div class="end">
+      <div class="endL">
+        <div class="endTop">
+          <div><div class="endBig" id="endBig">90<i>min</i></div><div class="endSub" id="endSub">No payload fitted</div></div>
+          <div class="endChips" id="endChips"></div>
+        </div>
+        <div class="endFig" id="endFig"><svg id="endSvg" role="img" aria-label="Estimated flight time against payload mass"></svg></div>
+        <label for="endRange" class="note" style="display:block">Payload mass</label>
+        <input type="range" id="endRange" min="0" max="10" step="0.05" value="0">
+      </div>
+        </div>
+    <p class="note">Only the 90 minute figure is a published specification. The curve and every other flight time are estimates from payload mass, not flight-test results.</p>
+  </div>
+</section>
+
+<style>
+#specs{background:#111113;border-block:1px solid var(--line)}
+.specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.specs div{padding:4px 22px;border-left:1px solid var(--line)}
+.specs div:first-child{border-left:0;padding-left:0}
+.specs small{display:block;font-size:13px;color:var(--dim)}
+.specs b{display:block;font:700 clamp(34px,3.6vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:8px 0;white-space:nowrap}
+.specs b i{font-style:normal;font-size:.5em;color:var(--ember2);margin-left:5px}
+.specs span{display:block;font-size:14px;color:#cfcac3}
+@media(max-width:980px){.specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 0}.specs div:nth-child(odd){border-left:0;padding-left:0}}
+</style>
+<section class="band" id="specs" aria-label="CX10 specifications">
+  <div class="wrap">
+    <div class="head"><h2>The CX10 in numbers</h2></div>
+    <div class="specs">
+      <div><small>Flight time</small><b>90<i>min</i></b><span>Up to 90 minutes on battery, or continuous operation via tether</span></div>
+      <div><small>Payload capacity</small><b>10<i>kg</i></b><span>Up to 10 kg, with top and under mounting</span></div>
+      <div><small>Airframe weight</small><b>6.4<i>kg</i></b><span>Without battery</span></div>
+      <div><small>Weather and durability</small><b>IP55</b><span>Operates from −36 °C to +50 °C and handles winds up to 20 m/s</span></div>
+      <div><small>Deployment</small><b>&lt;2<i>min</i></b><span>From a foldable rugged transport case</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rad{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.radList{display:flex;flex-direction:column;gap:6px}
+.radList button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;background:rgba(236,233,228,.05);border:0;border-left:3px solid transparent;padding:12px 16px;min-height:48px;cursor:pointer;transition:background .2s}
+.radList button:hover{background:rgba(236,233,228,.1)}
+.radList button[aria-pressed=true]{background:rgba(193,72,41,.16);border-left-color:var(--ember)}
+.radList b{font:600 22px "Barlow Condensed",sans-serif}
+.radList span{font-size:12px;color:var(--dim);white-space:nowrap}
+.radView{background:var(--panel);padding:22px 24px;display:flex;flex-direction:column}
+.radView h3{font-size:32px}
+.radView .k{font-size:13px;color:var(--ember2);margin-top:2px}
+.radView p{margin:10px 0 0;color:#cfcac3;max-width:44em}
+.radView svg{width:100%;height:auto;margin-top:10px;flex:1;min-height:200px}
+.radView text{font:500 12px Poppins,sans-serif;fill:#9a968f}
+.radView .lk{stroke:#db5c3d;stroke-width:2;stroke-dasharray:6 8;fill:none;animation:lk 1.2s linear infinite}
+@keyframes lk{to{stroke-dashoffset:-28}}
+@media(max-width:820px){.rad{grid-template-columns:minmax(0,1fr)}.radList{flex-direction:row;flex-wrap:wrap}.radList button{flex:1 1 150px}}
+</style>
+<section class="band" id="radio">
+  <div class="wrap">
+    <div class="head">
+      <h2>Fly it on the radio you already trust</h2>
+      <p>The CX10 is not tied to one datalink. Pick a radio to see how it connects.</p>
+    </div>
+    <div class="rad">
+      <div class="radList" id="radList"></div>
+      <div class="radView"><h3 id="radT"></h3><div class="k" id="radK"></div><p id="radP"></p><svg id="radSvg" viewBox="0 0 640 270" role="img" aria-label="Diagram of the radio link between operator and drone"></svg></div>
+    </div>
+    <p class="note">Radio descriptions are general. Exact models, bands and performance depend on the integration.</p>
+  </div>
+</section>
+
+
+<style>
+#tether{background:#0d0d0e;position:relative;overflow:hidden;min-height:clamp(560px,52vw,760px);display:flex;align-items:center}
+#tether .wrap{width:100%}
+.tet{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,64px);align-items:center}
+.tet small{font-size:14px;color:var(--ember2)}
+.tet h2{font-size:clamp(36px,5vw,56px);margin-top:8px}
+.tet p{color:#cfcac3;max-width:36em;margin:16px 0 0}
+.tet ul{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px}
+.tet li b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+.tet li span{font-size:13px;color:var(--dim)}
+.alt{margin-top:26px;max-width:460px}
+.alt label{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;color:#cfcac3}
+.alt label b{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--ember2)}
+#altR{width:100%;margin:10px 0 0;accent-color:var(--ember);height:28px;cursor:pointer}
+.altScale{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:2px}
+#altH{font-size:14px;color:#cfcac3;margin:12px 0 0;min-height:1.5em}
+.tet .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.tet button{background:var(--ember);border:0;color:#fff;padding:12px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.tet button+button{background:rgba(236,233,228,.1);font-weight:400}
+.tet button[aria-pressed=true]{background:#9e3a22}
+.tet figure{margin:0;position:absolute;top:0;bottom:0;right:0;left:50%}
+.tet model-viewer{display:block;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%);background:radial-gradient(closest-side at 50% 42%,#3d3d42,#1c1c1f 55%,transparent 100%);--poster-color:transparent;--progress-bar-color:transparent}
+.tet figure span{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:13px;color:var(--dim)}
+.tet figure b{position:absolute;left:20px;bottom:6px;font:700 clamp(90px,12vw,160px)/1 "Barlow Condensed",sans-serif;color:var(--ink);opacity:.9}
+@media(max-width:820px){.tet{grid-template-columns:minmax(0,1fr)}#tether{display:block}.tet figure{position:relative;left:auto;height:440px;margin:24px -16px 0}}
+</style>
+<section class="band" id="tether">
+  <div class="wrap tet">
+    <div>
+      <small>Power option · Elistair Safe-T 2</small>
+      <h2>On the tether, the CX10 stays up as long as you need it</h2>
+      <p>Ground power runs up a micro-tether from the Safe-T 2 station, so the battery is no longer the limit. Data runs over the same cable, so the CX10 can hold overwatch radio silent.</p>
+      <ul>
+        <li><b>100 m</b><span>operating altitude</span></li>
+        <li><b>2.5 kW</b><span>peak power to the drone</span></li>
+        <li><b>IP54</b><span>ruggedised station</span></li>
+      </ul>
+      <div class="alt">
+        <label for="altR"><span>Altitude</span><b id="altV">2 m</b></label>
+        <input type="range" id="altR" min="2" max="100" step="1" value="2" aria-describedby="altH">
+        <div class="altScale" aria-hidden="true"><span>2 m</span><span>100 m</span></div>
+        <p id="altH"></p>
+      </div>
+      <div class="btns"><button id="endTetherInfo">Safe-T 2 details</button></div>
+    </div>
+    <figure><model-viewer id="mv2" src="assets/cx10.gltf.json" alt="The CX10 hovering on its tether cable" loading="lazy" auto-rotate auto-rotate-delay="0" rotation-per-second="8deg" interaction-prompt="none" environment-image="assets/env.jpg" exposure="3.2" tone-mapping="aces" shadow-intensity="0" camera-target="0m 0m 0m" camera-orbit="25deg 75deg 62m" field-of-view="26deg" min-camera-orbit="auto 0deg 1m" max-camera-orbit="auto 180deg 3000m" interpolation-decay="1000"></model-viewer><b aria-hidden="true">∞</b><span id="load2">Loading 3D model…</span></figure>
+  </div>
+</section>
+<style>
+#fly{position:relative;overflow:hidden;min-height:clamp(620px,58vw,860px);display:flex;align-items:flex-end;padding:clamp(120px,14vw,220px) max(5vw,16px) clamp(48px,6vw,88px);background:#0d0d0e url(assets/fly-photo.jpg) 70% 50%/cover no-repeat;isolation:isolate}
+#fly::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 58%,rgba(8,8,9,.82) 100%),linear-gradient(90deg,rgba(8,8,9,.88) 0,rgba(8,8,9,.62) 34%,rgba(8,8,9,.12) 62%,transparent 80%)}
+#fly .wrap{width:100%}
+.flyV{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.flyK{font-size:14px;color:var(--ember2);letter-spacing:.02em}
+#fly h2{font:700 clamp(52px,7.4vw,112px)/.86 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:8px 0 0;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.55);text-wrap:balance}
+#fly h2 em{font-style:normal;color:var(--ember2)}
+.flyP{max-width:420px;margin:14px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.flyPlug{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px 10px 12px;background:rgba(13,13,14,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:600;color:#fff}
+.flyPlug svg{flex:none;color:var(--ember2)}
+.flyGo{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:12px;margin-top:26px}
+.flyGo a{display:flex;flex-direction:column;min-height:128px;padding:16px 18px 18px;gap:14px;background:rgba(15,15,17,.6);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);text-decoration:none;transition:background .25s,transform .25s}
+.flyGo small{font-size:13px;color:#cfcac3}
+.flyGo b{font:700 clamp(28px,2.8vw,36px)/1 "Barlow Condensed",sans-serif;color:#fff}
+.flyGo span{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:var(--ember);color:#fff;padding:9px 14px;min-height:40px;font-size:13px;font-weight:600;transition:gap .25s,background .25s}
+.flyGo a:hover{background:rgba(58,22,15,.78);transform:translateY(-3px)}
+.flyGo i{font-style:normal}
+.flyGo a:hover span{gap:16px;background:var(--ember2)}
+.flyDE{margin-top:12px}
+#deFly{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:0;cursor:pointer;text-align:left;padding:14px 18px;background:rgba(193,72,41,.92);color:#fff;font:inherit;transition:background .25s,transform .25s;max-width:684px;width:100%}
+#deFly b{font:700 clamp(24px,2.4vw,30px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+#deFly span{font-size:13px;color:#fbe9e3;display:inline-flex;gap:10px}
+#deFly i{font-style:normal}
+#deFly:hover{background:#db5c3d;transform:translateY(-2px)}
+.flyN{margin:16px 0 0;font-size:14px;color:#e9e5de;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+@media(max-width:700px){.flyGo{grid-template-columns:minmax(0,1fr)}#fly{background-position:78% 50%}}
+@media(prefers-reduced-motion:reduce){.flyGo a,.flyGo span{transition:none}.flyGo a:hover{transform:none}}
+</style>
+<section id="fly" aria-labelledby="flyH">
+  <video class="flyV" id="flyV" muted loop playsinline preload="none" poster="assets/fly-bg-poster.jpg" aria-hidden="true"><source src="assets/fly-bg.mp4" type="video/mp4"></video>
+  <div class="wrap">
+    <div class="flyK">Try it now</div>
+    <h2 id="flyH">Fly the <em>CX10</em></h2>
+    <p class="flyP">Fly the CX10 over the Sandhamn archipelago at dusk. Your computer is the DragonEye screen and your phone is the controller: scan the QR code, tilt to aim, tap a boat to track it.</p>
+    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div>
+  </div>
+</section>
+<script type="module" id="deFlySrc">
+// Airolit CX10 — "Fly the DragonEye" (simulated view).
+// Sandhamn map from the Airolit simulator: coastlines from OpenStreetMap, generated heights, forest and houses.
+// Runs entirely in the browser. Three.js coordinates: x = east (m), z = south (m), y = up (m).
+const V = '0.170.0', CDN = 'https://cdn.jsdelivr.net/npm/three@' + V;
+let THREE, GLTFLoader;
+
+const CSS = `
+#defly{position:fixed;inset:0;z-index:400;background:#05070a;color:#f2efe9;font:13px/1.35 Poppins,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+#defly canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#defly canvas.dfOsd{pointer-events:none;filter:none;cursor:default}
+#defly .dfBox em{position:absolute;left:-2px;top:100%;margin-top:3px;font-style:normal;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px;white-space:nowrap}
+#defly canvas.dfMap{position:absolute;z-index:4;pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 30px rgba(0,0,0,.5);width:auto;height:auto;inset:auto}
+#defly canvas.dfMap[hidden]{display:none}
+#defly .dfVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 42%,rgba(0,0,0,.62) 100%)}
+#defly .dfL{position:absolute;inset:0;display:grid;place-items:center;background:#05070a;z-index:9;font-size:15px;color:#cfcac3}
+#defly .dfL b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff;text-transform:uppercase;margin-bottom:8px;text-align:center}
+#defly .dfTop{position:absolute;top:14px;left:16px;right:78px;display:flex;align-items:center;gap:12px;pointer-events:none}
+#defly .dfTag{background:rgba(10,12,14,.6);padding:7px 11px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#e9e5de;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#defly .dfTag i{font-style:normal;color:#fff;background:#c14829;padding:2px 6px;margin-right:8px}
+#defly .dfX{position:absolute;z-index:6;top:12px;right:14px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(17,17,19,.7);color:#fff;font-size:30px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#defly .dfHud{position:absolute;inset:0;pointer-events:none;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#f4fff4;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#defly .dfCross{position:absolute;left:50%;top:50%;width:80px;height:80px;transform:translate(-50%,-50%)}
+#defly .dfLeft,#defly .dfRight{position:absolute;top:72px;padding:8px 10px;background:rgba(0,0,0,.28);white-space:pre}
+#defly .dfLeft{left:16px}#defly .dfRight{right:16px;text-align:right}
+#defly .dfBox{position:absolute;border:2px solid #ff3b2f;box-shadow:0 0 0 1px rgba(0,0,0,.5);display:none}
+#defly .dfBox span{position:absolute;left:-2px;bottom:100%;margin-bottom:3px;background:#ff3b2f;color:#fff;padding:1px 6px;white-space:nowrap;text-shadow:none}
+#defly .dfPip{position:absolute;z-index:5;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 30px rgba(0,0,0,.5);pointer-events:none}
+#defly .dfPip span{position:absolute;left:6px;top:4px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 2px #000}
+#defly .dfBar{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);padding:8px;background:rgba(10,12,14,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#defly .dfBar button{background:rgba(236,233,228,.09);border:0;color:#f2efe9;padding:9px 13px;min-height:40px;font:500 13px Poppins,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#defly .dfBar button:hover{background:rgba(193,72,41,.4)}
+#defly .dfBar button[aria-pressed=true]{background:#c14829;color:#fff}
+#defly .dfBar label{display:flex;align-items:center;gap:8px;padding:0 6px;color:#cfcac3}
+#defly .dfBar input{width:150px;accent-color:#c14829}
+#defly .dfCred{position:absolute;left:16px;bottom:16px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none;max-width:30vw}
+#defly .dfHelp{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));background:rgba(12,13,15,.93);padding:22px 24px;border:1px solid rgba(255,255,255,.12)}
+#defly .dfHelp h3{margin:0 0 4px;font:700 28px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+#defly .dfHelp p{margin:0 0 12px;color:#cfcac3}
+#defly .dfHelp table{width:100%;border-collapse:collapse;font-size:13px}
+#defly .dfHelp td{padding:5px 0;border-top:1px solid rgba(255,255,255,.08)}
+#defly .dfHelp td:first-child{color:#fff;font-weight:600;width:44%}
+#defly .dfHelp button{margin-top:14px;background:#c14829;color:#fff;border:0;padding:11px 18px;font:600 14px Poppins,sans-serif;cursor:pointer}
+#defly .dfStick{position:absolute;z-index:4;bottom:96px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.14);display:none}
+#defly .dfStick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+#defly .dfStick span{position:absolute;left:0;right:0;top:100%;margin-top:4px;text-align:center;font-size:11px;color:#cfcac3}
+#defly.touch .dfStick{display:block}
+#defly .dfGrain{position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background-size:256px 256px}
+#defly .dfPair{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(12,13,15,.95);border:1px solid rgba(255,255,255,.15);padding:22px 24px;display:flex;gap:22px;align-items:center;max-width:calc(100% - 32px)}
+#defly .dfPair[hidden]{display:none}
+#defly .dfPair .qr{flex:none;background:#fff;padding:10px;line-height:0}#defly .dfPair .qr svg{width:210px;height:210px}
+#defly .dfPair h3{margin:0 0 8px;font:700 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}#defly .dfPair p{margin:0 0 6px;color:#cfcac3;max-width:300px}
+#defly .dfPair b.code{display:block;font:700 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#db5c3d;margin:10px 0}
+#defly .dfPair button{margin-top:8px;background:rgba(236,233,228,.12);border:0;color:#fff;padding:9px 14px;font:500 13px Poppins,sans-serif;cursor:pointer}
+#defly .dfBar[hidden]{display:none}
+#defly .dfBar{bottom:66px}
+#defly .dfOpt{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,12,14,.66);border:1px solid rgba(255,255,255,.25);color:#fff;padding:10px 22px;font:600 13px Poppins,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#defly .dfOpt[aria-expanded=true]{background:#c14829;border-color:#c14829}
+#defly .dfZoom{position:absolute;z-index:5;right:18px;top:210px;bottom:200px;width:46px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;cursor:ns-resize}
+#defly .dfZoom b{font:600 12px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 2px #000}
+#defly .dfZoom span{font:600 10px Poppins,sans-serif;letter-spacing:.1em;color:#cfcac3}
+#defly .dfRail{position:relative;flex:1;width:8px;border-radius:4px;background:rgba(255,255,255,.25);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#defly .dfRail i{position:absolute;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#c14829;border:2px solid #fff;bottom:0}
+#defly .dfShot{position:absolute;z-index:5;right:14px;bottom:108px;width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center}
+#defly .dfShot i{width:46px;height:46px;border-radius:50%;background:#fff;transition:transform .1s}#defly .dfShot:active i{transform:scale(.85)}
+#defly .dfScore{position:absolute;z-index:4;right:78px;top:20px;background:rgba(10,12,14,.6);padding:6px 14px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap}
+#defly .dfScore b{color:#db5c3d;font-size:15px;margin-left:6px}#defly .dfScore span{color:#cfcac3;margin-left:10px}
+#defly .dfFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#defly.touch .dfZoom{right:10px;top:64px;bottom:214px}#defly.touch .dfShot{right:142px;bottom:30px;width:56px;height:56px}#defly.touch .dfShot i{width:40px;height:40px}
+#defly.touch .dfOpt{bottom:10px;padding:8px 16px}#defly.touch .dfBar{bottom:56px;max-width:calc(100% - 320px)}
+#defly.touch .dfScore{top:44px;font-size:10px;padding:4px 10px}#defly.touch .dfScore b{font-size:13px}
+#defly.touch .dfRight{display:none}
+#defly .dfMsg{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:rgba(10,12,14,.75);padding:8px 14px;font-size:14px;display:none;pointer-events:none}
+#defly.touch .dfBar{padding:5px;gap:5px}
+#defly.touch .dfBar button{padding:6px 9px;min-height:34px;font-size:12px}
+#defly.touch .dfBar label{padding:0 2px;font-size:12px}#defly.touch .dfBar input{width:80px}
+#defly.touch .dfStick{bottom:14px;width:118px;height:118px}#defly.touch .dfStick span{display:none}
+#defly.touch .dfLeft,#defly.touch .dfRight{font-size:10px;padding:3px 8px;white-space:nowrap}
+#defly.touch .dfLeft{top:auto;bottom:0;left:0;right:0;text-align:center;background:rgba(0,0,0,.5)}
+#defly.touch .dfTop{display:none}#defly.touch .dfScore{top:8px;right:auto;left:50%;transform:translateX(-50%)}
+#defly.touch .dfStick{bottom:30px}#defly.touch .dfOpt{bottom:28px}#defly.touch .dfBar{bottom:74px}#defly.touch .dfShot{bottom:44px}
+#defly.touch .dfLeft{left:12px}
+#defly.touch .dfCred{display:none}#defly.touch .dfTop{top:10px;left:12px}#defly.touch .dfTag{font-size:10px;padding:5px 8px}
+#defly.touch .dfX{top:8px;right:10px;width:42px;height:42px;font-size:26px}
+@media(max-width:760px){#defly .dfLeft,#defly .dfRight{top:64px;font-size:10px;padding:5px 7px}#defly .dfBar input{width:90px}#defly .dfCred{display:none}#defly .dfTag{font-size:10px}}
+`;
+
+async function open(o = {}) {
+  const base = o.base || 'assets/';
+  const NET = o.net || null, CAM = o.mode === 'cam' && !!NET, HOST = o.mode === 'host' && !!NET;
+  const root = document.createElement('div'); root.id = 'defly';
+  if (!document.getElementById('deflyCss')) { const s = document.createElement('style'); s.id = 'deflyCss'; s.textContent = CSS; document.head.appendChild(s); }
+  root.innerHTML = `
+  <canvas></canvas>
+  <div class="dfHud"><svg class="dfCross" viewBox="0 0 80 80" fill="none" stroke="#f4fff4" stroke-width="1.6"><path d="M40 4v22M40 54v22M4 40h22M54 40h22"/><circle cx="40" cy="40" r="2" fill="#f4fff4"/></svg>
+   <div class="dfLeft"></div><div class="dfRight"></div><div class="dfBox"><span></span><em></em></div></div>
+  <div class="dfVig"></div>
+  <canvas class="dfOsd"></canvas>
+  <div class="dfGrain"></div>
+  <div class="dfPip"><span></span></div>
+  <canvas class="dfMap" hidden></canvas>
+  <div class="dfTop"><div class="dfTag"><i>SIM</i>DragonEye 2 · simulated view · Sandhamn</div><div class="dfTag dfNet" hidden></div></div>
+  <button class="dfX" aria-label="Close">×</button>
+  <div class="dfMsg"></div>
+  <div class="dfPair" hidden></div>
+  <div class="dfStick" style="left:22px"><i></i><span>Climb · turn</span></div>
+  <div class="dfStick" style="right:22px"><i></i><span>Fly</span></div>
+  <div class="dfZoom" aria-label="Zoom" role="slider" aria-valuemin="1" aria-valuemax="40" aria-valuenow="1"><b class="dfZ">1×</b><div class="dfRail"><i></i></div><span>ZOOM</span></div>
+  <button class="dfShot" aria-label="Take a photo"><i></i></button>
+  <div class="dfScore">SCORE <b>0</b><span></span></div>
+  <div class="dfFlash"></div>
+  <button class="dfOpt" aria-expanded="false">Options</button>
+  <div class="dfBar" hidden>
+    <button data-a="fly">Take off</button>
+    <button data-a="ir" aria-pressed="false">Thermal: off</button>
+    <button data-a="track" aria-pressed="false">Track</button>
+    <button data-a="follow" aria-pressed="false" hidden>Follow target</button>
+    <button data-a="motion" aria-pressed="false" hidden>Motion look</button>
+    <button data-a="centre" hidden>Recentre</button>
+    <button data-a="sound" aria-pressed="true">Sound: on</button>
+    <button data-a="swap">Swap views</button>
+    <button data-a="help">Controls</button>
+  </div>
+  <div class="dfCred">Map: Airolit simulator · coastlines © OpenStreetMap contributors · simplified 3D, not real DragonEye footage</div>
+  <div class="dfHelp" hidden><h3>Fly the DragonEye</h3><p>The main screen is the DragonEye 2 camera. The small window shows the drone. Click a boat or a person to lock on and track it.</p>
+   <table><tr><td>W A S D</td><td>Fly forward, back, left, right</td></tr><tr><td>Q E</td><td>Turn</td></tr><tr><td>R / Space · F</td><td>Climb · descend</td></tr>
+   <tr><td>Drag · arrow keys</td><td>Point the camera</td></tr><tr><td>Mouse wheel · + −</td><td>Zoom</td></tr><tr><td>T</td><td>Thermal: white hot, black hot, colour</td></tr>
+   <tr><td>Click a target · Enter</td><td>Track it (Enter picks the one nearest the crosshair)</td></tr><tr><td>V · Esc</td><td>Swap views · close</td></tr>
+   <tr><td>Game controller</td><td>Left stick climb/turn, right stick fly · R2 zoom in, R1 zoom out · L1 camera up, L2 camera down · △ thermal</td></tr></table><button>Start flying</button></div>
+  <div class="dfL"><div><b>Loading Sandhamn</b><span class="dfLt">Starting the 3D engine…</span></div></div>`;
+  document.body.appendChild(root);
+  const $ = s => root.querySelector(s);
+  const VW = () => root.clientWidth || window.innerWidth, VH = () => root.clientHeight || window.innerHeight;
+  const canvas = $('canvas'), hudL = $('.dfLeft'), hudR = $('.dfRight'), box = $('.dfBox'), boxT = $('.dfBox span'), pipEl = $('.dfPip'), pipT = $('.dfPip span'), msgEl = $('.dfMsg'), loadT = $('.dfLt');
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 140; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0); root.querySelector('.dfGrain').style.backgroundImage = `url(${c.toDataURL()})`; }
+  const touch = CAM || (!HOST && matchMedia('(pointer: coarse)').matches); if (touch) root.classList.add('touch');
+  let alive = true, raf = 0; const off = [];
+  const on = (t, e, f, opt) => { t.addEventListener(e, f, opt); off.push(() => t.removeEventListener(e, f, opt)); };
+  const close = () => {
+    if (!alive) return; alive = false; cancelAnimationFrame(raf); off.forEach(f => f()); try { AC && AC.close(); } catch (e) { }
+    try { renderer && renderer.dispose(); renderer && renderer.forceContextLoss(); } catch (e) { }
+    root.remove(); if (document.fullscreenElement === root) document.exitFullscreen().catch(() => { });
+    o.onClose && o.onClose();
+  };
+  on($('.dfX'), 'click', close);
+  try { const r = root.requestFullscreen && root.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (e) { }
+  on(document, 'fullscreenchange', () => { if (!document.fullscreenElement && alive && fsWas) close(); if (document.fullscreenElement === root) fsWas = true; });
+  let fsWas = false, renderer = null;
+
+  try {
+    if (!THREE) { THREE = await import(CDN + '/+esm'); ({ GLTFLoader } = await import(CDN + '/examples/jsm/loaders/GLTFLoader.js/+esm')); }
+  } catch (e) { loadT.textContent = 'Could not load the 3D engine. Check your connection and try again.'; return { close }; }
+  if (!alive) return { close };
+  const T3 = THREE;
+
+  // ---------- load map data ----------
+  loadT.textContent = 'Loading the map…';
+  const img = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const [mp, hImg] = await Promise.all([fetch(base + 'sh-map.json').then(r => r.json()), img(base + 'sh-height.png')]);
+  const treesBuf = (() => { const s = atob(mp.trees_b64 || ''), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })();
+  if (!alive) return { close };
+  const S = mp.size, N = mp.n, HMIN = mp.hmin;
+  const hc = document.createElement('canvas'); hc.width = N; hc.height = N; const hg = hc.getContext('2d', { willReadFrequently: true }); hg.drawImage(hImg, 0, 0);
+  const hd = hg.getImageData(0, 0, N, N).data, HT = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) HT[i] = (hd[i * 4] * 256 + hd[i * 4 + 1]) / 1000 + HMIN;
+  const heightAt = (x, z) => {
+    let c = (x + S / 2) / S * (N - 1), r = (z + S / 2) / S * (N - 1);
+    c = Math.max(0, Math.min(N - 1.001, c)); r = Math.max(0, Math.min(N - 1.001, r));
+    const c0 = c | 0, r0 = r | 0, a = c - c0, b = r - r0, i = r0 * N + c0;
+    return HT[i] * (1 - a) * (1 - b) + HT[i + 1] * a * (1 - b) + HT[i + N] * (1 - a) * b + HT[i + N + 1] * a * b;
+  };
+  const groundAt = (x, z) => Math.max(0, heightAt(x, z));
+  const LAT0 = 59.2935, LON0 = 18.911, CN = mp.centre.north, CE = mp.centre.east;
+  const latlon = (x, z) => { const n = CN - z, e = CE + x; return [LAT0 + n / 110540, LON0 + e / (111320 * Math.cos(LAT0 * Math.PI / 180))]; };
+
+  // ---------- renderer, scene, cameras ----------
+  renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5));
+  renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.16;
+  const scene = new T3.Scene();
+  const FOG_EO = new T3.Fog(0xb88158, 380, 6000);
+  const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
+  const ccam = new T3.PerspectiveCamera(55, 1, 0.3, 12000);
+  const SUN = new T3.Vector3(-0.94, 0.09, 0.30).normalize();   // low evening sun in the west-south-west
+  scene.add(new T3.HemisphereLight(0xd9a882, 0x3a2c20, 1.35));
+  const sunL = new T3.DirectionalLight(0xff9440, 2.9); sunL.position.copy(SUN).multiplyScalar(1000); scene.add(sunL);
+
+  // thermal: shared uniforms; one small shader for everything
+  const U = { uPal: { value: 0 }, uTime: { value: 0 }, uAmb: { value: 0.3 }, uFar: { value: 6000 }, uSun: { value: SUN }, uLo: { value: 0 }, uHi: { value: 1 } };
+  const WIND_DIR = new T3.Vector2(Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4)), WIND = 5; // from the south-west, about 5 m/s
+  const uWind = { value: WIND_DIR.clone().multiplyScalar(.9) };
+  const PAL = `uniform float uPal,uLo,uHi;float agc(float t){return (t-uLo)/(uHi-uLo);}vec3 pal(float t){t=clamp(t,0.,1.);if(uPal<1.5)return uPal<.5?vec3(t):vec3(1.-t);
+   vec3 c0=vec3(.0,.0,.03),c1=vec3(.25,.02,.45),c2=vec3(.74,.1,.42),c3=vec3(.98,.45,.05),c4=vec3(1.,.85,.25),c5=vec3(1.,1.,.93);
+   if(t<.2)return mix(c0,c1,t/.2);if(t<.4)return mix(c1,c2,(t-.2)/.2);if(t<.62)return mix(c2,c3,(t-.4)/.22);if(t<.85)return mix(c3,c4,(t-.62)/.23);return mix(c4,c5,(t-.85)/.15);}
+   float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`;
+  const IRV = `varying vec2 vUv;varying float vDist;varying vec3 vN;varying float vT;
+   #ifdef USE_ATTR
+   attribute float temp;
+   #endif
+   void main(){vec4 p=vec4(position,1.);vec3 nn=normal;
+   #ifdef USE_INSTANCING
+   p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
+   #endif
+   vec4 w=modelMatrix*p;vN=normalize(mat3(modelMatrix)*nn);vUv=uv;
+   #ifdef USE_ATTR
+   vT=temp;
+   #else
+   vT=0.;
+   #endif
+   vec4 mv=viewMatrix*w;vDist=-mv.z;gl_Position=projectionMatrix*mv;}`;
+  const IRF = PAL + `uniform float uT,uTime,uAmb,uFar;uniform vec3 uSun;uniform sampler2D uTex;varying vec2 vUv;varying float vDist;varying vec3 vN;varying float vT;
+   void main(){float T=uT;
+   #ifdef USE_TEX
+   T=texture2D(uTex,vUv).r;
+   #endif
+   #ifdef USE_ATTR
+   T=vT;
+   #endif
+   T+=.07*max(dot(normalize(vN),uSun),0.);
+   T=mix(T,uAmb,smoothstep(0.,uFar,vDist)*.6);
+   T+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.035;
+   gl_FragColor=vec4(pal(agc(T)),1.);}`;
+  const irCache = new Map();
+  const irMat = (t, opts = {}) => {
+    const k = t + (opts.tex ? 'tex' : '') + (opts.attr ? 'attr' : '') + (opts.side || '');
+    if (!opts.tex && irCache.has(k)) return irCache.get(k);
+    const m = new T3.ShaderMaterial({ vertexShader: IRV, fragmentShader: IRF, side: opts.side || T3.FrontSide,
+      defines: Object.assign({}, opts.tex ? { USE_TEX: '' } : {}, opts.attr ? { USE_ATTR: '' } : {}),
+      uniforms: { ...U, uT: { value: t }, uTex: { value: opts.tex || null } } });
+    if (!opts.tex) irCache.set(k, m); return m;
+  };
+  const swaps = []; // [obj, eoMaterial, irMaterial]
+  const dual = (obj, eo, ir) => { obj.material = eo; swaps.push([obj, eo, ir]); return obj; };
+  let modeIR = false;
+  const setMode = ir => { if (ir === modeIR) return; modeIR = ir; for (const [obj, eo, irm] of swaps) obj.material = ir ? irm : eo; scene.fog = ir ? null : FOG_EO; };
+  scene.fog = FOG_EO;
+
+  // sky dome
+  const skyEO = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false, uniforms: { uSun: U.uSun },
+    vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `uniform vec3 uSun;varying vec3 vD;void main(){float h=max(vD.y,0.);float w=pow(max(dot(normalize(vD.xz+1e-4),normalize(uSun.xz)),0.),2.);
+      vec3 hz=mix(vec3(.80,.56,.38),vec3(1.,.70,.42),w),zn=vec3(.30,.27,.30);
+      vec3 c=mix(hz,zn,pow(h,.42));float s=max(dot(vD,uSun),0.);c+=vec3(1.,.55,.22)*(pow(s,5.)*.45+pow(s,90.)*.7)+vec3(1.,.85,.6)*pow(s,900.)*6.;if(vD.y<0.)c=hz*.8;gl_FragColor=vec4(c,1.);}` });
+  const skyIR = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { ...U },
+    vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: PAL + `uniform float uTime;varying vec3 vD;void main(){float t=mix(.2,.03,pow(max(vD.y,0.),.4));t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.03;gl_FragColor=vec4(pal(agc(t)),1.);}` });
+  const sky = dual(new T3.Mesh(new T3.SphereGeometry(10000, 32, 16), skyEO), skyEO, skyIR); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+
+  // ---------- terrain ----------
+  loadT.textContent = 'Building the islands…';
+  const tl = new T3.TextureLoader();
+  const ld = u => new Promise((res, rej) => tl.load(u, res, undefined, rej));
+  const [colTex, tmpTex] = await Promise.all([ld(base + 'sh-color.jpg'), ld(base + 'sh-temp.png')]);
+  colTex.colorSpace = T3.SRGBColorSpace; colTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const tg = new T3.PlaneGeometry(S, S, N - 1, N - 1); tg.rotateX(-Math.PI / 2);
+  { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, HT[i]); tg.computeVertexNormals(); }
+  const terrain = dual(new T3.Mesh(tg), new T3.MeshLambertMaterial({ map: colTex }), irMat(0, { tex: tmpTex })); scene.add(terrain);
+  const floorEO = new T3.MeshBasicMaterial({ color: 0x0b1a1e });
+  const floor = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8).rotateX(-Math.PI / 2), floorEO), floorEO, irMat(.2)); floor.position.y = -22; scene.add(floor);
+
+  // water
+  const waterU = { uWind, uTime: U.uTime, uSun: U.uSun, uCam: { value: new T3.Vector3() }, uFogC: { value: FOG_EO.color }, uFogN: { value: FOG_EO.near }, uFogF: { value: FOG_EO.far }, uPal: U.uPal };
+  const WV = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+  const WN = `uniform float uTime;uniform vec2 uWind;vec3 wn(vec2 p,float d){float t=uTime;p-=uWind*t*1.6;float h1=clamp(1.-d/220.,0.,1.),h2=clamp(1.-d/600.,0.,1.),h3=clamp(1.-d/1800.,0.,1.);
+     vec2 q=p+vec2(sin(p.y*.013+t*.05)*35.,cos(p.x*.011-t*.04)*35.);
+     float dx=h3*.14*cos(q.x*.173+q.y*.061+t*1.1)+h2*.11*cos(q.x*.419+q.y*.287+t*1.7)+h2*.07*cos(q.x*1.137-q.y*.731+t*2.3)+h1*.05*cos(q.y*2.31+q.x*1.53+t*3.1)+h1*.03*cos(q.x*3.71+q.y*2.9+t*4.)
+       +h3*.05*sin(q.x*.071-q.y*.093+t*.6);
+     float dz=h3*.13*cos(q.y*.157-q.x*.083+t*.9)+h2*.11*cos(q.y*.463-q.x*.297+t*1.5)+h2*.07*cos(q.y*1.217+q.x*.833+t*2.6)+h1*.05*cos(q.x*2.43-q.y*1.17+t*3.3)+h1*.03*cos(q.y*3.9-q.x*2.7+t*4.2)
+       +h3*.05*sin(q.y*.067+q.x*.081+t*.7);
+     return normalize(vec3(dx*.28,1.,dz*.28));}`;
+  const waterEO = new T3.ShaderMaterial({ transparent: true, uniforms: waterU, vertexShader: WV,
+    fragmentShader: WN + `uniform vec3 uSun,uCam,uFogC;uniform float uFogN,uFogF;varying vec3 vW;void main(){
+     float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);
+     float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 rf=reflect(-v,n);float w=pow(max(dot(normalize(rf.xz+1e-4),normalize(uSun.xz)),0.),3.);
+     vec3 deep=vec3(.075,.06,.055),skyc=mix(vec3(.62,.46,.34),vec3(1.,.66,.36),w);
+     vec3 c=mix(deep,skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
+     float a=mix(.86,.99,fr);c=mix(c,uFogC,smoothstep(uFogN,uFogF,d));gl_FragColor=vec4(c,a);}` });
+  const waterIR = new T3.ShaderMaterial({ uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
+    fragmentShader: WN + PAL + `uniform vec3 uCam;uniform float uAmb,uFar;varying vec3 vW;void main(){
+     float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);
+     float t=mix(.24,.06,fr);t=mix(t,uAmb,smoothstep(0.,uFar,d)*.6);t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.035;gl_FragColor=vec4(pal(agc(t)),1.);}` });
+  const water = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8).rotateX(-Math.PI / 2)), waterEO, waterIR); water.renderOrder = 1; scene.add(water);
+
+  // ---------- trees (instanced) ----------
+  const mergeGeos = list => { // non-indexed merge of [geometry, matrix] pairs; keeps position + normal
+    let n = 0; const parts = list.map(([g, m]) => { const q = g.index ? g.toNonIndexed() : g.clone(); q.applyMatrix4(m); n += q.attributes.position.count; return q; });
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o2 = 0;
+    for (const q of parts) { pos.set(q.attributes.position.array, o2 * 3); nor.set(q.attributes.normal.array, o2 * 3); o2 += q.attributes.position.count; }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(nor, 3)); return g;
+  };
+  const M4 = (x, y, z, sx = 1, sy = 1, sz = 1) => new T3.Matrix4().compose(new T3.Vector3(x, y, z), new T3.Quaternion(), new T3.Vector3(sx, sy, sz));
+  const spruceG = mergeGeos([[new T3.ConeGeometry(.30, .62, 7), M4(0, .45, 0)], [new T3.ConeGeometry(.22, .46, 7), M4(0, .76, 0)], [new T3.ConeGeometry(.13, .3, 6), M4(0, .96, 0)], [new T3.CylinderGeometry(.03, .04, .2, 5), M4(0, .1, 0)]]);
+  const leafG = mergeGeos([[new T3.IcosahedronGeometry(.34, 0), M4(0, .64, 0, 1, .95, 1)], [new T3.CylinderGeometry(.03, .045, .36, 5), M4(0, .18, 0)]]);
+  const tv = new Int16Array(treesBuf), nT = tv.length / 5, step = touch ? 2 : 1;
+  const sp = [], lf = [];
+  for (let i = 0; i < nT; i += step) (((tv[i * 5 + 4] >> 8) & 7) < 4 ? sp : lf).push(i);
+  const mkTrees = (geo, idx, cols, temp) => {
+    const eo = new T3.MeshLambertMaterial({ color: 0xffffff }), m = new T3.InstancedMesh(geo, eo, idx.length);
+    const mat = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(), c = new T3.Color();
+    idx.forEach((i, k) => {
+      const x = tv[i * 5] / 8, z = -tv[i * 5 + 1] / 8, s = tv[i * 5 + 3] / 100, yaw = (tv[i * 5 + 4] & 255) / 256 * Math.PI * 2, hgt = 11 * s * (0.85 + ((i * 7919) % 100) / 300);
+      q.setFromEuler(e.set(0, yaw, 0)); mat.compose(new T3.Vector3(x, heightAt(x, z) - .3, z), q, new T3.Vector3(hgt * .9, hgt, hgt * .9)); m.setMatrixAt(k, mat);
+      m.setColorAt(k, c.set(cols[(i * 31) % cols.length]).multiplyScalar(.85 + ((i * 13) % 30) / 100));
+    });
+    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    dual(m, eo, irMat(temp)); scene.add(m); return m;
+  };
+  mkTrees(spruceG, sp, ['#1f3a22', '#24412a', '#2b4630', '#1c3320'], .34);
+  mkTrees(leafG, lf, ['#3d5a2a', '#4a6631', '#55703a', '#38502a'], .37);
+
+  // ---------- houses (one merged mesh with vertex colours and temperatures) ----------
+  {
+    const WALL = [[.56, .17, .13], [.90, .88, .84], [.85, .70, .36], [.55, .62, .66]], ROOF = [[.18, .18, .2], [.42, .19, .14]];
+    const P = [], C = [], Tt = [];
+    const tri = (a, b, c, col, t) => { P.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) { C.push(...col); Tt.push(t); } };
+    const quad = (a, b, c, d, col, t) => { tri(a, b, c, col, t); tri(a, c, d, col, t); };
+    for (const b of mp.buildings) {
+      const [cx, cz, w, l, ang, , ci, lv] = b; const ca = Math.cos(ang), sa = Math.sin(ang);
+      const g0 = heightAt(cx, cz) - .6, H = lv * 2.9 + .6, R = Math.min(w, l) * .38, wc = WALL[ci], rc = ROOF[(ci + (cx > 0 ? 1 : 0)) % 2];
+      const W = (lx, y, lz) => [cx + lx * ca - lz * sa, y, cz + lx * sa + lz * ca];
+      const hw = w / 2, hl = l / 2, o3 = .35;
+      const A = W(-hw, g0, -hl), B = W(hw, g0, -hl), Cc = W(hw, g0, hl), D = W(-hw, g0, hl), A2 = W(-hw, g0 + H, -hl), B2 = W(hw, g0 + H, -hl), C2 = W(hw, g0 + H, hl), D2 = W(-hw, g0 + H, hl);
+      quad(A, B, B2, A2, wc, .56); quad(B, Cc, C2, B2, wc, .56); quad(Cc, D, D2, C2, wc, .56); quad(D, A, A2, D2, wc, .56);
+      const r1 = W(0, g0 + H + R, -hl - o3), r2 = W(0, g0 + H + R, hl + o3);
+      tri(A2, B2, W(0, g0 + H + R, -hl), wc, .55); tri(C2, D2, W(0, g0 + H + R, hl), wc, .55);
+      const e1 = W(-hw - o3, g0 + H - .25, -hl - o3), e2 = W(-hw - o3, g0 + H - .25, hl + o3), e3 = W(hw + o3, g0 + H - .25, -hl - o3), e4 = W(hw + o3, g0 + H - .25, hl + o3);
+      quad(e1, r1, r2, e2, rc, .5); quad(e4, r2, r1, e3, rc, .5);
+    }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); g.setAttribute('temp', new T3.Float32BufferAttribute(Tt, 1)); g.computeVertexNormals();
+    { const WP = [], WC = [], WT = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (const b of mp.buildings) { const [cx, cz, w, l, ang, , , lv] = b; const ca = Math.cos(ang), sa = Math.sin(ang), g0 = heightAt(cx, cz) - .6, n = Math.max(1, Math.floor(l / 3.2));
+        const W = (lx, y, lz) => [cx + lx * ca - lz * sa, y, cz + lx * sa + lz * ca];
+        for (let s = 0; s < lv; s++) for (const side of [-1, 1]) for (let k = 0; k < n; k++) { const zc = -l / 2 + (k + .5) * l / n, y0 = g0 + .6 + s * 2.9 + 1.0, x = side * (w / 2 + .06);
+          const lit = rnd() < .55, col = lit ? [2.2, 1.45, .7] : [.06, .06, .08], tp = lit ? .62 : .52;
+          const a = W(x, y0, zc - .45), b2 = W(x, y0, zc + .45), c2 = W(x, y0 + 1.1, zc + .45), d2 = W(x, y0 + 1.1, zc - .45);
+          WP.push(...a, ...b2, ...c2, ...a, ...c2, ...d2); for (let q = 0; q < 6; q++) { WC.push(...col); WT.push(tp); } } }
+      const wg = new T3.BufferGeometry(); wg.setAttribute('position', new T3.Float32BufferAttribute(WP, 3)); wg.setAttribute('color', new T3.Float32BufferAttribute(WC, 3)); wg.setAttribute('temp', new T3.Float32BufferAttribute(WT, 1)); wg.computeVertexNormals();
+      scene.add(dual(new T3.Mesh(wg), new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide }), irMat(0, { attr: true, side: T3.DoubleSide }))); }
+    scene.add(dual(new T3.Mesh(g), new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }), irMat(0, { attr: true, side: T3.DoubleSide })));
+  }
+
+  // ---------- lights for dusk (glow sprites, invisible in thermal) ----------
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.18, 'rgba(255,255,255,.9)'); gr.addColorStop(.45, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const tx = new T3.CanvasTexture(c); tx.colorSpace = T3.SRGBColorSpace; return tx; })();
+  const noIR = new T3.SpriteMaterial({ visible: false });
+  const lamp = (parent, color, pos, size = .0055, atten = false) => { const m = new T3.SpriteMaterial({ map: glowTex, color, blending: T3.AdditiveBlending, depthWrite: false, sizeAttenuation: atten, transparent: true, fog: false });
+    const s = new T3.Sprite(m); s.scale.setScalar(size); s.position.set(...pos); s.renderOrder = 3; dual(s, m, noIR); parent.add(s); return s; };
+  const navLights = (g, hw, bowZ, h, mastY, sternZ) => { lamp(g, 0xff2a1a, [-hw, h, bowZ]); lamp(g, 0x22ff66, [hw, h, bowZ]); lamp(g, 0xfff4d8, [0, mastY, sternZ], .005); };
+  // ---------- targets: boats and people ----------
+  const targets = [];
+  const part = (geo, color, temp, pos, parent, side) => { const eo = new T3.MeshLambertMaterial({ color, side: side || T3.FrontSide }); const m = dual(new T3.Mesh(geo, eo), eo, irMat(temp, { side })); if (pos) m.position.set(...pos); parent.add(m); return m; };
+  const hull = (w, h, l, bow) => { const g = new T3.BoxGeometry(w, h, l, 1, 1, 4); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i); if (z < -l / 2 + bow) { const k = (z + l / 2) / bow; p.setX(i, p.getX(i) * (.15 + .85 * k)); if (p.getY(i) < 0) p.setY(i, p.getY(i) * (.4 + .6 * k)); } } g.computeVertexNormals(); return g; };
+  const person = (parent, x, y, z, coat) => {
+    const g = new T3.Group(); g.position.set(x, y, z); parent.add(g);
+    part(new T3.CylinderGeometry(.2, .17, .8, 7), coat, .8, [0, 1.15, 0], g); part(new T3.CylinderGeometry(.16, .12, .8, 6), '#2a2d33', .74, [0, .4, 0], g);
+    part(new T3.SphereGeometry(.13, 8, 6), '#d9b9a0', .97, [0, 1.7, 0], g); return g;
+  };
+  const wakeEO = new T3.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uFogC: waterU.uFogC },
+    vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 vUv;void main(){float a=pow(vUv.y,1.6)*(1.-pow(abs(vUv.x-.5)*2.,2.))*.55;gl_FragColor=vec4(.92,.95,.96,a);}` });
+  const wakeIR = new T3.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U },
+    vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: PAL + `varying vec2 vUv;void main(){float a=pow(vUv.y,1.4)*(1.-pow(abs(vUv.x-.5)*2.,2.));gl_FragColor=vec4(pal(agc(mix(.3,.66,pow(vUv.y,5.)))),a*.85);}` });
+  const wake = (parent, w, l, z0) => { const m = dual(new T3.Mesh(new T3.PlaneGeometry(w, l).rotateX(-Math.PI / 2), wakeEO), wakeEO, wakeIR); m.position.set(0, -.25, z0 + l / 2); m.renderOrder = 2; m.userData.noBox = true; parent.add(m); return m; };
+  const boxOf = g => { const b = new T3.Box3(); g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh && !m.userData.noBox) b.expandByObject(m); }); return b; };
+  const addTarget = (g, name, route, speed, s0, kind) => { scene.add(g); const t = { g, name, route, speed, s: s0, kind, box: boxOf(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); return t; };
+  // RIB
+  { const g = new T3.Group(); part(hull(2.5, .9, 7.5, 2.2), '#3a3d42', .42, [0, .2, 0], g); part(new T3.BoxGeometry(.9, 1, .8), '#d8d8d4', .5, [0, 1, .4], g);
+    part(new T3.BoxGeometry(.5, .9, .5), '#151515', .97, [0, .7, 3.7], g); person(g, -.4, .6, 1.2, '#2c3e50'); person(g, .45, .6, 1.4, '#7a2e2e'); wake(g, 3.5, 40, 3.6); navLights(g, 1.15, -1.8, 1.0, 2.3, 2.8);
+    if (mp.routes[0]) addTarget(g, 'RIB', mp.routes[0], 12, 0, 'boat'); }
+  // patrol boat
+  { const g = new T3.Group(); part(hull(4, 1.8, 16, 4.5), '#5d6467', .44, [0, .5, 0], g); part(new T3.BoxGeometry(3.2, 2.2, 5.5), '#6c7477', .5, [0, 2.4, 1], g);
+    part(new T3.BoxGeometry(3.25, .7, 1), '#1b2226', .45, [0, 2.9, -1.8], g); part(new T3.CylinderGeometry(.08, .08, 3, 5), '#333', .5, [0, 5, 1.5], g);
+    part(new T3.BoxGeometry(2.6, .8, .6), '#222', .99, [0, .5, 8], g); person(g, 1, 1.4, -4, '#3b4a3a'); person(g, -1.1, 1.4, 5, '#3b4a3a'); wake(g, 6, 70, 7.8); navLights(g, 1.9, -4, 2.2, 6.6, 1.5);
+    if (mp.routes[1]) addTarget(g, 'Patrol boat', mp.routes[1], 8, 900, 'boat'); }
+  // sailing boat
+  { const g = new T3.Group(); part(hull(3, 1.1, 10, 3.2), '#ecebe7', .38, [0, .3, 0], g); part(new T3.BoxGeometry(2, .7, 3), '#d9d6cf', .4, [0, 1.1, .8], g);
+    part(new T3.CylinderGeometry(.07, .09, 14, 6), '#bbb', .3, [0, 7.5, -1], g);
+    const sail = new T3.BufferGeometry(); sail.setAttribute('position', new T3.Float32BufferAttribute([0, 1.8, -1, 0, 14, -1, 0, 1.8, 3.8], 3)); sail.computeVertexNormals();
+    part(sail, '#f4f2ec', .28, [0, 0, 0], g, T3.DoubleSide); person(g, 0, .9, 3.6, '#c9a227'); person(g, .6, .9, 2.4, '#1f4e79'); navLights(g, 1.35, -3.4, 1.1, 14.6, -1);
+    if (mp.routes[2]) addTarget(g, 'Sailing boat', mp.routes[2], 3.2, 300, 'boat'); }
+  // people walking near the village
+  const coats = ['#8e2b20', '#1f4e79', '#c9a227', '#2f4f2f', '#5b5b5b', '#e0e0e0'];
+  mp.people.forEach((loop, i) => { const g = new T3.Group(); person(g, 0, 0, 0, coats[i % coats.length]); addTarget(g, 'Person', loop, 1.2 + (i % 3) * .2, i * 7, 'person'); });
+  // vehicles on wider loops near the village
+  { const big = (l, k) => { const cx = l.reduce((a, p) => a + p[0], 0) / l.length, cz = l.reduce((a, p) => a + p[1], 0) / l.length; return l.map(p => [cx + (p[0] - cx) * k, cz + (p[1] - cz) * k]); };
+    let loops = mp.people.map(l => big(l, 2.4)).filter(l => l.every(p => heightAt(p[0], p[1]) > .4)); if (loops.length < 2) loops = loops.concat(mp.people.map(l => big(l, 1.6)));
+    loops.slice(0, 2).forEach((loop, i) => { const g = new T3.Group(); const W2 = new T3.CylinderGeometry(.38, .38, .3, 10).rotateZ(Math.PI / 2);
+      part(new T3.BoxGeometry(1.9, .9, 4.6), i ? '#d9d6cf' : '#2f3b46', .5, [0, .85, 0], g); part(new T3.BoxGeometry(1.8, .75, 2), '#1b2228', .47, [0, 1.65, .3], g);
+      part(new T3.BoxGeometry(1.72, .3, 1.3), i ? '#cfcbc3' : '#2a3540', .93, [0, 1.32, -1.6], g);
+      for (const [x, z] of [[-.95, -1.4], [.95, -1.4], [-.95, 1.4], [.95, 1.4]]) part(W2, '#111', .64, [x, .38, z], g);
+      for (const x of [-.65, .65]) { lamp(g, 0xfff0c8, [x, .95, -2.35], .005); lamp(g, 0xff2010, [x, .95, 2.32], .0035); }
+      addTarget(g, 'Vehicle', loop, 4 + i * 1.5, i * 20, 'vehicle'); }); }
+  // the operator at the take-off spot
+  const [sx, sz] = mp.start;
+  { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); g.position.set(sx + 3, groundAt(sx + 3, sz + 4), sz + 4); scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
+  const routeLen = r => { if (r._L) return r._L; let L = 0; r._s = [0]; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); r._s.push(L); } return (r._L = L); };
+  const routeAt = (r, s) => { const L = routeLen(r); s = ((s % L) + L) % L; let lo = 0, hi = r.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r._s[m] <= s) lo = m; else hi = m; } const a = r[lo], b = r[(lo + 1) % r.length], k = (s - r._s[lo]) / ((r._s[lo + 1] - r._s[lo]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], -(b[1] - a[1]))]; };
+
+  // ---------- the CX10 with the DragonEye 2 ----------
+  loadT.textContent = 'Loading the CX10…';
+  const drone = new T3.Group(); drone.rotation.order = 'YXZ'; scene.add(drone);
+  let gimbalNode = null; const discs = [];
+  try {
+    const gl = new GLTFLoader();
+    const [cx, de] = await Promise.all([gl.loadAsync(base + 'cx10.gltf.json'), gl.loadAsync(base + 'de2.gltf.json').catch(() => null)]);
+    const model = cx.scene; const inner = new T3.Group(); inner.add(model); inner.rotation.y = Math.PI; drone.add(inner);
+    const A = model.getObjectByName('ARM_pp');
+    if (de && A) { const h = new T3.Group(); de.scene.traverse(m => { if (m.isMesh && m.material && /^(WEB_|Label)/.test(m.material.name || '')) { const c = m.clone(); h.add(c); } }); const M = o.mount || { pos: [-.025, -.06, .65], ry: -Math.PI / 2 }; h.position.set(...M.pos); h.rotation.y = M.ry; A.parent.add(h); gimbalNode = h; }
+    // turn the blades into spinning discs
+    model.updateMatrixWorld(true); const q = {};
+    model.traverse(n => { const m = /^BLADE_(\w\w)_\d/.exec(n.name || ''); if (m) { const b = new T3.Box3().setFromObject(n); (q[m[1]] = q[m[1]] || new T3.Box3()).union(b); n.visible = false; } });
+    const mb = new T3.Box3().setFromObject(model), size = mb.getSize(new T3.Vector3()), k = 1.7 / Math.max(size.x, size.z);
+    const discMat = new T3.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: .28, depthWrite: false, side: T3.DoubleSide });
+    for (const key in q) { const b = q[key], c = b.getCenter(new T3.Vector3()), s = b.getSize(new T3.Vector3()); const d = new T3.Mesh(new T3.CircleGeometry(Math.max(s.x, s.z) / 2, 28).rotateX(-Math.PI / 2), discMat); d.position.copy(c); model.add(d); discs.push(d); }
+    model.position.y = -mb.min.y; inner.scale.setScalar(k); drone.userData.k = k; drone.userData.h = (mb.max.y - mb.min.y) * k;
+    // no lights on the CX10: it flies dark
+    model.traverse(n => { if (n.isMesh && n.material && !discs.includes(n)) { const eo = n.material; dual(n, eo, irMat(/WEB_De|Label/.test(eo.name || '') ? .5 : .42)); } });
+    discs.forEach(d => dual(d, discMat, new T3.MeshBasicMaterial({ visible: false })));
+  } catch (e) { const b = new T3.Mesh(new T3.BoxGeometry(1.2, .3, 1.2), new T3.MeshLambertMaterial({ color: 0x222222 })); drone.add(b); drone.userData.h = .3; }
+
+  // ---------- flight state ----------
+  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: 'gimbal', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
+  { const b = targets.find(t => t.kind === 'boat' && t.route); if (b) { let best = 1e9, bp = null; for (const p of b.route) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (d < best) { best = d; bp = p; } } if (bp) st.yaw = Math.atan2(bp[0] - st.x, -(bp[1] - st.z)); } }
+  root._st = st;
+  const keys = new Set();
+  const msg = (t, ms = 2200) => { msgEl.textContent = t; msgEl.style.display = 'block'; clearTimeout(msg.t); msg.t = setTimeout(() => msgEl.style.display = 'none', ms); };
+
+  // ---------- controls ----------
+  const bar = $('.dfBar'), zoomEl = $('.dfZoom'), rail = $('.dfRail'), knob = $('.dfRail i'), zb = $('.dfZ');
+  const zoomFromSlider = v => Math.exp(v / 1000 * Math.log(40)); const sliderFromZoom = z => Math.round(Math.log(z) / Math.log(40) * 1000);
+  const setZoom = z => { const z2 = Math.max(1, Math.min(40, z)); if (Math.abs(z2 - st.zoom) > 1e-3) st.zoomT = performance.now() / 1000; st.zoom = z2; knob.style.bottom = (sliderFromZoom(st.zoom) / 10) + '%'; zoomEl.setAttribute('aria-valuenow', st.zoom.toFixed(1)); zb.textContent = (st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)) + '×'; };
+  { let zid = null; const zAt = e => { const r = rail.getBoundingClientRect(); const k = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); setZoom(zoomFromSlider(k * 1000)); };
+    on(zoomEl, 'pointerdown', e => { zid = e.pointerId; zoomEl.setPointerCapture(e.pointerId); zAt(e); e.stopPropagation(); });
+    on(zoomEl, 'pointermove', e => { if (zid === e.pointerId) zAt(e); });
+    const zEnd = e => { if (zid === e.pointerId) zid = null; }; on(zoomEl, 'pointerup', zEnd); on(zoomEl, 'pointercancel', zEnd); }
+  { const ob = $('.dfOpt'); on(ob, 'click', () => { bar.hidden = !bar.hidden; ob.setAttribute('aria-expanded', !bar.hidden); }); }
+  const PALN = ['White hot', 'Black hot', 'Colour'];
+  const irBtn = bar.querySelector('[data-a=ir]'), trBtn = bar.querySelector('[data-a=track]'), flBtn = bar.querySelector('[data-a=follow]'), flyBtn = bar.querySelector('[data-a=fly]');
+  const cycleIR = () => { st.irPal = st.irPal >= 2 ? -1 : st.irPal + 1; if (st.irPal >= 0) U.uPal.value = st.irPal; irBtn.textContent = 'Thermal: ' + (st.irPal < 0 ? 'off' : PALN[st.irPal]); irBtn.setAttribute('aria-pressed', st.irPal >= 0); };
+  root._track = t => setTrack(t); root._targets = targets;
+  const setTrack = t => { if (st.track && !t) st.home = true; if (t && t !== st.track) st.focT = performance.now() / 1000; st.track = t; trBtn.setAttribute('aria-pressed', !!t); trBtn.textContent = t ? 'Stop tracking' : 'Track'; flBtn.hidden = !t; if (!t) { st.follow = false; flBtn.setAttribute('aria-pressed', false); } if (t) msg('Tracking ' + t.name.toLowerCase()); };
+  // ---- sound: motor hum that follows the load, and boat engines nearby ----
+  let AC = null, snd = null, soundOn = true;
+  const startSound = () => { if (AC || !soundOn) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination);
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; const mg = AC.createGain(); mg.gain.value = 0; lp.connect(mg); mg.connect(master);
+    const osc = [0, 1, 2, 3].map(i => { const o2 = AC.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = 110 * (1 + i * .013); const g = AC.createGain(); g.gain.value = .045; o2.connect(g); g.connect(lp); o2.start(); return o2; });
+    const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = .7; const ng = AC.createGain(); ng.gain.value = .55; ns.connect(bp); bp.connect(ng); ng.connect(mg); ns.start();
+    const bo = AC.createOscillator(); bo.type = 'sawtooth'; bo.frequency.value = 46; const bl = AC.createBiquadFilter(); bl.type = 'lowpass'; bl.frequency.value = 240; const bg = AC.createGain(); bg.gain.value = 0; bo.connect(bl); bl.connect(bg); bg.connect(master); bo.start();
+    snd = { osc, mg, bg, bo, master }; };
+  on(root, 'pointerdown', startSound); on(window, 'keydown', startSound);
+  const doFly = () => { if (st.landed || st.y - groundAt(st.x, st.z) < 2) { st.auto = { climb: groundAt(st.x, st.z) + 30 }; st.landed = false; st.started = true; } else st.auto = { land: true }; };
+  let netFly = 0, lastFly = 0;
+  // ---- phone as the camera: motion look ----
+  const motion = { on: false, dev: null, prev: null };
+  const D2R = Math.PI / 180, wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const devAngles = e => { if (e.alpha == null) return null; const q = new T3.Quaternion().setFromEuler(new T3.Euler(e.beta * D2R, e.alpha * D2R, -e.gamma * D2R, 'YXZ'));
+    q.multiply(new T3.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2)); const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    q.multiply(new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0, 0, 1), -so * D2R)); const f2 = new T3.Vector3(0, 0, -1).applyQuaternion(q);
+    return [Math.atan2(f2.x, -f2.z), Math.asin(Math.max(-1, Math.min(1, f2.y)))]; };
+  const onOri = e => { const a = devAngles(e); if (!a) return; motion.n = (motion.n || 0) + 1; if (!motion.dev) motion.dev = a; else { motion.dev[0] += wrapA(a[0] - motion.dev[0]) * .5; motion.dev[1] += (a[1] - motion.dev[1]) * .5; } };
+  const setMotion = async (v, asked) => {
+    const btn = root.querySelector('[data-a=motion]');
+    if (v && !asked && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { msg('Motion was not allowed'); return; } } catch (e) { msg('Motion is not available'); return; } }
+    motion.on = v; motion.prev = null; btn.setAttribute('aria-pressed', v); if (v) { msg('Tilt the phone to aim the camera up and down', 2500); const n0 = motion.n || 0; setTimeout(() => { if (alive && motion.on && (motion.n || 0) === n0) msg('The tilt sensor is blocked here. Drag up and down on the screen to tilt the camera', 6000); }, 3000); }
+  };
+  on(window, 'deviceorientation', onOri);
+  if (CAM) { root.querySelector('[data-a=motion]').hidden = false; root.querySelector('[data-a=centre]').hidden = false; root.querySelector('[data-a=swap]').hidden = true; }
+  // ---- link between the computer and the phone ----
+  const netEl = $('.dfNet'); let netS = null, netC = null, netSent = 0, peerSeen = 0;
+  const pairEl = $('.dfPair');
+  if (HOST && o.qr) { pairEl.innerHTML = '<div class="qr"></div><div><h3>Use this QR code with your phone</h3><p>Point your phone camera at it, open the link, then press <b>Connect</b> on the phone.</p><p style="margin-top:8px">Pairing code</p><b class="code"></b><p>Your phone is the controller. Hold it sideways.</p></div>';
+    pairEl.querySelector('.qr').innerHTML = o.qr; pairEl.querySelector('.code').textContent = o.code || ''; pairEl.hidden = false; }
+  if (NET) { netEl.hidden = false; netEl.textContent = CAM ? 'Phone camera · connecting to the computer…' : `Phone camera · code ${o.code || ''} · waiting for the phone`;
+  }
+  let lastNetD = null, netN = 0;
+  const pollNet = now => { if (!NET) return; let g = null; try { g = NET.get(CAM ? 's' : 'c'); } catch (e) { } if (!g || !g.d || g.d === lastNetD) return; lastNetD = g.d;
+    const d = Object.assign({}, g.d, { at: now - Math.max(0, Math.min(1000, Date.now() - g.at)) }); if (CAM) netS = d; else netC = d;
+    if (!peerSeen) { pairEl.hidden = true; if (HOST) $('.dfHelp').hidden = false; }
+    if (!peerSeen || netEl.textContent.indexOf('connected') < 0) { netEl.textContent = CAM ? 'Phone camera · connected to the computer' : 'Phone camera · connected';  } peerSeen = now; };
+  const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
+  const help = $('.dfHelp');
+  if (HOST) { help.innerHTML = '<h3>Your phone is the controller</h3><p>The computer is the DragonEye screen. Fly and aim from the phone, held sideways.</p><table>' +
+    '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Tilt and turn the phone</td><td>Aim the camera · Recentre resets it</td></tr>' +
+    '<tr><td>Tap a boat, vehicle or person</td><td>Track it: the camera stays locked on while you fly</td></tr><tr><td>Zoom slider (right edge)</td><td>Zoom up to 40×</td></tr>' +
+    '<tr><td>White button</td><td>Take a photo: close, centred photos of new targets score most</td></tr><tr><td>Options</td><td>Thermal, land, sound, follow target</td></tr></table><button>Start flying</button>'; }
+  on(help.querySelector('button'), 'click', () => { help.hidden = true; if (HOST) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
+  on(bar, 'click', e => {
+    const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+    if (a === 'ir') cycleIR();
+    else if (a === 'swap') st.main = st.main === 'gimbal' ? 'chase' : 'gimbal';
+    else if (a === 'help') help.hidden = !help.hidden;
+    else if (a === 'fly') { if (CAM) netFly++; else doFly(); }
+    else if (a === 'motion') setMotion(!motion.on);
+    else if (a === 'sound') { soundOn = !soundOn; b.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); b.setAttribute('aria-pressed', soundOn); if (snd) snd.master.gain.setTargetAtTime(soundOn ? .55 : 0, AC.currentTime, .05); else if (soundOn) startSound(); }
+    else if (a === 'centre') { if (st.track) setTrack(null); st.home = true; }
+    else if (a === 'track') { if (st.track) setTrack(null); else { const t = nearestToCross(); if (t) setTrack(t); else msg('Point the camera at a boat or a person, or click one'); } }
+    else if (a === 'follow') { st.follow = !st.follow; b.setAttribute('aria-pressed', st.follow); msg(st.follow ? 'The drone follows the target' : 'Follow off'); }
+  });
+  on(window, 'keydown', e => {
+    if (!alive) return; const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    if (k === 'escape') { if (!help.hidden) help.hidden = true; else close(); return; }
+    if (k === 't') cycleIR(); else if (k === 'v') st.main = st.main === 'gimbal' ? 'chase' : 'gimbal';
+    else if (k === 'enter') { const t = nearestToCross(); if (t) setTrack(t); } else if (k === 'x') setTrack(null);
+    else if (k === 'h') help.hidden = !help.hidden;
+    keys.add(k);
+  });
+  on(window, 'keyup', e => keys.delete(e.key.toLowerCase()));
+  on(window, 'blur', () => keys.clear());
+
+  // pointer: drag aims the camera, click tracks, wheel zooms
+  let drag = null; const pinch = new Map();
+  const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(Math.min(W * .26, 240)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [8, 8, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
+  const inPip = (x, y) => { const p = view().pip; return x > p[0] && x < p[0] + p[2] && y > p[1] && y < p[1] + p[3]; };
+  on(canvas, 'pointerdown', e => {
+    if (pinch.size === 0) drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, moved: false };
+    pinch.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
+  });
+  on(canvas, 'pointermove', e => {
+    const prev = pinch.get(e.pointerId); if (prev) pinch.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch.size === 2 && prev) { const [a, b] = [...pinch.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch.d) setZoom(st.zoom * d / pinch.d); pinch.d = d; drag = null; return; }
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (!CAM) st.gy -= dx * f; st.gp = clampP(st.gp - dy * f); if (st.track) setTrack(null); }
+  });
+  const up = e => {
+    pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
+    if (drag && drag.id === e.pointerId && !drag.moved) {
+      if (inPip(e.clientX, e.clientY)) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal';
+      else if (st.main === 'gimbal') { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) { setTrack(null); msg('Tracking off'); } else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
+    }
+    drag = null;
+  };
+  on(canvas, 'pointerup', up); on(canvas, 'pointercancel', up);
+  on(canvas, 'wheel', e => { e.preventDefault(); setZoom(st.zoom * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+
+  // touch sticks
+  const sticks = [...root.querySelectorAll('.dfStick')].map((el, i) => { const s = { el, k: el.querySelector('i'), x: 0, y: 0, id: null };
+    const mv = e => { const r = el.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - r.left - R, dy = e.clientY - r.top - R; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } s.x = dx / R; s.y = -dy / R; s.k.style.transform = `translate(${dx}px,${dy}px)`; };
+    on(el, 'pointerdown', e => { s.id = e.pointerId; el.setPointerCapture(e.pointerId); mv(e); e.stopPropagation(); });
+    on(el, 'pointermove', e => { if (s.id === e.pointerId) mv(e); });
+    const end = e => { if (s.id !== e.pointerId) return; s.id = null; s.x = s.y = 0; s.k.style.transform = ''; };
+    on(el, 'pointerup', end); on(el, 'pointercancel', end); return s; });
+
+  const clampP = p => Math.max(-Math.PI / 2, Math.min(.26, p));
+  const ray = new T3.Raycaster(), ndc = new T3.Vector2();
+  const targetMeshes = () => targets.map(t => t.g);
+  const pickAt = (x, y) => {
+    ndc.set(x / VW() * 2 - 1, -(y / VH()) * 2 + 1); ray.setFromCamera(ndc, gcam);
+    const hit = ray.intersectObjects(targetMeshes(), true)[0];
+    let o2 = hit && hit.object; while (o2 && !o2.userData.target) o2 = o2.parent;
+    if (o2) return o2.userData.target;
+    // forgiving: the target whose centre is nearest the click on screen (within 40 px)
+    let best = null, bd = Math.max(90, Math.min(VW(), VH()) * .2); for (const t of targets) { const p = t.g.position.clone().add(new T3.Vector3(0, 1, 0)).project(gcam); if (p.z > 1) continue; const d = Math.hypot((p.x + 1) / 2 * VW() - x, (1 - p.y) / 2 * VH() - y); if (d < bd) { bd = d; best = t; } }
+    return best;
+  };
+  const nearestToCross = () => { let best = null, bd = .55; for (const t of targets) { const p = t.g.position.clone().add(new T3.Vector3(0, 1, 0)).project(gcam); if (p.z > 1) continue; const d = Math.hypot(p.x * gcam.aspect, p.y); if (d < bd) { bd = d; best = t; } } return best; };
+
+  // laser range: march along the camera's centre ray to the ground or water
+  const laser = () => {
+    const o2 = gcam.position, d = new T3.Vector3(); gcam.getWorldDirection(d);
+    let t = 1, prev = 0;
+    while (t < 6000) { const x = o2.x + d.x * t, y = o2.y + d.y * t, z = o2.z + d.z * t; if (y < groundAt(x, z)) { let a = prev, b = t; for (let i = 0; i < 8; i++) { const m = (a + b) / 2; const yy = o2.y + d.y * m; if (yy < groundAt(o2.x + d.x * m, o2.z + d.z * m)) b = m; else a = m; } return [b, o2.x + d.x * b, o2.z + d.z * b]; } prev = t; t += Math.max(1, t * .012); }
+    return null;
+  };
+
+  // ---------- render helpers ----------
+  // The DragonEye picture is drawn into a buffer, then finished: focus, heat shimmer, sun glare, exposure, thermal digital zoom.
+  const rtIR = new T3.WebGLRenderTarget(640, 480, { type: T3.UnsignedByteType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
+  const rtEO = new T3.WebGLRenderTarget(4, 4, { type: T3.HalfFloatType, samples: 4 });
+  const quadS = new T3.Scene(), quadC = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const PU = { t: { value: null }, uRes: { value: new T3.Vector2(1, 1) }, uBlur: { value: 0 }, uShim: { value: 0 }, uTime: U.uTime, uSunUV: { value: new T3.Vector2() }, uSunK: { value: 0 }, uExpo: { value: 1 }, uCrop: { value: 1 } };
+  const POSTV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+  const POSTF = (eo) => `uniform sampler2D t;uniform vec2 uRes,uSunUV;uniform float uBlur,uShim,uTime,uSunK,uExpo,uCrop;varying vec2 vUv;
+   void main(){vec2 uv=.5+(vUv-.5)*uCrop;
+    uv+=uShim*vec2(sin(uv.y*230.+uTime*9.)+.5*sin(uv.y*577.-uTime*14.)+.3*sin(uv.x*90.+uTime*3.),.6*cos(uv.x*170.+uTime*7.)+.3*sin(uv.y*350.+uTime*11.))*.0012;
+    vec3 c;if(uBlur>.0002){c=vec3(0.);vec2 k=vec2(uRes.y/uRes.x,1.)*uBlur;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.);c+=texture2D(t,uv+vec2(cos(a),sin(a))*r*k).rgb;}c/=12.;}else c=texture2D(t,uv).rgb;
+    ${eo ? `if(uSunK>.001){vec2 a=vec2(uRes.x/uRes.y,1.);vec2 p=(vUv-uSunUV)*a;float g=exp(-dot(p,p)*22.)*1.0+exp(-length(p)*4.5)*.22;c+=vec3(1.,.70,.40)*g*uSunK;
+     for(int j=1;j<5;j++){vec2 gp=uSunUV+(vec2(.5)-uSunUV)*(.45*float(j));vec2 q=(vUv-gp)*a;float s=.012+.02*float(j);c+=vec3(1.,.55,.3)*.08*uSunK*(1.-smoothstep(s*.55,s,length(q)));}}
+    c*=uExpo;` : ''}
+    gl_FragColor=vec4(c,1.);
+    ${eo ? '#include <tonemapping_fragment>\n    #include <colorspace_fragment>' : ''}
+   }`;
+  const postEO = new T3.ShaderMaterial({ uniforms: PU, vertexShader: POSTV, fragmentShader: POSTF(true), depthTest: false, depthWrite: false });
+  const postIR = new T3.ShaderMaterial({ uniforms: PU, vertexShader: POSTV, fragmentShader: POSTF(false), depthTest: false, depthWrite: false, toneMapped: false });
+  const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), postEO); quad.frustumCulled = false; quadS.add(quad);
+  const renderView = (cam, ir, x, y, w, h, post) => {
+    cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; cam.updateProjectionMatrix();
+    setMode(ir); sky.position.copy(cam.position); waterU.uCam.value.copy(cam.position);
+    if (!post && !ir) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam); return; }
+    let rt; if (ir) { const rh = 480, rw = Math.round(480 * w / h); if (rtIR.width !== rw) rtIR.setSize(rw, rh); rt = rtIR; } else { const pr = renderer.getPixelRatio(), bw = Math.round(w * pr), bh = Math.round(h * pr); if (rtEO.width !== bw || rtEO.height !== bh) rtEO.setSize(bw, bh); rt = rtEO; }
+    const p = post || {};
+    if (!(ir && p.freeze)) { renderer.setScissorTest(false); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); }
+    quad.material = ir ? postIR : postEO; PU.t.value = rt.texture; PU.uRes.value.set(rt.width, rt.height);
+    PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uCrop.value = p.crop || 1;
+    renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(quadS, quadC);
+    if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); }
+  };
+
+  // ---------- main loop ----------
+  const fmt = (v, n = 0) => v.toFixed(n);
+  const deg = r => ((r * 180 / Math.PI) % 360 + 360) % 360;
+  let last = performance.now(), hudT = 0, laserR = null, laserN = 0, tAll = 0;
+  const osd = root.querySelector('canvas.dfOsd'), og = osd.getContext('2d'); const t0rec = performance.now();
+  // ---- phone: map in the small window ----
+  const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + 'sh-color.jpg'; let mapR = 600;
+  on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) st.mapMain = false; });
+  const KC = { boat: '#4fc3f7', vehicle: '#ffd54f', person: '#ffffff' };
+  const drawMap = (pr, big, camRect) => { if (!CAM) return; mapEl.hidden = false; const [x, y, w, h] = pr, d = Math.min(devicePixelRatio || 1, 2); mapR = big ? 1200 : 600; mapEl.style.zIndex = big ? 3 : 4;
+    mapEl.style.left = x + 'px'; mapEl.style.top = y + 'px'; mapEl.style.width = w + 'px'; mapEl.style.height = h + 'px'; if (mapEl.width !== Math.round(w * d)) { mapEl.width = Math.round(w * d); mapEl.height = Math.round(h * d); }
+    const g = mg2; g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#0b1a1e'; g.fillRect(0, 0, w, h); const k = w / (2 * mapR), cx = w / 2, cy = h / 2;
+    if (mapImg.complete && mapImg.naturalWidth) { const ppm = mapImg.naturalWidth / S; g.globalAlpha = .9; g.drawImage(mapImg, (st.x + S / 2 - mapR) * ppm, (st.z + S / 2 - mapR * h / w) * ppm, 2 * mapR * ppm, 2 * mapR * h / w * ppm, 0, 0, w, h); g.globalAlpha = 1; }
+    const P = (wx, wz) => [cx + (wx - st.x) * k, cy + (wz - st.z) * k];
+    // camera view cone
+    const az = st.yaw + st.gy, half = gcam.fov * gcam.aspect * Math.PI / 360, L = Math.min(mapR * 1.2, laserR ? laserR[0] : mapR);
+    g.fillStyle = 'rgba(255,59,47,.22)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(az - half) * L * k, cy - Math.cos(az - half) * L * k); g.lineTo(cx + Math.sin(az + half) * L * k, cy - Math.cos(az + half) * L * k); g.closePath(); g.fill();
+    for (const tg of targets) { if (!tg.route) continue; const [mx, my] = P(tg.g.position.x, tg.g.position.z); if (mx < -6 || my < -6 || mx > w + 6 || my > h + 6) continue;
+      g.fillStyle = KC[tg.kind] || '#fff'; g.beginPath(); g.arc(mx, my, tg.kind === 'boat' ? 4 : 3, 0, 7); g.fill();
+      if (tg === st.track) { g.strokeStyle = '#ff3b2f'; g.lineWidth = 2; g.strokeRect(mx - 8, my - 8, 16, 16); } }
+    g.save(); g.translate(cx, cy); g.rotate(st.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.stroke(); g.fill(); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText('N', w - 14, big ? 40 : 14);
+    if (big && camRect) { const [a, b2, c, e2] = camRect; try { g.drawImage(renderer.domElement, a * renderer.getPixelRatio(), b2 * renderer.getPixelRatio(), c * renderer.getPixelRatio(), e2 * renderer.getPixelRatio(), a, b2, c, e2); } catch (er) { } g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.strokeRect(a + .5, b2 + .5, c - 1, e2 - 1); } };
+  const resize = () => { renderer.setSize(VW(), VH(), false); const d = Math.min(devicePixelRatio || 1, 2); osd.width = VW() * d; osd.height = VH() * d; og.setTransform(d, 0, 0, d, 0, 0); };
+  const CMP = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const drawOsd = (on2, now) => { og.clearRect(0, 0, VW(), VH()); if (!on2) return;
+    const W = VW(), H = VH(), cx = W / 2, ty = touch ? 122 : 54, tw = touch ? 300 : 440, ppd = tw / 90, hd = ((st.yaw + st.gy) * 180 / Math.PI % 360 + 360) % 360;
+    og.save(); og.font = '600 11px ui-monospace,Menlo,Consolas,monospace'; og.textAlign = 'center'; og.lineWidth = 1.4; og.strokeStyle = og.fillStyle = 'rgba(244,255,244,.92)'; og.shadowColor = 'rgba(0,0,0,.9)'; og.shadowBlur = 3;
+    og.beginPath(); og.rect(cx - tw / 2, ty - 4, tw, 34); og.clip();
+    for (let a = Math.floor((hd - 50) / 5) * 5; a <= hd + 50; a += 5) { const x = cx + (a - hd) * ppd, n = ((a % 360) + 360) % 360, big = n % 15 === 0;
+      og.beginPath(); og.moveTo(x, ty); og.lineTo(x, ty + (big ? 10 : 5)); og.stroke(); if (n % 45 === 0) og.fillText(CMP[n / 45], x, ty + 23); else if (big) og.fillText(String(n).padStart(3, '0'), x, ty + 23); }
+    og.restore(); og.save(); og.fillStyle = '#ff3b2f'; og.beginPath(); og.moveTo(cx, ty - 1); og.lineTo(cx - 6, ty - 9); og.lineTo(cx + 6, ty - 9); og.fill();
+    og.font = '600 11px ui-monospace,Menlo,Consolas,monospace'; og.shadowColor = 'rgba(0,0,0,.9)'; og.shadowBlur = 3; og.fillStyle = 'rgba(244,255,244,.95)'; og.textAlign = 'center'; og.fillText(String(Math.round(hd) % 360).padStart(3, '0') + '°', cx, ty + 40);
+    // tilt scale
+    const sx2 = cx - (touch ? 140 : 210), sh2 = touch ? 120 : 180, el = st.gp * 180 / Math.PI, ppe = sh2 / 110, top2 = H / 2 - sh2 / 2;
+    og.strokeStyle = 'rgba(244,255,244,.8)'; og.lineWidth = 1.2; og.beginPath(); og.moveTo(sx2, top2); og.lineTo(sx2, top2 + sh2); og.stroke(); og.textAlign = 'right';
+    for (let e = 20; e >= -90; e -= 10) { const y = top2 + (20 - e) * ppe; og.beginPath(); og.moveTo(sx2, y); og.lineTo(sx2 - (e % 30 === 0 ? 9 : 5), y); og.stroke(); if (e % 30 === 0) og.fillText(e, sx2 - 12, y + 4); }
+    const ye = top2 + (20 - Math.max(-90, Math.min(20, el))) * ppe; og.fillStyle = '#ff3b2f'; og.beginPath(); og.moveTo(sx2 + 2, ye); og.lineTo(sx2 + 10, ye - 5); og.lineTo(sx2 + 10, ye + 5); og.fill();
+    // recording time and UTC
+    const sec = Math.floor((now - t0rec) / 1000), rec = `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, d = new Date();
+    og.textAlign = 'left'; og.fillStyle = (Math.floor(now / 600) % 2) ? '#ff3b2f' : 'rgba(255,59,47,.35)'; og.beginPath(); og.arc(cx - tw / 2 + 5, ty + 48, 4, 0, 7); og.fill();
+    og.fillStyle = 'rgba(244,255,244,.92)'; og.fillText('REC ' + rec, cx - tw / 2 + 14, ty + 52); og.textAlign = 'right'; og.fillText(d.toISOString().slice(11, 19) + 'Z', cx + tw / 2, ty + 52);
+    if (freezeNow) { og.textAlign = 'center'; og.font = '700 14px ui-monospace,Menlo,monospace'; og.fillText('NUC', cx, H / 2 - 60); }
+    og.restore(); };
+  let freezeNow = false;
+  on(window, 'resize', resize); resize();
+  const v3 = new T3.Vector3(), fwd = new T3.Vector3();
+  // ---------- photos score points ----------
+  const score = { pts: 0, n: 0, seen: new Set() }, scoreB = $('.dfScore b'), scoreS = $('.dfScore span'), flash = $('.dfFlash');
+  const BASE = { boat: 100, person: 150, vehicle: 120 };
+  const showScore = (p, n, s) => { scoreB.textContent = p; scoreS.textContent = `${n} photo${n === 1 ? '' : 's'} · ${s} target${s === 1 ? '' : 's'}`; };
+  const takePhoto = () => {
+    flash.style.transition = 'none'; flash.style.opacity = .8; requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = 'opacity .4s'; flash.style.opacity = 0; }));
+    gcam.updateMatrixWorld(); let best = null; const w = new T3.Vector3();
+    for (const tg of targets) { if (!tg.route) continue; const b = tg.box, g2 = tg.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
+      for (let i = 0; i < 8; i++) { w.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(g2.matrixWorld).project(gcam); if (w.z > 1) { ok = false; break; } x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); }
+      if (!ok) continue; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (Math.abs(cx) > 1 || Math.abs(cy) > 1) continue;
+      const c = g2.position.clone().add(new T3.Vector3(0, 1, 0)), o2 = gcam.position, d = c.clone().sub(o2), L = d.length(); d.normalize(); let hid = false;
+      for (let s = 2; s < L - 3; s += Math.max(1, s * .02)) if (o2.y + d.y * s < groundAt(o2.x + d.x * s, o2.z + d.z * s) - .5) { hid = true; break; }
+      if (hid) continue;
+      const size = Math.max(y1 - y0, (x1 - x0)) / 2, centre = Math.min(1, Math.hypot(cx, cy) / 1.2);
+      const sF = size < .015 ? 0 : size < .15 ? size / .15 : size < .7 ? 1 : .6, sc = (BASE[tg.kind] || 100) * sF * (1 - .6 * centre);
+      if (!best || sc > best.sc) best = { tg, sc, size, centre }; }
+    if (!best || best.sc < 5) { msg(best ? 'Too far away: zoom in on it' : 'Nothing in the photo. Aim at a boat, a vehicle or a person'); return; }
+    const first = !score.seen.has(best.tg); if (first) score.seen.add(best.tg);
+    const pts = Math.max(5, Math.round(best.sc * (first ? 1 : .25) * (st.irPal >= 0 ? 1.15 : 1) / 5) * 5);
+    score.pts += pts; score.n++; showScore(score.pts, score.n, score.seen.size);
+    const how = best.size >= .15 && best.centre < .25 ? 'sharp and well framed' : best.size < .15 ? 'zoom closer for more' : 'centre it for more';
+    msg(`+${pts} · ${best.tg.name}${first ? ' · new target' : ''} · ${how}`, 2600);
+  };
+  on($('.dfShot'), 'click', takePhoto);
+  on(window, 'keydown', e => { if (alive && e.key.toLowerCase() === 'p') takePhoto(); });
+  const frame = now => {
+    if (!alive) return; raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll;
+    pollNet(now);
+    // inputs
+    const K = k => keys.has(k) ? 1 : 0;
+    let f = K('w') - K('s'), r = K('d') - K('a'), u = K('r') + K(' ') - K('f') - K('c'), yw = K('e') - K('q');
+    let gyi = K('arrowright') - K('arrowleft'), gpi = K('arrowup') - K('arrowdown'), zi = K('+') + K('=') - K('-');
+    const L = sticks[0], R = sticks[1]; if (L) { u += L.y; yw += L.x; } if (R) { f += R.y; r += R.x; }
+    const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) { if (!p) continue; const a = i => { const v = p.axes[i] || 0; return Math.abs(v) < .1 ? 0 : v; };
+      yw += a(0); u -= a(1); r += a(2); f -= a(3); const b = i => p.buttons[i] ? (p.buttons[i].value || (p.buttons[i].pressed ? 1 : 0)) : 0; zi += b(7) - b(5); gpi += b(4) - b(6) + b(12) - b(13); gyi += b(15) - b(14); if (b(3) && !p._y) cycleIR(); p._y = b(3); if (b(0) && !p._x) takePhoto(); p._x = b(0); break; }
+    const rc = HOST && netC && now - netC.at < 900 ? netC : null;
+    if (rc) { f += num(rc.f); r += num(rc.r); u += num(rc.u); yw += num(rc.yw); if (num(rc.fly) > lastFly) { lastFly = num(rc.fly); doFly(); } }
+    f = Math.max(-1, Math.min(1, f)); r = Math.max(-1, Math.min(1, r)); u = Math.max(-1, Math.min(1, u)); yw = Math.max(-1, Math.min(1, yw));
+    if (NET && peerSeen && now - peerSeen > 4000 && netEl.textContent.indexOf('connected') >= 0) netEl.textContent = CAM ? 'Phone camera · lost the computer' : 'Phone camera · lost the phone';
+    if (zi) setZoom(st.zoom * Math.exp(zi * dt * 1.6));
+    if (gyi || gpi) { st.home = false; const sp2 = 1.1 / Math.sqrt(st.zoom); st.gy += gyi * sp2 * dt; st.gp = clampP(st.gp + gpi * sp2 * dt); if (st.track) setTrack(null); }
+    if (motion.on && motion.dev) { if (motion.prev && !st.track && !(drag && drag.moved)) { const k2 = 1 / Math.sqrt(st.zoom); if (Math.abs(motion.dev[1] - motion.prev[1]) > .004) st.home = false; st.gp = clampP(st.gp + (motion.dev[1] - motion.prev[1]) * k2); } motion.prev = motion.dev.slice(); }
+    const userFly = Math.abs(f) + Math.abs(r) + Math.abs(u) + Math.abs(yw) > .05;
+    if (userFly) { st.auto = null; if (st.landed && u > .2) st.landed = false; }
+    // flight
+    let ax = 0, az = 0; const sf = Math.sin(st.yaw), cf = Math.cos(st.yaw);
+    if (CAM) {
+      const n = netS; if (n) { const k = Math.min(1, dt * 10); st.x += (num(n.x, st.x) - st.x) * k; st.y += (num(n.y, st.y) - st.y) * k; st.z += (num(n.z, st.z) - st.z) * k; st.yaw += wrapA(num(n.yaw) - st.yaw) * k;
+        st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz);
+        if (Array.isArray(n.s)) targets.forEach((t, i) => { if (!t.route || typeof n.s[i] !== 'number') return; const want = n.s[i] + t.speed * (now - n.at) / 1000; t.s = Math.abs(want - t.s) > 30 ? want : t.s + (want - t.s) * k; }); }
+      flyBtn.textContent = st.landed ? 'Take off' : 'Land';
+    } else {
+    const g = groundAt(st.x, st.z);
+    let dvx, dvz, dvy;
+    if (st.follow && st.track && !userFly) {
+      const tp = st.track.g.position; const dx = st.x - tp.x, dz = st.z - tp.z, d = Math.hypot(dx, dz) || 1, want = 140;
+      const gx = tp.x + dx / d * want, gz = tp.z + dz / d * want, gyAlt = Math.max(tp.y + 70, groundAt(gx, gz) + 40);
+      dvx = Math.max(-15, Math.min(15, (gx - st.x) * .4)); dvz = Math.max(-15, Math.min(15, (gz - st.z) * .4)); dvy = Math.max(-4, Math.min(4, (gyAlt - st.y) * .5));
+      const wantYaw = Math.atan2(tp.x - st.x, -(tp.z - st.z)); let dyaw = ((wantYaw - st.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; st.yaw += Math.max(-1, Math.min(1, dyaw)) * dt * 1.2;
+    } else {
+      const vf = f * 15, vr = r * 15; dvx = vf * sf + vr * cf; dvz = -vf * cf + vr * sf; dvy = u * 4; st.yaw += yw * dt * 1.25;
+      if (st.auto && st.auto.climb != null) { dvy = Math.min(3, (st.auto.climb - st.y) * 1.2); if (Math.abs(st.auto.climb - st.y) < .3) { st.auto = null; msg(touch ? 'Hovering. Fly with the sticks, drag to aim the camera, tap a boat to track it' : 'Hovering. Fly with W A S D, drag to aim the camera, click a boat to track it', 4000); } }
+      if (st.auto && st.auto.land) dvy = -Math.min(2, Math.max(.6, (st.y - g) * .5));
+    }
+    if (st.landed) { dvx = dvz = dvy = 0; }
+    ax = (dvx - st.vx); az = (dvz - st.vz); const kA = Math.min(1, dt * 1.6);
+    st.vx += ax * kA; st.vz += az * kA; st.vy += (dvy - st.vy) * Math.min(1, dt * 3);
+    const gust = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wx = WIND_DIR.x * WIND * gust, wz = WIND_DIR.y * WIND * gust;
+    st.x += st.vx * dt; st.z += st.vz * dt; st.y += st.vy * dt;
+    if (!st.landed && !(st.follow && st.track)) { st.x += wx * .1 * dt; st.z += wz * .1 * dt; }
+    const lim = S / 2 - 60; if (Math.abs(st.x) > lim || Math.abs(st.z) > lim) { st.x = Math.max(-lim, Math.min(lim, st.x)); st.z = Math.max(-lim, Math.min(lim, st.z)); if (!msg.edge) { msg('Edge of the map'); msg.edge = 1; setTimeout(() => msg.edge = 0, 4000); } }
+    const gNow = groundAt(st.x, st.z); if (st.y > 500) { st.y = 500; st.vy = Math.min(0, st.vy); }
+    if (st.y <= gNow + .02) { st.y = gNow; if (st.vy < 0) st.vy = 0; if (!st.landed && (st.auto && st.auto.land || (u < -.2 && Math.hypot(st.vx, st.vz) < 1.5))) { st.landed = true; st.auto = null; st.vx = st.vz = 0; msg('Landed'); } }
+    if (!st.landed) st.bat = Math.max(0, st.bat - dt);
+    flyBtn.textContent = st.landed || st.y - gNow < 2 ? 'Take off' : 'Land';
+    // attitude for looks
+    const af = ax * sf - az * cf, ar = ax * cf + az * sf;
+    st.tilt[0] += (Math.max(-.4, Math.min(.4, -af * .05)) - st.tilt[0]) * Math.min(1, dt * 4); st.tilt[1] += (Math.max(-.4, Math.min(.4, -ar * .05)) - st.tilt[1]) * Math.min(1, dt * 4);
+    }
+    const air = st.landed ? 0 : Math.min(1, (st.y - groundAt(st.x, st.z)) / 3), gw = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wfx = WIND_DIR.x * WIND * gw, wfz = WIND_DIR.y * WIND * gw, sy2 = Math.sin(st.yaw), cy2 = Math.cos(st.yaw), lean0 = air * (wfx * sy2 - wfz * cy2) * .012, lean1 = air * (wfx * cy2 + wfz * sy2) * .012, wb0 = lean0 + air * (Math.sin(tAll * 1.7) * .03 + Math.sin(tAll * 3.3 + 1) * .014 + Math.sin(tAll * 7.1) * .005), wb1 = lean1 + air * (Math.sin(tAll * 1.3 + 2) * .032 + Math.sin(tAll * 2.9 + .5) * .015 + Math.sin(tAll * 6.3 + 3) * .005);
+    drone.position.set(st.x, st.y + air * Math.sin(tAll * 1.1) * .06, st.z); drone.rotation.set(st.tilt[0] + wb0, -st.yaw + air * Math.sin(tAll * .8) * .015, st.tilt[1] + wb1);
+    discs.forEach(d => d.visible = !st.landed);
+    if (drone.userData.strobe) { const ph2 = tAll % 1.3; drone.userData.strobe.visible = !modeIR && !st.landed && (ph2 < .05 || (ph2 > .16 && ph2 < .21)); }
+    // targets move
+    for (const t of targets) { if (!t.route) continue; if (!CAM) t.s += t.speed * dt; const [x, z, h] = routeAt(t.route, t.s); const y = t.kind === 'boat' ? Math.sin(tAll * 1.3 + t.s * .01) * .08 : groundAt(x, z);
+      t.g.position.set(x, y, z); t.g.rotation.set(t.kind === 'boat' ? Math.sin(tAll * .9 + t.s) * .02 : 0, Math.PI - h, t.kind === 'boat' ? Math.sin(tAll * 1.1) * .03 : 0); }
+    // gimbal camera at the DragonEye
+    drone.updateMatrixWorld(true);
+    if (gimbalNode) gimbalNode.getWorldPosition(v3); else v3.set(st.x, st.y - .2, st.z);
+    gcam.position.set(v3.x + Math.sin(st.yaw) * .25, Math.min(v3.y - .12, st.y - .06), v3.z - Math.cos(st.yaw) * .25);
+    if (st.track) { const tc = st.track.g.position.clone().add(new T3.Vector3(0, st.track.kind === 'boat' ? 1 : 1.1, 0)); const d = tc.sub(gcam.position); const wy = Math.atan2(d.x, -d.z), wp = Math.atan2(d.y, Math.hypot(d.x, d.z));
+      let dy = ((wy - st.yaw - st.gy + Math.PI * 3) % (Math.PI * 2)) - Math.PI; st.gy += dy * Math.min(1, dt * 6); st.gp = clampP(st.gp + (wp - st.gp) * Math.min(1, dt * 6)); }
+    if (rc) { st.gy += wrapA(num(rc.gy) - st.gy) * Math.min(1, dt * 12); st.gp = clampP(st.gp + (num(rc.gp) - st.gp) * Math.min(1, dt * 12)); if (Math.abs(num(rc.z, 1) - st.zoom) > .01) setZoom(num(rc.z, 1));
+      const pal = Math.round(num(rc.p, -1)); if (pal !== st.irPal && pal >= -1 && pal <= 2) { st.irPal = pal; if (pal >= 0) U.uPal.value = pal; irBtn.textContent = 'Thermal: ' + (pal < 0 ? 'off' : PALN[pal]); irBtn.setAttribute('aria-pressed', pal >= 0); }
+      if (num(rc.sn) > 0) showScore(num(rc.sp), num(rc.sn), num(rc.ss));
+      const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
+    if (NET && now - netSent > 66) { netSent = now; try {
+      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0) });
+      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size });
+    } catch (e) { } }
+    if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.gy = wrapA(st.gy) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(st.gy) + Math.abs(st.gp) < .002) { st.gy = 0; st.gp = 0; st.home = false; } }
+    const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
+    gcam.rotation.set(st.gp + jit * (Math.sin(tAll * 11.3) + .6 * Math.sin(tAll * 17.9) + .3 * Math.sin(tAll * 31.1)), -(st.yaw + st.gy) + jit * (Math.sin(tAll * 9.7 + 1) + .6 * Math.sin(tAll * 15.1) + .3 * Math.sin(tAll * 27.3)), 0); gcam.fov = 50 / st.zoom;
+    // chase camera
+    fwd.set(sf, 0, -cf);
+    const cp = new T3.Vector3(st.x - fwd.x * 9, st.y + 3.4, st.z - fwd.z * 9); cp.y = Math.max(cp.y, groundAt(cp.x, cp.z) + 1.5);
+    ccam.position.lerp(cp, Math.min(1, dt * 3)); ccam.lookAt(st.x + fwd.x * 3, st.y + .6, st.z + fwd.z * 3);
+    // render
+    const vw = view(), W = vw.W, H = vw.H, [px, py, pw, ph] = vw.pip;
+    const ir = st.irPal >= 0;
+    const mainCam = st.main === 'gimbal' ? gcam : ccam, pipCam = st.main === 'gimbal' ? ccam : gcam;
+    if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
+      snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
+      let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
+    // camera finishing: autofocus, heat shimmer, sun glare and exposure, thermal quirks
+    const nowS = now / 1000; let blur = 0;
+    if (st.zoom > 1.6) { const za = nowS - st.zoomT, fa = nowS - st.focT, x = Math.min(za, fa); blur = za < .08 ? 1 : Math.exp(-x * 5) * (.55 + .45 * Math.abs(Math.cos(x * 13))); blur *= .0045 * Math.min(1, (st.zoom - 1.6) / 4); }
+    const shim = Math.pow(Math.max(0, (st.zoom - 8) / 32), 1.2) * (ir ? 1.3 : 1);
+    let sunK = 0; const sp = gcam.position.clone().add(SUN.clone().multiplyScalar(4000)).project(gcam);
+    if (!ir && sp.z < 1) { const rr = Math.hypot(sp.x * gcam.aspect, sp.y); sunK = Math.pow(Math.max(0, 1 - rr / 1.5), 2);
+      if (sunK > 0) for (let s = 20; s < 3000; s *= 1.25) { const q = gcam.position.clone().addScaledVector(SUN, s); if (q.y < groundAt(q.x, q.z) + 8) { sunK = 0; break; } } }
+    st.expo += ((1 - .34 * sunK) - st.expo) * Math.min(1, dt * 1.5);
+    let freeze = false; if (ir) { st.irT += dt; if (st.irT > st.nucNext) { st.nucUntil = st.irT + .45; st.nucNext = st.irT + 60 + Math.random() * 30; } freeze = st.irT < st.nucUntil; }
+    if (ir) { let hot = 0; for (const tg of targets) { if (!tg.route) continue; const d = tg.g.position.distanceTo(gcam.position); const pr = tg.g.position.clone().project(gcam); if (pr.z > 1 || Math.abs(pr.x) > 1 || Math.abs(pr.y) > 1) continue; hot += ((tg.kind === 'boat' ? 9 : tg.kind === 'vehicle' ? 4 : 1.6) / Math.max(1, d)) / (gcam.fov * Math.PI / 180); }
+      hot = Math.min(1, hot * 1.2); U.uLo.value += (.16 * hot - U.uLo.value) * Math.min(1, dt * 2); U.uHi.value += (1 + .22 * hot - U.uHi.value) * Math.min(1, dt * 2); }
+    const irDig = ir && st.zoom > 8;
+    const post = { soft: .0011, blur, shim, sunK, sunUV: new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2), expo: st.expo, crop: irDig ? 8 / st.zoom : 1, fov: irDig ? 6.25 : 0, freeze };
+    if (CAM && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
+    else { renderView(mainCam, ir && mainCam === gcam, 0, 0, W, H, mainCam === gcam ? post : null); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
+    if (!CAM) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
+    pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px`;
+    pipT.textContent = CAM ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
+    if (CAM) { if (st.mapMain) drawMap([0, 0, W, H], true, vw.pip); else drawMap(vw.pip); }
+    $('.dfVig').style.display = $('.dfGrain').style.display = CAM && st.mapMain ? 'none' : '';
+    $('.dfCross').style.display = st.main === 'gimbal' && !(CAM && st.mapMain) ? '' : 'none';
+    { const gr = $('.dfGrain'); const eoMain = !(ir && st.main === 'gimbal'); gr.style.display = eoMain ? '' : 'none'; if (eoMain) gr.style.backgroundPosition = `${(Math.random() * 256) | 0}px ${(Math.random() * 256) | 0}px`; }
+    // track box
+    if (st.track && st.main === 'gimbal' && !(CAM && st.mapMain)) {
+      const b = st.track.box, g2 = st.track.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
+      for (let i = 0; i < 8; i++) { v3.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(g2.matrixWorld).project(gcam); if (v3.z > 1) { ok = false; break; } const sx2 = (v3.x + 1) / 2 * vw.W, sy2 = (1 - v3.y) / 2 * vw.H; x0 = Math.min(x0, sx2); x1 = Math.max(x1, sx2); y0 = Math.min(y0, sy2); y1 = Math.max(y1, sy2); }
+      if (ok) { const pad = 6, w = Math.max(18, x1 - x0 + pad * 2), h = Math.max(18, y1 - y0 + pad * 2); box.style.display = 'block'; box.style.left = ((x0 + x1) / 2 - w / 2) + 'px'; box.style.top = ((y0 + y1) / 2 - h / 2) + 'px'; box.style.width = w + 'px'; box.style.height = h + 'px';
+        boxT.textContent = `TRACK · ${st.track.name.toUpperCase()} · ${fmt(g2.position.distanceTo(gcam.position))} m`; { const q3 = latlon(g2.position.x, g2.position.z); box.querySelector('em').textContent = `${q3[0].toFixed(5)} N  ${q3[1].toFixed(5)} E`; } } else box.style.display = 'none';
+    } else box.style.display = 'none';
+    // HUD text (10 per second)
+    if ((laserN = (laserN + 1) % 6) === 0) laserR = laser();
+    if ((hudT += dt) > .1) { hudT = 0;
+      const agl = st.y - groundAt(st.x, st.z), ll = latlon(st.x, st.z), mins = Math.floor(st.bat / 60);
+      if (touch) { hudL.textContent = `HDG ${String(Math.round(deg(st.yaw))).padStart(3, '0')}° · CAM ${String(Math.round(deg(st.yaw + st.gy))).padStart(3, '0')}° ${fmt(st.gp * 180 / Math.PI)}° · ALT ${fmt(agl)} m · ${fmt(Math.hypot(st.vx, st.vz), 1)} m/s · BAT ${mins} min · WIND ${WIND} SW · ${ir ? 'IR ' + PALN[st.irPal] : 'EO'} · ${st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)}× · RNG ${laserR ? fmt(laserR[0]) + ' m' : '—'}`; } else
+      hudL.textContent = `ALT  ${fmt(agl)} m AGL\nSPD  ${fmt(Math.hypot(st.vx, st.vz), 1)} m/s\nHDG  ${String(Math.round(deg(st.yaw))).padStart(3, '0')}°\nBAT  ${mins} min\nWIND ${WIND} m/s SW\nPOS  ${ll[0].toFixed(5)} N\n     ${ll[1].toFixed(5)} E`;
+      let tl2 = '—'; if (laserR) { const q2 = latlon(laserR[1], laserR[2]); tl2 = `${fmt(laserR[0])} m\n${q2[0].toFixed(5)} N  ${q2[1].toFixed(5)} E`; }
+      hudR.textContent = `${ir ? 'IR  ' + PALN[st.irPal].toUpperCase() : 'EO  DUSK'}\nZOOM ${st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)}×\nAZ ${String(Math.round(deg(st.yaw + st.gy))).padStart(3, '0')}°  EL ${fmt(st.gp * 180 / Math.PI)}°\nRNG ${tl2}`;
+    }
+  };
+  $('.dfL').remove(); help.hidden = !!(HOST && o.qr) || CAM;
+  if (CAM) { root.querySelector('[data-a=help]').hidden = true; trBtn.hidden = true; msg('Tap a boat, vehicle or person to track it', 4000); if (o.motion) setMotion(true, true); } raf = requestAnimationFrame(frame);
+  o.onReady && o.onReady();
+  return { close };
+}
+
+window.deFly={open};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// Fly the DragonEye: the computer is the screen, a phone is the controller. They pair by QR code and talk
+// directly (WebRTC, set up through the free PeerJS service).
+{const $=id=>document.getElementById(id),btn=$('deFly'),mv=$('mv'),vid=$('flyV');let busy=false,peer=null;
+ const OPTS={base:'assets/',flightMin:88,mount:{pos:[-.025,-.06,.65],ry:-Math.PI/2}};
+ const link=()=>{const s={last:{},conn:null,send(k,v){if(s.conn&&s.conn.open)try{s.conn.send({k,v});}catch(e){}},get(k){return s.last[k]||null;}};
+  s.attach=c=>{s.conn=c;c.on('data',m=>{if(m&&typeof m.k==='string'&&m.v&&typeof m.v==='object')s.last[m.k]={d:m.v,at:Date.now()};});};return s;};
+ const waitFly=async()=>{for(let i=0;i<50&&!window.deFly;i++)await new Promise(r=>setTimeout(r,100));return window.deFly;};
+ const done=()=>{busy=false;if(peer){try{peer.destroy();}catch(e){}peer=null;}if(mv)mv.autoRotate=true;};
+ const qrSvg=txt=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});}catch(e){return '';}};
+ const here=location.origin+location.pathname;
+ // computer
+ btn&&btn.addEventListener('click',async()=>{if(busy)return;if(!window.Peer){alert('Could not load the phone link. Check the connection and try again.');return;}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();
+  const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
+    p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
+  let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
+  peer=o.p;peer.on('connection',c=>c.on('open',()=>L.attach(c)));
+  const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});
+ // phone (opened from the QR code)
+ const m=/cam=(\d{6})/.exec(location.hash||'');
+ if(m){const code=m[1],ov=document.createElement('div');ov.id='phoneJoin';
+  ov.innerHTML='<style>#phoneJoin{position:fixed;inset:0;z-index:390;background:#0d0d0e url(assets/fly-bg-poster.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px 40px;color:#f2efe9;font-family:Poppins,system-ui,sans-serif}#phoneJoin:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,9,.3),rgba(8,8,9,.9))}#phoneJoin>*{position:relative}#phoneJoin h2{font:700 44px/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:6px 0 10px}#phoneJoin h2 em{font-style:normal;color:#db5c3d}#phoneJoin p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#e9e5de;max-width:420px}#phoneJoin button{align-self:flex-start;border:0;background:#c14829;color:#fff;padding:15px 24px;font:700 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer}#phoneJoin span{margin-top:12px;font-size:13px;color:#ffb4a0;min-height:1em}</style>'+
+   '<div style="font-size:13px;color:#db5c3d">Airolit CX10 · DragonEye 2</div><h2>Phone <em>controller</em></h2><p>Hold the phone sideways. Left stick climbs and turns, right stick flies, tilt the phone to aim the camera up and down, tap a boat to track it.</p><button type="button">Connect</button><span></span>';
+  document.body.appendChild(ov);const go=ov.querySelector('button'),st=ov.querySelector('span');
+  go.addEventListener('click',async()=>{if(busy)return;let mo=Promise.resolve('granted');try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}
+   try{const de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
+   if(!window.Peer){st.textContent='Could not load the phone link. Check the connection.';return;}busy=true;st.textContent='Connecting…';const L=link();
+   peer=new Peer({debug:0});let ok=false;const fail=msg=>{if(ok)return;st.textContent=msg;done();};
+   const to=setTimeout(()=>fail('Could not reach the computer. Check that it still shows the QR code, then try again.'),15000);
+   peer.on('error',()=>{clearTimeout(to);fail('Could not reach the computer. Check that it still shows the QR code, then try again.');});
+   peer.on('open',()=>{const c=peer.connect('airolitcx10-'+code,{reliable:false});c.on('open',async()=>{ok=true;clearTimeout(to);L.attach(c);st.textContent='';ov.style.display='none';
+     const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,onClose:()=>{done();ov.style.display='';}}));});});});}
+}
+</script>
+<script>
+{const v=document.getElementById('flyV'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(v&&!still&&'IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(v.preload!=='auto')v.preload='auto';const p=v.play();if(p&&p.catch)p.catch(()=>{});}else v.pause();});},{rootMargin:'200px'}).observe(v);}}
+</script>
+
+
+<style>
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--dim);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+dialog{width:min(1120px,calc(100% - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.dlg .art{background:radial-gradient(90% 90% at 50% 35%,#26262c,#131315);align-self:start;position:sticky;top:0;height:min(440px,60svh);aspect-ratio:1/1}
+.dlg .art svg{width:100%;height:100%;display:block}
+.dlg .body{padding:26px 26px 24px;overflow:auto}
+.dlg h3{font-size:40px;padding-right:44px}
+.dlg .by{color:var(--dim);font-size:14px;margin-top:4px}
+.dlg p{color:#cfcac3;margin:14px 0 0}
+.dlg dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 16px;font-size:14px}
+.dlg .spec{margin-top:18px;border:1px solid var(--line);background:#111113;padding:4px 16px 14px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font:600 30px/1 "Barlow Condensed",sans-serif;color:var(--ember2)}
+.kpi small{color:var(--dim);font-size:13px}
+.dlg h4{margin:14px 0 6px;font:600 18px "Barlow Condensed",sans-serif;color:var(--ink)}
+.dlg dl{margin:0}
+.hl{margin:14px 0 0;padding-left:18px;font-size:14px;color:#cfcac3}
+.hl li::marker{color:var(--ember)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{font-size:12px;padding:3px 8px;border:1px solid var(--line);color:#cfcac3;white-space:nowrap}
+
+.dlg dt{color:var(--dim)}
+.dlg dd{margin:0;font-weight:500}
+.dlg .src{display:block;margin-top:16px;font-size:13px}
+.big{display:block;width:100%;aspect-ratio:16/9;background:#141416}
+.dbar{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line)}
+.dbar div{margin-right:auto}.dbar h3{font-size:26px}.dbar span{font-size:14px;color:var(--dim)}.dbar a{font-size:14px}.dbar .sel{margin:0}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;background:#222226;border:1px solid var(--line);cursor:pointer;font-size:22px;line-height:1}
+.sel{margin-top:20px;background:var(--ember);border:0;color:#fff;padding:12px 18px;min-height:44px;font-weight:600;cursor:pointer}
+@media(max-width:700px){.dlg{grid-template-columns:minmax(0,1fr)}.dlg .art{min-height:200px;aspect-ratio:16/9}}
+</style>
+<footer><div class="wrap"><span>Airolit AB</span><span>Third-party payload specifications from each manufacturer's published product pages. Product names belong to their owners.</span></div></footer>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <button class="x" id="dClose" aria-label="Close">×</button>
+  <img class="big" id="dImg" alt="">
+  <div class="dbar">
+    <div><h3 id="dTitle"></h3><span id="dTime"></span></div>
+    <a id="dSrc" href="#" target="_blank" rel="noopener">Manufacturer page</a>
+    <button class="sel" id="dSel">Use this loadout</button>
+  </div>
+</dialog>
+
+<script>
+self.ModelViewerElement = self.ModelViewerElement || {};
+// Model files keep their geometry inside the JSON as data: URIs. Decode those here so no network request is needed for them.
+{const _f=self.fetch;self.fetch=function(u,o){const s=typeof u==='string'?u:(u&&u.url)||'';if(s.slice(0,5)==='data:'){try{const i=s.indexOf(','),h=s.slice(5,i),d=s.slice(i+1),mime=h.split(';')[0]||'application/octet-stream';let bytes;if(/;base64/i.test(h)){const bin=atob(d);bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);}else bytes=new TextEncoder().encode(decodeURIComponent(d));return Promise.resolve(new Response(bytes,{status:200,headers:{'Content-Type':mime}}));}catch(e){}}return _f.apply(this,arguments);};}
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script>
+{
+const G = `<defs>
+<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#1b1b1f"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset="1" stop-color="#b9b6b0"/></linearGradient>
+<radialGradient id="gg" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#6b7a8c"/><stop offset=".5" stop-color="#1c2430"/><stop offset="1" stop-color="#05070a"/></radialGradient>
+<linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2a2f"/><stop offset=".45" stop-color="#55555d"/><stop offset="1" stop-color="#1d1d21"/></linearGradient>
+</defs><ellipse cx="160" cy="214" rx="96" ry="12" fill="#000" opacity=".45"/>`;
+const ART = {
+ base: `<g transform="translate(160 120)">${[45,135,225,315].map(a=>`<g transform="rotate(${a})"><rect x="0" y="-5" width="92" height="10" rx="3" fill="url(#gs)"/><circle cx="92" cy="0" r="13" fill="#222" stroke="#c14829" stroke-width="3"/><ellipse cx="92" cy="0" rx="46" ry="6" fill="#9a968f" opacity=".35"/></g>`).join('')}<rect x="-34" y="-30" width="68" height="60" rx="8" fill="url(#gm)"/><rect x="-26" y="-22" width="52" height="8" rx="2" fill="#0d0d0e"/><rect x="-26" y="-8" width="52" height="8" rx="2" fill="#0d0d0e"/><rect x="-26" y="6" width="52" height="8" rx="2" fill="#0d0d0e"/></g>`,
+ dragoneye: `<rect x="142" y="54" width="36" height="16" rx="4" fill="url(#gm)"/><rect x="152" y="68" width="16" height="14" fill="#222"/><rect x="118" y="80" width="84" height="104" rx="16" fill="url(#gm)"/><rect x="118" y="80" width="84" height="6" rx="3" fill="#6a6a72"/><circle cx="146" cy="122" r="18" fill="url(#gg)" stroke="#111" stroke-width="4"/><circle cx="141" cy="117" r="4" fill="#cfe0ff" opacity=".7"/><rect x="170" y="106" width="22" height="32" rx="4" fill="#2b1a14" stroke="#111" stroke-width="3"/><rect x="128" y="152" width="64" height="18" rx="4" fill="#1a1a1e"/>`,
+ raptor: `<rect x="132" y="40" width="56" height="26" rx="6" fill="url(#gm)"/><rect x="146" y="64" width="28" height="16" fill="#222"/><circle cx="160" cy="136" r="62" fill="url(#gl)"/><path d="M98 136a62 62 0 0 0 124 0z" fill="#000" opacity=".12"/><rect x="118" y="108" width="84" height="58" rx="12" fill="#1a1a1e"/><circle cx="144" cy="137" r="20" fill="url(#gg)" stroke="#0a0a0a" stroke-width="4"/><circle cx="138" cy="131" r="5" fill="#cfe0ff" opacity=".7"/><rect x="172" y="118" width="20" height="18" rx="3" fill="#3a2418"/><circle cx="182" cy="150" r="7" fill="url(#gg)"/>`,
+ sirius: `<rect x="128" y="64" width="64" height="136" rx="10" fill="url(#gs)"/>${Array.from({length:7},(_,i)=>`<rect x="124" y="${76+i*16}" width="72" height="6" rx="2" fill="#3c3c43"/>`).join('')}<ellipse cx="160" cy="64" rx="32" ry="10" fill="#5c5c64"/><rect x="152" y="40" width="16" height="20" rx="3" fill="#2a2a2f"/><path d="M196 78 q26 30 0 60" stroke="#c14829" stroke-width="3" fill="none" opacity=".8"/><path d="M206 66 q40 42 0 84" stroke="#c14829" stroke-width="3" fill="none" opacity=".45"/>`,
+ quantum: `<path d="M66 176 Q66 86 160 82 Q254 86 254 176 Z" fill="url(#gl)"/><path d="M66 176 Q66 86 160 82 Q120 100 112 176 Z" fill="#fff" opacity=".35"/><rect x="60" y="172" width="200" height="16" rx="6" fill="#d8d5cf"/><rect x="60" y="184" width="200" height="8" rx="3" fill="#8e8b85"/><path d="M160 130 l58 -26" stroke="#c14829" stroke-width="3" opacity=".7"/><circle cx="160" cy="130" r="4" fill="#c14829"/>`,
+ tether: `<rect x="70" y="120" width="180" height="78" rx="8" fill="#5a5145"/><rect x="70" y="120" width="180" height="10" rx="5" fill="#776c5d"/><circle cx="130" cy="150" r="34" fill="#1d1d21"/>${Array.from({length:5},(_,i)=>`<circle cx="130" cy="150" r="${30-i*4}" fill="none" stroke="#3b3b42" stroke-width="2"/>`).join('')}<circle cx="130" cy="150" r="8" fill="#888"/><rect x="180" y="134" width="56" height="38" rx="4" fill="#1a1a1e"/><circle cx="194" cy="153" r="5" fill="#3ccf6b"/><rect x="206" y="146" width="22" height="14" rx="2" fill="#2d3a44"/><path d="M130 116 C130 70 190 60 214 34" stroke="#c14829" stroke-width="3" fill="none" stroke-dasharray="7 5"/><g transform="translate(222 28)"><rect x="-14" y="-4" width="28" height="8" rx="2" fill="#bbb"/><rect x="-30" y="-2" width="60" height="3" fill="#888"/></g>`
+};
+const M3D={dragoneye:'assets/de2.gltf.json',raptor:'assets/raptor.gltf.json',sirius:'assets/sirius.gltf.json',quantum:'assets/quantum.gltf.json'};
+const MEXP={raptor:5,sirius:6,quantum:2.2};
+const pic = (k,n) => k==='base' ? svg(k) : M3D[k] ? `<model-viewer src="${M3D[k]}" alt="3D model of the ${n}" loading="lazy" auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none" environment-image="assets/env.jpg" exposure="${MEXP[k]||8}" tone-mapping="aces" shadow-intensity="0" camera-orbit="25deg ${k==='quantum'?80:98}deg auto" max-camera-orbit="auto 180deg auto" field-of-view="19deg"></model-viewer>` : `<img src="assets/p-${k}.jpg" alt="${n}" loading="lazy">`;
+const svg = k => `<svg viewBox="0 0 320 240" role="img" aria-label="Illustration">${G}${ART[k]}</svg>`;
+
+const P = [
+ {id:'base', name:'CX10', by:'Airolit · no payload', mass:0, t:90, link:'Radio', chips:['10 kg payload','IP55'],
+  desc:'The CX10 airframe on its own: up to 90 minutes in the air and 10 kg of payload, sealed to IP55 and built in Sweden for cold, wet Nordic operations.',
+  groups:[['Airframe',[['Max flight time','90 min'],['Payload','Up to 10 kg'],['Weather rating','IP55'],['Built in','Sweden']]],
+          ['Systems',[['Ground control','Herelink'],['Downward ranging','Benewake TFmini Plus lidar']]]],
+  hl:['Tool-free payload swaps between missions','Runs on battery or an Elistair tether'], src:''},
+ {id:'dragoneye', name:'DragonEye2', by:'NextVision · dual EO/IR gimbal', mass:0.145, t:88, link:'Radio', chips:['145 g','40× EO','640×480 IR'],
+  desc:'One of the lightest stabilised dual-sensor cameras available. A 1280×720 day camera with 20× optical zoom sits beside a 640×480 thermal core, so it costs the CX10 almost nothing in endurance.',
+  groups:[['Physical',[['Weight','115 g camera, 145 g with gimbal'],['Size','57 × 50 × 76 mm'],['Operating temp.','−20 to +55 °C']]],
+          ['Day camera',[['Resolution','1280×720'],['Zoom','20× optical + 2× digital (40× total)'],['Field of view','60° wide to 3° narrow (1.5° digital)']]],
+          ['Thermal',[['Sensor','Uncooled LWIR, 8–14 µm'],['Resolution','640×480'],['Zoom','4× continuous digital'],['Field of view','32° wide to 8° digital']]]],
+  hl:['Dual EO and thermal in one 145 g unit','Lightest option for long ISR sorties'], src:'https://www.appliedaeronautics.com/nextvision-dragoneye2'},
+ {id:'raptor', name:'Raptor 360', by:'NextVision · long-range EO/IR turret', mass:0.85, t:80, link:'Radio', chips:['850 g','80× EO','HD thermal'],
+  desc:'A long-range dual EO/IR turret for identifying and tracking at a distance, with 40× optical zoom, an HD thermal camera and continuous 360° rotation.',
+  groups:[['Physical',[['Weight','850 g complete payload'],['Power','About 10 W']]],
+          ['Optics',[['Zoom','40× optical + 2× digital (80× total)'],['Field of view','60° wide, 1.5° narrow, 0.75° digital'],['Thermal resolution','1280×720']]],
+          ['Gimbal',[['Pitch','−45° to +80°'],['Yaw','360° continuous']]]],
+  hl:['Long-range identification and tracking','Onboard recording to micro SD (up to 32 GB)'], src:'https://docs.deltaquad.com/gov/deltaquad-evo-payloads/nextvision-isr-payloads/raptor-360'},
+ {id:'sirius', name:'Sirius Compact', by:'Saab · passive radar ESM sensor', mass:3, t:68, link:'Radio', chips:['~3 kg','Passive','DF + geolocation'],
+  desc:'A thermos-sized passive sensor that detects, classifies and prioritises radar emissions without transmitting anything itself. Saab designed it for drones, vehicles, vessels, masts or a soldier to carry.',
+  groups:[['Physical',[['Weight','About 3 kg, depending on variant'],['Size','About 30 cm tall, 14 cm diameter'],['Cooling','None needed'],['Cabling','Single-cable interface']]],
+          ['Sensing',[['Type','Passive R-ESM, no emissions'],['Function','Detect, classify, prioritise radar emissions'],['Location','Angle of arrival, direction finding, geolocation']]],
+          ['Integration',[['Interfaces','SAPIENT and CESMO'],['Operation','Autonomous, stand-alone or networked'],['Threat library','None stored in the sensor']]]],
+  hl:['Moving drone or a swarm can triangulate emitters','Early warning feed for ground-based air defence'], src:'https://www.saab.com/products/sirius-compact'},
+ {id:'quantum', name:'Quantum Q24C', by:'Raymarine · 18″ CHIRP radome', mass:5.6, t:55, link:'Radio', chips:['5.6 kg','24 NM','X-band'],
+  desc:'A solid-state CHIRP pulse-compression radar in an 18-inch dome. It picks out small targets close in and reaches out to 24 nautical miles on 17 W.',
+  groups:[['Physical',[['Weight','5.6 kg'],['Size','541 mm diameter, 209.5 mm tall'],['Waterproofing','IPX6'],['Operating temp.','−10 to +55 °C']]],
+          ['Radar',[['Range','6 m minimum, 1/16 to 24 NM scales'],['Frequency','X-band, 9354–9446 MHz'],['Beamwidth','4.9° horizontal × 20° vertical'],['Rotation','24 rpm'],['Tracking','10 targets at once']]],
+          ['Power and link',[['Supply','12 or 24 V DC (10.8–31.2 V)'],['Consumption','17 W transmit, 7 W standby'],['Connection','Wi-Fi or wired Ethernet']]]],
+  hl:['Solid-state: no magnetron warm-up','Low emissions and power draw'], src:'https://www.raymarine.com/en-us/our-products/marine-radar/quantum/quantum-q24c-radome'},
+ {id:'tether', name:'Elistair Safe-T 2', by:'Elistair · tether station', mass:0.5, t:Infinity, link:'Tether (radio silent)', chips:['100 m altitude','2.5 kW peak','IP54'],
+  desc:'Ground power runs up a micro-tether, so the CX10 can hold station as long as the mission needs. Data runs over the tether too, so the drone can work radio silent.',
+  groups:[['Tether',[['Operating altitude','100 m'],['Tether length','110 m micro-tether'],['Fibre option','Optional fibre-optic cable'],['Data','High-speed, secure, over the tether']]],
+          ['Power',[['Peak power','2,500 W'],['Station input','110–220 V AC, 50–60 Hz'],['Drone voltage','6S, 8S or 12S']]],
+          ['Station',[['Rating','IP54, ruggedised'],['Operating temp.','−20 to +50 °C'],['Compliance','CE, NDAA, French civil aviation approved']]]],
+  hl:['Airolit XLT is on Elistair\'s compatible-drone list','T-Manager app shows power, cable length and temperature live'], src:'https://elistair.com/solutions/tethering-station-safe-t/'}
+];
+const byId = Object.fromEntries(P.map(p=>[p.id,p]));
+let sel = 'base';
+const $ = id => document.getElementById(id);
+const fmt = t => t===Infinity ? '∞' : t+' min';
+
+$('cards').innerHTML = P.filter(p=>p.id!=='base'&&p.id!=='tether').map(p=>`<button class="card" data-id="${p.id}" aria-pressed="false"><div class="art">${pic(p.id,p.name)}</div><div class="txt"><h3>${p.name}</h3><p>${p.by}</p><div class="chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="t">${fmt(p.t)}</div></div></button>`).join('');
+
+function select(id){
+  sel = id; const p = byId[id];
+  document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.id===id));
+  $('roName').textContent = p.id==='base' ? 'CX10' : 'CX10 + ' + p.name;
+  $('roTime').textContent = p.t===Infinity ? 'Unlimited' : p.t+' min';
+  $('roMass').textContent = (p.mass<1 ? Math.round(p.mass*1000)+' g' : p.mass+' kg') + ' of 10 kg';
+  $('roBar').style.width = Math.min(100,p.mass/10*100)+'%';
+  $('roLink').textContent = p.id==='tether'?p.link:(radio==='more'?'Custom radio':RAD.find(x=>x.id===radio).n);
+  const tet=p.id==='tether';setCable(tet);$('roMass').parentElement.hidden=tet;$('roBar').parentElement.hidden=tet;if(tet)$('roName').textContent='CX10 on Safe-T 2 tether';
+  endSet(p.id==='tether'?null:p.mass,p.id);
+  if(typeof mount==='function')mount(id);
+}
+function open(id){
+  const p = byId[id];
+  $('dImg').src = `assets/c-${id}.jpg`;
+  $('dImg').alt = `${p.name}, ${p.by}. ${p.desc} ` + p.groups.map(([g,r])=>g+': '+r.map(x=>x.join(' ')).join(', ')).join('. ');
+  $('dTitle').textContent = p.name;
+  $('dTime').textContent = 'Est. CX10 flight time: ' + (p.t===Infinity?'unlimited':p.t+' min');
+  $('dSrc').hidden = !p.src; if (p.src) $('dSrc').href = p.src;
+  if(id!=='tether')select(id);$('dSel').hidden=id==='tether';
+  $('dlg').showModal();
+}
+$('cards').addEventListener('click', e=>{const b=e.target.closest('.card'); if(b) pick(b.dataset.id);});
+document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const had=!!mounted;select(b.dataset.pick);if(had&&!cur&&!mounted&&mv.loaded){payView=false;clearTimeout(payT);zoomHome();}if(!cur){$('note').hidden=true;$('noteSpec').hidden=true;} document.getElementById('top').scrollIntoView();}));
+$('dClose').addEventListener('click',()=>$('dlg').close());
+$('dSel').addEventListener('click',()=>{$('dlg').close(); document.getElementById('top').scrollIntoView();});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')) $('dlg').close();});
+
+// ---- payloads mounted on the hero drone ----
+// ry: turn about the vertical axis; pos: where it sits (model units, 1 = 10 cm); from: where it starts, relative to pos.
+const MOUNT={
+  dragoneye:{zf:.62,ry:-Math.PI/2,pos:[-.025,-.06,.65],from:[0,0,4.5],cam:['0m -0.8m 0.9m','40deg 103deg 16.9m','13deg']},
+  raptor:{zf:.72,ry:-Math.PI/2,pos:[0,-.2,0],from:[0,0,5],cam:['0m -1.3m 0.5m','40deg 101deg 16.9m','17deg']},
+  sirius:{ry:0,pos:[.008,3.7,1.818],from:[0,0,5],cam:['0m 0.7m 0m','32deg 72deg 16.9m','25deg']},
+  quantum:{ry:-Math.PI/2,pos:[0,.826,-.102],from:[0,0,5],cam:['0m 0.1m 0m','32deg 66deg 16.9m','32deg']}};
+let mounted=null,mntRaf=0;
+const cardMV=id=>document.querySelector(`#cards .card[data-id="${id}"] model-viewer`);
+function payloadMeshes(id){const el=cardMV(id);if(!el||!el.loaded)return null;const s=Object.getOwnPropertySymbols(el).find(s=>s.description==='scene'),C=s&&el[s];if(!C)return null;const out=[];C.traverse(o=>{if(o.isMesh&&o.material&&/^(WEB_|Label)/.test(o.material.name||''))out.push(o);});return out.length?out:null;}
+function unmount(){cancelAnimationFrame(mntRaf);mv.classList.remove('pay');if(mounted){if(mounted.h.parent)mounted.h.parent.remove(mounted.h);mounted=null;tetherPayload();const S=scn();if(S)S.queueRender();}}
+function mount(id){unmount();const M=MOUNT[id],S=scn();if(!M||!S)return;const A=S.getObjectByName('ARM_pp');if(!A)return;
+  const go=()=>{const ms=payloadMeshes(id);if(!ms)return false;if(sel!==id||mounted)return true;const h=new A.constructor();for(const m of ms){const c=m.clone();c.frustumCulled=false;h.add(c);}h.rotation.y=M.ry;A.parent.add(h);mounted={h,id};mv.classList.add('pay');
+    const t0=performance.now(),D=still?1:1800,step=now=>{const k=Math.min(1,(now-t0)/D),u=(1-k)**3;h.position.set(M.pos[0]+M.from[0]*u,M.pos[1]+M.from[1]*u,M.pos[2]+M.from[2]*u);S.queueRender();if(k<1)mntRaf=requestAnimationFrame(step);else{tetherPayload();}if(k>=1) if(payView&&!cur){clearTimeout(payT);payT=setTimeout(payHome,200);}};step(t0);mntRaf=requestAnimationFrame(step);return true;};
+  if(!go()){const el=cardMV(id);if(el){el.setAttribute('loading','eager');el.addEventListener('load',()=>{if(sel===id)go();},{once:true});}}}
+// Payload highlights that pop in one at a time in the note panel.
+const POP={dragoneye:['640×480 thermal','40× zoom','Only 145 g','EO and thermal in one gimbal'],
+ raptor:['HD thermal','80× zoom','Long-range identification','Records to micro SD'],
+ sirius:['Passive: sends nothing','Finds radio emitters','Swarm triangulation','Early warning for air defence'],
+ quantum:['24 NM range','X-band radar','Solid-state, no warm-up','Low emissions']};
+let popT=0;function popRun(list){clearInterval(popT);const el=$('notePop');el.innerHTML='';if(!list||!list.length){el.hidden=true;return;}el.hidden=false;let i=0;
+ const show=()=>{const s=document.createElement('span');s.textContent=list[i++%list.length];el.replaceChildren(s);};show();popT=setInterval(show,2200);}
+// A card was clicked: select it, show the drone, and watch the payload slide on.
+function pick(id){if(mounted&&mounted.id===id&&!cur){select('base');$('note').hidden=true;$('noteSpec').hidden=true;payView=false;clearTimeout(payT);document.getElementById('top').scrollIntoView();if(mv.loaded)zoomHome();return;}
+  const M=MOUNT[id],p=byId[id];if(cur){cur=null;sync();document.querySelectorAll('.hs').forEach(b=>b.classList.remove('on'));tween('legs',0,700);tween('arms',0,900);}
+  select(id);document.getElementById('top').scrollIntoView();
+  $('noteT').textContent=p.name;$('noteP').textContent=p.by+' · est. flight time '+fmt(p.t);$('noteL').innerHTML='';popRun(POP[id]||p.chips);$('noteSpec').hidden=false;$('noteSpec').onclick=()=>open(id);$('note').hidden=false;
+  if(!M||!mv.loaded)return;cancelAnimationFrame(zh);clearTimeout(payT);payView=true;mv.classList.add('pay');mv.autoRotate=false;squareUp();cam(M.cam[0],M.cam[1],M.cam[2],false);
+  payT=setTimeout(payHome,still?1500:4000);}
+function payHome(){if(!payView||cur)return;payView=false;cancelAnimationFrame(sq);mv.autoRotate=true;const M=mounted&&MOUNT[mounted.id];if(!M||!M.zf)return;
+  const f0=mv.getFieldOfView()/KF(),f1=parseFloat(M.cam[2])*M.zf,t0=performance.now();cancelAnimationFrame(zh);
+  const step=now=>{if(cur||payView)return;const k=still?1:Math.min(1,(now-t0)/2000),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;mv.setAttribute('field-of-view',((f0+(f1-f0)*e)*KF()).toFixed(3)+'deg');if(k<1)zh=requestAnimationFrame(step);};zh=requestAnimationFrame(step);}
+
+// ---- radio choice ----
+const RAD=[
+ {id:'herelink',n:'Herelink',k:'Integrated controller and HD video link',m:0,p:'One handheld controller with a built-in screen carries control, telemetry and live video over a single link.'},
+ {id:'uxv',n:'UXV',k:'Rugged ground control station',m:0,p:'Handheld ground control stations from UXV Technologies, for operators who want hardened controls and a daylight-readable screen.'},
+ {id:'doodle',n:'Doodle Labs',k:'Mesh Rider mesh radio',m:1,p:'Mesh radios that link drones and ground units into one self-healing network, so each node can relay for the others.'},
+ {id:'dtc',n:'DTC',k:'Tactical MANET mesh radio',m:1,p:'Mesh radios from Domo Tactical Communications, built to move secure video and data between many nodes in contested environments.'},
+ {id:'radionor',n:'Radionor',k:'Phased-array tactical broadband',m:1,p:'Norwegian tactical broadband radios that steer the beam electronically towards each node to hold a long, directed link.'},
+ {id:'silvus',n:'Silvus',k:'StreamCaster MANET MIMO radio',m:1,p:'MANET radios that use several antennas at once to keep a high-rate link through clutter and at range.'},
+ {id:'more',n:'Something else',k:'Your own datalink',m:1,p:'Flying with a different radio? Talk to Airolit about integrating it on the CX10.'}];
+let radio='silvus';
+$('radList').innerHTML=RAD.map(r=>`<button data-r="${r.id}" aria-pressed="false"><b>${r.n}</b><span>${r.m?'Mesh network':'Direct link'}</span></button>`).join('');
+function radSet(id){radio=id;const r=RAD.find(x=>x.id===id);document.querySelectorAll('#radList button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===id));
+  $('radT').textContent=r.n;$('radK').textContent=r.k;$('radP').textContent=r.p;
+  const dr=(x,y,l)=>`<g transform="translate(${x} ${y})"><image href="assets/cx10-icon.png" x="-46" y="-20" width="92" height="33"/><text y="38" text-anchor="middle">${l}</text></g>`;
+  const op=(x,y,l)=>`<g transform="translate(${x} ${y})"><image href="assets/operator-icon.png" x="-39" y="-25" width="78" height="46"/><text y="38" text-anchor="middle">${l}</text></g>`;
+  const veh=(x,y,l)=>`<g transform="translate(${x} ${y})"><line x1="-30" y1="-9" x2="-30" y2="-32" stroke="#fff" stroke-width="1.8"/><circle cx="-30" cy="-33" r="2.4" fill="#db5c3d"/>
+    <path d="M-42 6V-5l6-4 23-7h2v-4H7v4h10l5 10 17 3 3 4v5h-7a11 11 0 0 0-22 0h-24a11 11 0 0 0-22 0z" fill="#fff"/>
+    <g fill="#151517"><rect x="-8" y="-13" width="9" height="7" rx="1"/><rect x="4" y="-13" width="9" height="7" rx="1"/></g>
+    <g fill="#fff"><circle cx="-22" cy="8" r="9"/><circle cx="24" cy="8" r="9"/></g><g fill="#151517"><circle cx="-22" cy="8" r="5"/><circle cx="24" cy="8" r="5"/></g><g fill="#fff"><circle cx="-22" cy="8" r="2.4"/><circle cx="24" cy="8" r="2.4"/></g>
+    <text y="38" text-anchor="middle">${l}</text></g>`;
+  const N=r.m?[[90,190,'op','Operator'],[470,62,'dr','CX10'],[250,52,'dr','Second CX10'],[560,195,'veh','Vehicle node'],[325,205,'op','Second operator']]:[[120,185,'op',r.id==='uxv'?'UXV ground station':'Herelink controller'],[510,75,'dr','CX10']];
+  let h='';for(let a=0;a<N.length;a++)for(let b=a+1;b<N.length;b++){if(r.m&&((a===0&&b===3)||(a===2&&b===3)))continue;h+=`<line class="lk" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`;}
+  if(!r.m)h+=`<text x="315" y="112" text-anchor="middle" style="fill:#ece9e4">control · telemetry · video</text>`;
+  for(const[x,y,kd,l]of N)h+=`<ellipse cx="${x}" cy="${y}" rx="56" ry="34" fill="#151517"/>`+(kd==='dr'?dr(x,y,l):kd==='op'?op(x,y,l):veh(x,y,l));
+  $('radSvg').innerHTML=h;
+  if($('roLink')&&sel!=='tether')$('roLink').textContent=r.id==='more'?'Custom radio':r.n;}
+$('radList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)radSet(b.dataset.r);});
+
+// ---- endurance explorer ----
+const PTS=[[0,90],[.145,88],[.85,80],[3,68],[5.6,55],[10,40]];
+const est=m=>{for(let i=1;i<PTS.length;i++)if(m<=PTS[i][0]){const[a,b]=[PTS[i-1],PTS[i]];return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0]);}return 40;};
+const PAY=P.filter(p=>p.id!=='base'&&p.id!=='tether');
+let em=0,eid='base';
+$('endChips').innerHTML=`<button data-e="base">No payload</button>`+PAY.map(p=>`<button data-e="${p.id}">${p.name}</button>`).join('');
+function endDraw(){const s=$('endSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=38,r=14,tp=14,b=30,X=m=>l+(W-l-r)*m/10,Y=v=>tp+(H-tp-b)*(1-v/100),teth=eid==='tether';
+  let h='';
+  for(const v of[30,60,90])h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#26262a"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const m of(W<520?[0,5,10]:[0,2,4,6,8,10]))h+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle">${m} kg</text>`;
+  h+=`<text x="${l}" y="${tp-2}">min</text>`;
+  const line=PTS.map(([m,v])=>`${X(m)},${Y(v)}`).join(' ');
+  h+=`<polygon points="${X(0)},${Y(0)} ${line} ${X(10)},${Y(0)}" fill="rgba(193,72,41,${teth?.05:.14})"/><polyline points="${line}" fill="none" stroke="${teth?'#5a4a42':'#c14829'}" stroke-width="2.5"/>`;
+  PAY.forEach((p,i)=>{const x=X(p.mass),y=Y(p.t),on=p.id===eid;h+=`<g class="dot" data-e="${p.id}"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?6:4.5}" fill="${on?'#fff':'#151517'}" stroke="#db5c3d" stroke-width="2"/>`+((W>=520||on)?`<text x="${x+9}" y="${y-(i%2?26:10)}" style="fill:${on?'#ece9e4':'#9a968f'}">${p.name}</text>`:'')+`</g>`;});
+  if(!teth){const x=X(em),y=Y(est(em));h+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${Y(0)}" stroke="#db5c3d" stroke-dasharray="4 4"/><line x1="${l}" x2="${x}" y1="${y}" y2="${y}" stroke="#db5c3d" stroke-dasharray="4 4" opacity=".5"/><circle cx="${x}" cy="${y}" r="9" fill="rgba(193,72,41,.3)"/><circle cx="${x}" cy="${y}" r="4.5" fill="#db5c3d"/>`;}
+  s.innerHTML=h;}
+function endSet(m,id){eid=id||'custom';if(m!==null)em=Math.max(0,Math.min(10,m));const teth=eid==='tether',v=Math.round(est(em)),p=byId[eid];
+  $('endBig').innerHTML=teth?'∞':`${v}<i>min</i>`;
+  const ms=em<1?Math.round(em*1000)+' g':(+em.toFixed(1))+' kg';
+  $('endSub').textContent=teth?'Powered from the ground, no battery limit':eid==='base'||em===0?'No payload fitted':p?`${p.name} · ${ms}`:`A ${ms} payload`;
+  $('endTitle').textContent=teth?'On the tether, the CX10 stays up indefinitely':em===0?'The CX10 flies for 90 minutes':p?`With ${p.name}, about ${v} minutes in the air`:`With ${ms} on board, about ${v} minutes in the air`;
+  $('endRange').value=em;
+  document.querySelectorAll('#endChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===eid));endDraw();}
+$('endChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.e);});
+$('endTetherInfo').addEventListener('click',()=>open('tether'));
+$('endRange').addEventListener('input',e=>{const m=+e.target.value,hit=PAY.find(p=>Math.abs(p.mass-m)<.04);hit?select(hit.id):m===0?select('base'):endSet(m,null);});
+{const f=$('endFig');let drag=false;const at=e=>{const s=$('endSvg'),R=s.getBoundingClientRect(),m=(e.clientX-R.left-38)/(R.width-52)*10,q=Math.round(Math.max(0,Math.min(10,m))*20)/20,hit=PAY.find(p=>Math.abs(p.mass-q)<.12);hit?select(hit.id):q===0?select('base'):endSet(q,null);};
+ f.addEventListener('pointerdown',e=>{const d=e.target.closest('.dot');if(d){select(d.dataset.e);return;}drag=true;f.setPointerCapture(e.pointerId);at(e);});
+ f.addEventListener('pointermove',e=>{if(drag)at(e);});f.addEventListener('pointerup',()=>drag=false);f.addEventListener('pointercancel',()=>drag=false);}
+const endRO=new ResizeObserver(endDraw);endRO.observe($('endFig'));
+
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const mv = $('mv');
+
+// ---- hotspots and part animations ----
+const scn=()=>{const s=Object.getOwnPropertySymbols(mv).find(s=>s.description==='scene');return s&&mv[s];};
+const st={legs:0,arms:0},tw={};let motors=false,spin=0,mraf=0,extras=null;
+const BL=[{"n":"BLADE_pp_0","q":"pp","px":4.14,"pz":4.64,"a":2.2801},{"n":"BLADE_pp_1","q":"pp","px":4.64,"pz":4.14,"a":-0.8577},{"n":"BLADE_np_0","q":"np","px":-4.14,"pz":4.64,"a":0.8599},{"n":"BLADE_np_1","q":"np","px":-4.64,"pz":4.14,"a":-2.2527},{"n":"BLADE_pn_0","q":"pn","px":4.14,"pz":-4.64,"a":-2.2766},{"n":"BLADE_pn_1","q":"pn","px":4.64,"pz":-4.14,"a":0.7861},{"n":"BLADE_nn_0","q":"nn","px":-4.14,"pz":-4.64,"a":-0.8902},{"n":"BLADE_nn_1","q":"nn","px":-4.64,"pz":-4.14,"a":2.287}];
+function pose(){const S=scn();if(!S)return;const n=Math.hypot(1.35,2.6,1.35);
+  for(const q of['pp','pn','np','nn']){const sx=q[0]==='p'?1:-1,sz=q[1]==='p'?1:-1;
+    const L=S.getObjectByName('LEG_'+q);if(L){const d=st.legs*1.2;L.position.set(sx*1.35/n*d,-2.6/n*d,sz*1.35/n*d);}
+    const A=S.getObjectByName('ARM_'+q);if(A){const th=(sz/sx)*Math.PI/4*st.arms,px=sx*1.35,pz=sz*1.35,c=Math.cos(th),s=Math.sin(th);A.rotation.y=th;A.position.set(px-(px*c+pz*s),0,pz-(-px*s+pz*c));}}
+  for(const b of BL){const B=S.getObjectByName(b.n);if(!B)continue;const sx=b.q[0]==='p'?1:-1,sz=b.q[1]==='p'?1:-1;let d=b.a-Math.atan2(-sz,-sx);d=Math.atan2(Math.sin(d),Math.cos(d));const mo=motors&&st.arms<.02,px=mo?sx*4.39:b.px,pz=mo?sz*4.39:b.pz,th=mo?spin*(sx*sz>0?-1:1):d*st.arms,c=Math.cos(th),s=Math.sin(th);B.rotation.y=th;B.position.set(px-(px*c+pz*s),0,pz-(-px*s+pz*c));}
+  if(motors&&st.arms>=.02)setMotors(false);
+  if(S.updateShadow)S.updateShadow();if(S.queueRender)S.queueRender();}
+function tween(key,to,ms){const from=st[key],t0=performance.now();cancelAnimationFrame(tw[key]);
+  const step=now=>{const k=still?1:Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;st[key]=from+(to-from)*e;pose();if(k<1)tw[key]=requestAnimationFrame(step);};tw[key]=requestAnimationFrame(step);}
+// The 3D view now also runs behind the payload cards. KF() scales every field of view so the drone keeps the size it had in the upper part.
+const KF=()=>{if(innerWidth<=900)return 1;const c=$('payloads').offsetHeight,h=mv.clientHeight;return h>c?h/(h-c):1;};
+const cam=(tg,ob,fv,rot)=>{mv.autoRotate=rot;mv.setAttribute('camera-target',tg);mv.setAttribute('camera-orbit',ob);mv.setAttribute('field-of-view',(parseFloat(fv)*KF()).toFixed(3)+'deg');};
+{let k0=0;const fit=()=>{const k=KF();if(!k0){mv.setAttribute('field-of-view',(12*k).toFixed(3)+'deg');}else if(Math.abs(k-k0)>.005){mv.setAttribute('field-of-view',(mv.getFieldOfView()/k0*k).toFixed(3)+'deg');}k0=k;};
+ addEventListener('resize',fit);mv.addEventListener('load',fit);new ResizeObserver(fit).observe($('payloads'));}
+const NOTES={
+  contacts:{t:'Rear connectors',p:'Power and data sit together on the back of the chassis, beside the carry handle.',l:['Battery in', 'Battery out', 'Hotswap battery', 'USB'],cam:['0m 0.12m -1.7m','180deg 82deg 16.9m','6.5deg']},
+  legs:{t:'Click-in legs',p:'Each carbon leg pulls out of its corner socket and clicks back in. A metal pin on the end locks it.',l:[],cam:['2.3m -1.2m 2.3m','75deg 84deg 16.9m','11deg']},
+  ports:{t:'Payload connectors',p:'Ports on the top and underneath carry data and power for almost any sensor.',l:['Ethernet', 'SBUS', 'PWM', 'MAVLink', 'Power'],cam:['1.44m 0.62m 0m','62deg 48deg 16.9m','3.6deg']},
+  handle:{t:'Carry handle',p:'A built-in handle on the back of the chassis for easy transport.',l:[],cam:['0m 0.6m -1.3m','0deg 24deg 16.9m','7.2deg']},
+  rails:{t:'Rails',p:'Mounting rails on the top and underneath. Carry payloads below and batteries on top, or the other way round.',l:['Top rails', 'Bottom rails'],cam:['0m 0.55m 0.3m','0deg 72deg 16.9m','8.5deg']},
+  cams:{t:'Cameras',p:'A front camera for the pilot, and a downward-facing camera for navigation without GNSS.',l:['Front · pilot view', 'Down · GNSS-free navigation'],cam:['0m 0.2m 1.8m','0deg 84deg 16.9m','4.6deg']},
+  arms:{t:'Folding arms',p:'The arms fold in 45 degrees and the prop blades lie back along them, so the CX10 packs into a long Peli case.',l:[],cam:()=>{const a=mv.clientWidth/Math.max(1,mv.clientHeight),r=Math.max(10,Math.min(50,34/a));return['0m 0m 2.6m',`0deg 18deg ${r.toFixed(1)}m`,'20deg'];}}};
+let cur=null,zh=0;
+let payView=false,payT=0;
+let sq=0;function squareUp(){cancelAnimationFrame(sq);let r=mv.turntableRotation||0;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<1e-3||still){mv.resetTurntableRotation(0);return;}const t0=performance.now(),step=now=>{const k=Math.min(1,(now-t0)/900),e=1-(1-k)**3;mv.resetTurntableRotation(r*(1-e));if(k<1&&(cur||payView))sq=requestAnimationFrame(step);};sq=requestAnimationFrame(step);}
+// With a payload on, 'home' is the payload's own close view, still circling.
+function homeView(){const M=mounted&&MOUNT[mounted.id];if(!M)return{x:0,y:-.3,z:0,phi:73.5,r:16.9,f:12};const tg=M.cam[0].split(' ').map(parseFloat),ob=M.cam[1].split(' ').map(parseFloat);return{x:tg[0],y:tg[1],z:tg[2],phi:ob[1],r:ob[2],f:parseFloat(M.cam[2])*(M.zf||1)};}
+function zoomHome(){const o=mv.getCameraOrbit(),g=mv.getCameraTarget(),f0=mv.getFieldOfView()/KF(),t0=performance.now(),L=(a,b,e)=>a+(b-a)*e,H=homeView();mv.classList.toggle('pay',!!mounted);cancelAnimationFrame(sq);mv.autoRotate=true;cancelAnimationFrame(zh);
+  const step=now=>{const k=still?1:Math.min(1,(now-t0)/2000),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    const F=v=>v.toFixed(4);cam(`${F(L(g.x,H.x,e))}m ${F(L(g.y,H.y,e))}m ${F(L(g.z,H.z,e))}m`,`${F(o.theta)}rad ${F(L(o.phi,H.phi*Math.PI/180,e))}rad ${F(L(o.radius,H.r,e))}m`,`${F(L(f0,H.f,e))}deg`,true);mv.jumpCameraToGoal();
+    if(k<1)zh=requestAnimationFrame(step);else mv.autoRotate=true;};zh=requestAnimationFrame(step);}
+function back(){if(SD_ON){scrollTo(0,$('pin').offsetTop);return;}payView=false;mv.classList.remove('pay');clearTimeout(payT);$('noteSpec').hidden=true;cur=null;mv.classList.remove('feat');sync();document.querySelectorAll('.hs').forEach(b=>b.classList.remove('on'));$('note').hidden=true;$('hint').hidden=false;tween('legs',0,900);tween('arms',0,1100);zoomHome();}
+function show(k){if(SD_ON){scrollTo(0,cur===k?$('pin').offsetTop:$('pin').offsetTop+pinMax()*(SEGS[k][0]+SEGS[k][1])/2);return;}if(cur===k)return back();payView=false;mv.classList.remove('pay');clearTimeout(payT);$('noteSpec').hidden=true;cur=k;mv.classList.add('feat');sync();document.querySelectorAll('.hs').forEach(b=>b.classList.toggle('on',b.dataset.hs===k));const N=NOTES[k];cancelAnimationFrame(zh);mv.autoRotate=false;squareUp();{const c=typeof N.cam==='function'?N.cam():N.cam;cam(c[0],c[1],c[2],false);}
+  $('noteT').textContent=N.t;$('noteP').textContent=N.p;$('noteL').innerHTML=N.l.map(x=>`<li>${x}</li>`).join('');popRun(null);$('note').hidden=false;$('hint').hidden=true;
+  tween('legs',k==='legs'?1:0,1100);tween('arms',k==='arms'?1:0,1400);}
+document.querySelectorAll('.hs').forEach(b=>b.addEventListener('click',()=>show(b.dataset.hs)));
+document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.show);}));
+const sync=()=>{document.querySelectorAll('[data-show]').forEach(b=>{b.textContent=cur===b.dataset.show?b.dataset.off:b.dataset.on;b.setAttribute('aria-pressed',cur===b.dataset.show);});};
+$('noteBack').addEventListener('click',back);
+
+// ---- extras built in the 3D scene: prop discs and tether cable ----
+function buildExtras(S){if(!S)return null;const bl=S.getObjectByName('BLADE_pp_0');if(!bl)return null;let m0=null;bl.traverse(o=>{if(!m0&&o.isMesh)m0=o;});if(!m0||!m0.geometry.index)return null;
+  const Mesh=m0.constructor,Geo=m0.geometry.constructor,BA=m0.geometry.index.constructor;
+  const mk=(pos,idx,col,op)=>{const g=new Geo();g.setAttribute('position',new BA(new Float32Array(pos),3));g.setIndex(idx);g.computeVertexNormals();const m=m0.material.clone();m.map=null;m.normalMap=null;m.clearcoat=0;m.color.setHex(col);m.roughness=.6;m.metalness=0;m.side=2;if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}m.needsUpdate=true;const o=new Mesh(g,m);o.frustumCulled=false;o.visible=false;return o;};
+  const discs=[];for(const q of['pp','pn','np','nn']){const sx=q[0]==='p'?1:-1,sz=q[1]==='p'?1:-1,A=S.getObjectByName('ARM_'+q);if(!A)continue;const pos=[sx*4.39,1.0,sz*4.39],idx=[],N=56,R=3.45;for(let i=0;i<N;i++){const a=i/N*Math.PI*2;pos.push(sx*4.39+Math.cos(a)*R,1.0,sz*4.39+Math.sin(a)*R);idx.push(0,1+i,1+(i+1)%N);}const d=mk(pos,idx,0x9aa4ad,.13);A.add(d);discs.push(d);}
+  const pos=[],idx=[],SEG=70,SD=6,r=.02;for(let i=0;i<=SEG;i++){const k=i/SEG,y=-.25-k*46,x=Math.sin(k*5)*.5*k,z=Math.sin(k*3.1)*.35*k;for(let j=0;j<SD;j++){const a=j/SD*Math.PI*2;pos.push(x+Math.cos(a)*r,y,z+Math.sin(a)*r);}if(i<SEG)for(let j=0;j<SD;j++){const a=i*SD+j,b=i*SD+(j+1)%SD;idx.push(a,b,a+SD,b,b+SD,a+SD);}}
+  const cable=mk(pos,idx,0x050505,1);S.getObjectByName('ARM_pp').parent.add(cable);
+  return {discs,cable};}
+function ensureExtras(){return extras||(extras=buildExtras(scn()));}
+function spinBlades(S,sp){for(const b of BL){const B=S.getObjectByName(b.n);if(!B)continue;const sx=b.q[0]==='p'?1:-1,sz=b.q[1]==='p'?1:-1,px=sx*4.39,pz=sz*4.39,th=sp*(sx*sz>0?-1:1),c=Math.cos(th),s=Math.sin(th);B.rotation.y=th;B.position.set(px-(px*c+pz*s),0,pz-(-px*s+pz*c));}}
+// ---- tether altitude: camera stays at eye height on the ground, follows the drone up ----
+// Model units are 10 cm, so 1 m = 10 units. The drone stays at the origin; the ground moves down.
+function tetherAlt(S,E){const M2=$('mv2'),R=$('altR'),V=$('altV'),H=$('altH'),root=E.cable.parent,m0=E.cable,Mesh=m0.constructor,Geo=m0.geometry.constructor,BA=m0.geometry.getAttribute('position').constructor;
+  const mat=(col,op)=>{const m=m0.material.clone();m.color.setHex(col);m.roughness=.9;m.metalness=0;m.side=2;if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;};
+  const mesh=(pos,idx,m)=>{const g=new Geo();g.setAttribute('position',new BA(new Float32Array(pos),3));g.setIndex(idx);g.computeVertexNormals();const o=new Mesh(g,m);o.frustumCulled=false;return o;};
+  const quad=(P,I,x0,z0,x1,z1,y)=>{const b=P.length/3;P.push(x0,y,z0,x1,y,z0,x1,y,z1,x0,y,z1);I.push(b,b+1,b+2,b,b+2,b+3);};
+  // ground: dark disc with a 5 m grid, and the Safe-T station
+  const G=new root.constructor();root.add(G);G.visible=false;
+  {const P=[0,0,0],I=[],N=72,Rr=900;for(let i=0;i<N;i++){const a=i/N*Math.PI*2;P.push(Math.cos(a)*Rr,0,Math.sin(a)*Rr);I.push(0,1+i,1+(i+1)%N);}G.add(mesh(P,I,mat(0x141416,1)));}
+  {const P=[],I=[],L=600,w=.35;for(let v=-L;v<=L;v+=50){quad(P,I,v-w,-L,v+w,L,.05);quad(P,I,-L,v-w,L,v+w,.05);}G.add(mesh(P,I,mat(0x3a3a40,.9)));}
+  const ST=[12,0,7];{const P=[],I=[],box=(x0,y0,z0,x1,y1,z1)=>{const b=P.length/3;for(const [x,y,z] of [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]])P.push(x,y,z);for(const f of [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]])I.push(b+f[0],b+f[1],b+f[2],b+f[0],b+f[2],b+f[3]);};
+    box(ST[0]-3,0,ST[2]-2,ST[0]+3,3.2,ST[2]+2);G.add(mesh(P,I,mat(0x2a2a2e,1)));}
+  const LEG=2.9,EYE=17,D=22;let cur=+R.value,goal=cur,raf=0;
+  const cable=()=>{const h=cur*10*(1+Math.max(0,cur-2)/98*1.6),gy=-(h+LEG),top=[0,-.3,0],foot=[ST[0],gy+3.2,ST[2]],len=Math.hypot(foot[0],foot[1]-top[1],foot[2]),sag=Math.min(6,len*.04),SEG=80,SD=6,r=.02,P=[],I=[];
+    for(let i=0;i<=SEG;i++){const k=i/SEG,x=top[0]+(foot[0]-top[0])*k+Math.sin(k*Math.PI)*sag*.6,y=top[1]+(foot[1]-top[1])*k,z=top[2]+(foot[2]-top[2])*k+Math.sin(k*Math.PI)*sag*.4;for(let j=0;j<SD;j++){const a=j/SD*Math.PI*2;P.push(x+Math.cos(a)*r,y,z+Math.sin(a)*r);}if(i<SEG)for(let j=0;j<SD;j++){const a=i*SD+j,b=i*SD+(j+1)%SD;I.push(a,b,a+SD,b,b+SD,a+SD);}}
+    m0.geometry.dispose();const g=new Geo();g.setAttribute('position',new BA(new Float32Array(P),3));g.setIndex(I);g.computeVertexNormals();m0.geometry=g;m0.visible=cur>.3;};
+  const apply=()=>{const h=cur*10*(1+Math.max(0,cur-2)/98*1.6),gy=-(h+LEG);G.position.y=gy;cable();const cy=gy+EYE,r=Math.hypot(D,cy),phi=Math.atan2(D,cy)*180/Math.PI;
+    M2.setAttribute('camera-orbit',`25deg ${phi.toFixed(3)}deg ${r.toFixed(2)}m`);M2.jumpCameraToGoal();S.queueRender();
+    const m=Math.round(cur);V.textContent=m+' m';H.textContent=`From ${m} m the CX10 sees about ${(3.57*Math.sqrt(m)).toFixed(1)} km to the horizon.`;};
+  const step=()=>{const d=goal-cur;cur=Math.abs(d)<.05||still?goal:cur+d*.25;apply();raf=Math.abs(goal-cur)>.01?requestAnimationFrame(step):0;};
+  let hold=0,vis=false,ar=0,t0=performance.now();
+  R.addEventListener('input',()=>{hold=performance.now()+8000;goal=+R.value;if(!raf)raf=requestAnimationFrame(step);});
+  // When left alone, the drone climbs slowly to 40 m and back down, over and over; the slider follows.
+  const auto=now=>{ar=0;if(!vis||still)return;if(now>hold&&!raf){const T=26000,ph=((now-t0)%T)/T,h=2+38*(.5-.5*Math.cos(ph*2*Math.PI));cur=goal=h;R.value=Math.round(h);apply();}else if(now<=hold)t0=now-(T_of(cur));ar=requestAnimationFrame(auto);};
+  const T_of=h=>{const x=Math.min(1,Math.max(0,(h-2)/38)),ph=Math.acos(1-2*x)/(2*Math.PI);return ph*26000;};
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!ar)ar=requestAnimationFrame(auto);}).observe(M2);
+  T2={S,root};tetherPayload();
+  apply();}
+// ---- the payload on the hero drone is also fitted to the tethered drone ----
+let T2=null,t2p=null;
+function tetherPayload(){if(!T2)return;if(t2p){T2.root.remove(t2p);t2p=null;}const M=mounted&&MOUNT[mounted.id];if(M){t2p=mounted.h.clone(true);t2p.position.set(M.pos[0],M.pos[1],M.pos[2]);t2p.rotation.y=M.ry;T2.root.add(t2p);}T2.S.queueRender();}
+
+{const mv2=$('mv2');mv2.addEventListener('progress',e=>{if(e.detail.totalProgress>=1)$('load2').textContent='';});
+ mv2.addEventListener('load',()=>{$('load2').textContent='';const s=Object.getOwnPropertySymbols(mv2).find(s=>s.description==='scene'),S=s&&mv2[s],E=buildExtras(S);if(!E)return;E.cable.visible=true;tetherAlt(S,E);
+  const G=10,SW=1.1,blur=[];E.discs.forEach(d=>{d.visible=true;d.material.opacity=.16;});for(const b of BL){const B=S.getObjectByName(b.n);if(!B)continue;const sx=b.q[0]==='p'?1:-1,sz=b.q[1]==='p'?1:-1,set=[];for(let k=0;k<G;k++){const o=k?B.clone(true):B,op=k?.16*(1-k/G):.5;o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=op;m.material.depthWrite=false;m.castShadow=false;}});if(k)B.parent.add(o);set.push(o);}blur.push({set,px:sx*4.39,pz:sz*4.39,d:sx*sz>0?-1:1});}
+  const spinBlur=sp=>{for(const b of blur)b.set.forEach((o,k)=>{const th=(sp-k*SW/G)*b.d,c=Math.cos(th),s=Math.sin(th);o.rotation.y=th;o.position.set(b.px-(b.px*c+b.pz*s),0,b.pz-(-b.px*s+b.pz*c));});};
+  let vis=false,raf=0;const loop=ts=>{if(!vis){raf=0;return;}spinBlur(ts/1000*13);S.queueRender();raf=requestAnimationFrame(loop);};
+  const io2=new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf&&!still)raf=requestAnimationFrame(loop);});io2.observe(mv2);spinBlur(.6);S.queueRender();});}
+function motorLoop(ts){if(!motors){mraf=0;return;}spin=ts/1000*34;pose();mraf=requestAnimationFrame(motorLoop);}
+function setMotors(on){const E=ensureExtras();motors=!!on&&st.arms<.02&&!!E;if(E)E.discs.forEach(d=>d.visible=motors);if(motors&&!mraf)mraf=requestAnimationFrame(motorLoop);if(!motors){spin=0;pose();}}
+function setCable(on){const E=ensureExtras();if(E){E.cable.visible=on;const S=scn();if(S&&S.queueRender)S.queueRender();}}
+// ---- scroll-driven hero ----
+const SD_ON=false,SEGS={arms:[.2,.45],legs:[.45,.7],contacts:[.7,.95]};
+const ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
+let sdStage=null,sdRaf=0;
+const pinMax=()=>$('pin').offsetHeight-innerHeight+57;
+function sdUpdate(){const p=Math.max(0,Math.min(1,(scrollY-$('pin').offsetTop)/pinMax()));
+  st.arms=ss(.2,.3,p)*(1-ss(.4,.45,p));st.legs=ss(.45,.55,p)*(1-ss(.65,.7,p));pose();
+  const stage=p<.2?'':p<.45?'arms':p<.7?'legs':p<.95?'contacts':'';
+  if(stage!==sdStage){const first=sdStage===null;sdStage=stage;cur=stage||null;sync();
+    document.querySelectorAll('.hs').forEach(b=>b.classList.toggle('on',b.dataset.hs===stage));document.querySelectorAll('.prog i').forEach(i=>i.classList.toggle('on',i.dataset.s===stage));
+    cancelAnimationFrame(zh);if(stage){const N=NOTES[stage];cam(N.cam[0],N.cam[1],N.cam[2],false);}else if(!first)zoomHome();}}
+if(SD_ON){addEventListener('scroll',()=>{if(!sdRaf)sdRaf=requestAnimationFrame(()=>{sdRaf=0;sdUpdate();});},{passive:true});mv.addEventListener('load',()=>setTimeout(sdUpdate,300));}
+mv.addEventListener('camera-change',()=>mv.classList.toggle('far',mv.getFieldOfView()/KF()>14.5));
+mv.addEventListener('progress', e=>{const p=Math.round(e.detail.totalProgress*100); $('load').textContent = p<100 ? `Loading 3D model… ${p}%` : '';});
+mv.addEventListener('load', ()=>{$('load').textContent='';mv.classList.add('on');});
+// ---- photo mode: frame the drone and its payload, pick background, shape and light, take a picture ----
+{const hero=$('top'),bar=$('pbar'),frame=$('pframe'),plogo=$('plogo'),dlg=$('pdlg'),img=$('pimg'),msg=$('pmsg');
+ let scene='studio',shape='wide',lightDeg=0,lightH=-20,lastBlob=null,logoDark=null;const MVE=()=>customElements.get('model-viewer');
+ const SHAPES={wide:16/9,square:1,portrait:4/5};
+ const SC={studio:{exp:3.2},grey:{exp:2.7},black:{exp:3}};
+ // ---- advanced adjustments: the same tone curve is shown live (SVG filter on the 3D view) and applied to the saved photo ----
+ const ADJ0={exposure:0,contrast:0,highlights:0,shadows:0,saturation:0,warmth:0,vignette:0,blur:0,grain:0,ground:55};let adj={...ADJ0};
+ const curve=v=>{const c=adj.contrast/100,h=adj.highlights/100,s=adj.shadows/100;v=(v-.5)*(1+c*.8)+.5;v+=s*.3*(1-v)*(1-v);v+=h*.3*v*v;return Math.min(1,Math.max(0,v));};
+ const N=33,tables=()=>{const w=adj.warmth/100,base=[...Array(N)].map((_,i)=>curve(i/(N-1)));const k=(f)=>base.map(v=>Math.min(1,Math.max(0,v*f)));return{r:k(1+w*.14),g:k(1+w*.03),b:k(1-w*.16)};};
+ const toneOn=()=>adj.contrast||adj.highlights||adj.shadows||adj.saturation||adj.warmth;
+ let grainURL=null;const grainTile=()=>{if(grainURL)return grainURL;const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d'),d=g.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const n=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=n;d.data[i+3]=255;}g.putImageData(d,0,0);return grainURL=c.toDataURL('image/png');};
+ const applyAdj=()=>{const T=tables(),f=a=>a.map(v=>v.toFixed(4)).join(' ');$('ptR').setAttribute('tableValues',f(T.r));$('ptG').setAttribute('tableValues',f(T.g));$('ptB').setAttribute('tableValues',f(T.b));$('ptS').setAttribute('values',(1+adj.saturation/100).toFixed(3));
+   mv.style.filter=toneOn()?'url(#ptone)':'';mv.setAttribute('exposure',(SC[scene].exp*Math.pow(2,adj.exposure/50)).toFixed(3));mv.setAttribute('shadow-intensity',(adj.ground/50).toFixed(2));
+   const b=$('pfxBlur');b.style.opacity=adj.blur?1:0;b.style.backdropFilter=b.style.webkitBackdropFilter=`blur(${(adj.blur/100*22).toFixed(1)}px)`;
+   $('pfxVig').style.opacity=(adj.vignette/100*.85).toFixed(3);const g=$('pfxGrain');g.style.opacity=(adj.grain/100*.35).toFixed(3);if(adj.grain)g.style.backgroundImage=`url(${grainTile()})`;};
+ const panel=$('ppanel');
+ panel.querySelectorAll('[data-adj]').forEach(r=>r.addEventListener('input',()=>{adj[r.dataset.adj]=+r.value;r.nextElementSibling.textContent=r.value;applyAdj();}));
+ const resetAdj=()=>{adj={...ADJ0};panel.querySelectorAll('[data-adj]').forEach(r=>{r.value=adj[r.dataset.adj];r.nextElementSibling.textContent=r.value;});applyAdj();};
+ $('preset').addEventListener('click',resetAdj);
+ $('padv').addEventListener('click',()=>{const o=panel.hidden;panel.hidden=!o;$('padv').setAttribute('aria-expanded',o);$('padv').setAttribute('aria-pressed',o);});
+ // the same look, applied to the saved picture
+ const toneCanvas=c=>{if(!toneOn())return;const T=tables(),L=a=>{const o=new Uint8ClampedArray(256);for(let i=0;i<256;i++){const x=i/255*(N-1),j=Math.min(N-2,Math.floor(x)),f=x-j;o[i]=Math.round((a[j]*(1-f)+a[j+1]*f)*255);}return o;},R=L(T.r),G=L(T.g),B=L(T.b),s=1+adj.saturation/100;
+   const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),a=d.data;
+   const m=[.213+.787*s,.715-.715*s,.072-.072*s,.213-.213*s,.715+.285*s,.072-.072*s,.213-.213*s,.715-.715*s,.072+.928*s];
+   for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=R[a[i]],gg=G[a[i+1]],b=B[a[i+2]];a[i]=m[0]*r+m[1]*gg+m[2]*b;a[i+1]=m[3]*r+m[4]*gg+m[5]*b;a[i+2]=m[6]*r+m[7]*gg+m[8]*b;}g.putImageData(d,0,0);};
+ const ellipse=(g,w,h,stops)=>{g.save();g.translate(w/2,h/2);g.scale(w/2*Math.SQRT2,h/2*Math.SQRT2);const G=g.createRadialGradient(0,0,0,0,0,1);stops.forEach(([o,c])=>G.addColorStop(o,c));g.fillStyle=G;g.fillRect(-1,-1,2,2);g.restore();};
+ const finishCanvas=(c,k)=>{const g=c.getContext('2d'),w=c.width,h=c.height;
+   if(adj.blur&&'filter' in g){const bl=document.createElement('canvas');bl.width=w;bl.height=h;const bg=bl.getContext('2d');bg.filter=`blur(${(adj.blur/100*22*k).toFixed(1)}px)`;bg.drawImage(c,0,0);bg.filter='none';
+     const sh=document.createElement('canvas');sh.width=w;sh.height=h;const sg=sh.getContext('2d');sg.drawImage(c,0,0);sg.globalCompositeOperation='destination-in';ellipse(sg,w,h,[[0,'#000'],[.18,'#000'],[.68,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']]);
+     bg.drawImage(sh,0,0);g.clearRect(0,0,w,h);g.drawImage(bl,0,0);}
+   if(adj.vignette){ellipse(g,w,h,[[0,'rgba(0,0,0,0)'],[.45,'rgba(0,0,0,0)'],[1,`rgba(0,0,0,${(adj.vignette/100*.85).toFixed(3)})`]]);}
+   if(adj.grain){const im=new Image();im.src=grainTile();g.save();g.globalAlpha=adj.grain/100*.35;g.globalCompositeOperation='overlay';const p=g.createPattern(im,'repeat');if(p){g.fillStyle=p;g.fillRect(0,0,w,h);}g.restore();}};
+ // the Airolit logo with a dark wordmark, for light backgrounds
+ const logoImg=new Image();logoImg.src='assets/airolit-logo.png';
+ const darkLogo=()=>{if(logoDark)return logoDark;const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const g=c.getContext('2d');g.drawImage(logoImg,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;const W0=c.width,edge=Math.round(W0*.405);for(let i=0;i<a.length;i+=4){const x=(i>>2)%W0;if(x>edge&&a[i]>200&&a[i+1]>200&&a[i+2]>200){a[i]=a[i+1]=a[i+2]=24;}}g.putImageData(d,0,0);logoDark=c.toDataURL('image/png');return logoDark;};
+ const placeFrame=()=>{const W=hero.clientWidth,H=hero.clientHeight,top=76,bot=bar.offsetHeight+34,aw=W-48,ah=H-top-bot,r=SHAPES[shape];let w=aw,h=w/r;if(h>ah){h=ah;w=h*r;}
+   frame.style.width=w+'px';frame.style.height=h+'px';frame.style.left=((W-w)/2)+'px';frame.style.top=(top+(ah-h)/2)+'px';const B=$('pfxBlur');B.style.width=frame.style.width;B.style.height=frame.style.height;B.style.left=frame.style.left;B.style.top=frame.style.top;};
+ const setScene=sc=>{scene=sc;mv.setAttribute('environment-image','assets/env.jpg');hero.classList.remove('sc-studio','sc-grey','sc-black');hero.classList.add('sc-'+sc);plogo.src=sc==='grey'&&logoImg.complete?darkLogo():'assets/airolit-logo.png';bar.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===sc));applyAdj();};
+ const setShape=sh=>{shape=sh;bar.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape===sh));placeFrame();};
+ // turn the lighting around the drone (rotates the light map, the camera stays put)
+ const MAINH=-16.5; // main page: 30% of the 'From below' light
+ const setLight=(deg,hh=lightH,keep)=>{if(!keep){lightDeg=deg;lightH=hh;}const S=scn();if(S&&S.environmentRotation){const E=S.environmentRotation;E.order='YXZ';
+   // tilt the light map around the line across the camera's view, so 'height' means up/down as you see it
+   const az=(parseFloat(mv.getCameraOrbit().theta)||0);E.y=deg*Math.PI/180;E.x=-hh*Math.PI/180*Math.cos(az-E.y);E.z=hh*Math.PI/180*Math.sin(az-E.y);S.queueRender();}};
+ const LP={front:[0,-10],side:[90,0],under:[0,-55],top:[0,55],rim:[180,10]};
+ const syncLP=()=>bar.parentElement.querySelectorAll('[data-plp]').forEach(b=>b.setAttribute('aria-pressed',LP[b.dataset.plp][0]===lightDeg&&LP[b.dataset.plp][1]===lightH));
+ document.querySelectorAll('[data-plp]').forEach(b=>b.addEventListener('click',()=>{const[d,hh]=LP[b.dataset.plp];$('plight').value=d;$('pheight').value=hh;setLight(d,hh);syncLP();}));
+ $('pheight').addEventListener('input',e=>{setLight(lightDeg,+e.target.value);syncLP();});
+ // choose the payload without leaving photo mode (no camera moves)
+ let ppSel='base';const syncPP=id=>{if(id)ppSel=id;else ppSel=mounted?mounted.id:'base';document.querySelectorAll('[data-ppay]').forEach(b=>b.setAttribute('aria-pressed',ppSel===b.dataset.ppay));};
+ document.querySelectorAll('[data-ppay]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.ppay;payView=false;clearTimeout(payT);
+   if(id==='base'){unmount();select('base');$('note').hidden=true;}else if(!mounted||mounted.id!==id){select(id);mount(id);}syncPP(id);}));
+ const armsBtn=$('parms'),legsBtn=$('plegs');
+ const syncPose=()=>{armsBtn.setAttribute('aria-pressed',st.arms>.5);armsBtn.textContent=st.arms>.5?'Unfold arms':'Fold arms';legsBtn.setAttribute('aria-pressed',st.legs>.5);legsBtn.textContent=st.legs>.5?'Click legs in':'Pull legs';};
+ armsBtn.addEventListener('click',()=>{tween('arms',st.arms>.5?0:1,900);setTimeout(syncPose,50);armsBtn.setAttribute('aria-pressed',!(st.arms>.5));armsBtn.textContent=st.arms>.5?'Fold arms':'Unfold arms';});
+ legsBtn.addEventListener('click',()=>{tween('legs',st.legs>.5?0:1,700);legsBtn.setAttribute('aria-pressed',!(st.legs>.5));legsBtn.textContent=st.legs>.5?'Pull legs':'Click legs in';});
+ const open=()=>{try{MVE().minimumRenderScale=1;}catch(e){}if(cur)back();payView=false;clearTimeout(payT);document.getElementById('top').scrollIntoView();hero.classList.add('photo');bar.hidden=false;frame.hidden=false;$('ptop').hidden=false;$('pfxBlur').hidden=false;syncPP();$('pclose').hidden=false;document.documentElement.style.overflow='hidden';
+   try{const r=hero.requestFullscreen&&hero.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}
+   mv.autoRotate=false;setScene('studio');setShape(shape);setLight(lightDeg,lightH);$('plight').value=lightDeg;$('pheight').value=lightH;syncLP();syncPose();requestAnimationFrame(placeFrame);setTimeout(placeFrame,400);$('pshot').focus();};
+ const close=()=>{if(!hero.classList.contains('photo'))return;try{MVE().minimumRenderScale=.5;}catch(e){}hero.classList.remove('photo','sc-studio','sc-grey','sc-black');bar.hidden=true;frame.hidden=true;$('pclose').hidden=true;$('ptop').hidden=true;$('pfxBlur').hidden=true;document.documentElement.style.overflow='';
+   if(document.fullscreenElement){try{document.exitFullscreen().catch(()=>{});}catch(e){}}
+   const S=scn();if(S&&S.environmentRotation){setLight(0,MAINH,true);}mv.setAttribute('environment-image','assets/env.jpg');mv.setAttribute('exposure','3.2');mv.setAttribute('shadow-intensity','1.1');mv.style.filter='';panel.hidden=true;$('padv').setAttribute('aria-expanded','false');$('padv').setAttribute('aria-pressed','false');
+   if(st.arms>0)tween('arms',0,700);if(st.legs>0)tween('legs',0,500);if(mv.loaded)zoomHome();};
+ const paintBg=(g,w,h)=>{if(scene==='black'){g.fillStyle='#000';g.fillRect(0,0,w,h);return;}const R=Math.hypot(w,h)*.62,G=g.createRadialGradient(w*.5,h*(scene==='grey'?.42:.45),0,w*.5,h*(scene==='grey'?.42:.45),R);
+   (scene==='grey'?[[0,'#f4f4f2'],[.45,'#e2e2df'],[1,'#c9c9c5']]:[[0,'#4d423a'],[.36,'#2b2623'],[.72,'#151414'],[1,'#0b0b0c']]).forEach(([o,c])=>G.addColorStop(o,c));g.fillStyle=G;g.fillRect(0,0,w,h);};
+ const shoot=async()=>{const f=$('pflash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+   try{const S=scn();if(S)S.queueRender();for(let i=0;i<4;i++)await new Promise(r=>requestAnimationFrame(r));
+     const src=await createImageBitmap(await mv.toBlob({mimeType:'image/png',idealAspect:false}));if(!src||src.width<4)throw 0;
+     const k=src.width/mv.clientWidth,mr=mv.getBoundingClientRect(),fr=frame.getBoundingClientRect(),sx=(fr.left-mr.left)*k,sy=(fr.top-mr.top)*k,sw=fr.width*k,sh=fr.height*k;
+     const c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);const g=c.getContext('2d');const dc=document.createElement('canvas');dc.width=c.width;dc.height=c.height;dc.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);toneCanvas(dc);paintBg(g,c.width,c.height);g.drawImage(dc,0,0);finishCanvas(c,k);
+     // Airolit logo on every photo, bottom right
+     const L=new Image();L.src=plogo.src;await (L.decode?L.decode().catch(()=>{}):Promise.resolve());const lw=Math.max(60,c.width*.15),lh=lw*(L.naturalHeight||160)/(L.naturalWidth||418);g.globalAlpha=.95;g.drawImage(L,c.width-lw-c.width*.022,c.height-lh-c.height*.03,lw,lh);g.globalAlpha=1;
+     lastBlob=await new Promise(r=>c.toBlob(r,'image/png'));if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(lastBlob);msg.textContent='';dlg.showModal();}
+   catch(e){msg.textContent='The photo could not be taken here.';if(!dlg.open)dlg.showModal();}};
+ const fname=()=>`CX10-${mounted&&byId[mounted.id]?byId[mounted.id].name.replace(/[^A-Za-z0-9]+/g,'-'):'photo'}-${shape}.png`;
+ $('psave').addEventListener('click',async()=>{if(!lastBlob)return;msg.textContent='';
+   if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');if(!d){msg.textContent='Saving is not available here. Right-click the photo to save it.';return;}await d.save({filename:fname(),data:lastBlob});msg.textContent='Saved.';}catch(e){msg.textContent=e&&e.code==='declined'?'Not saved.':'Could not save here. Right-click the photo to save it.';}return;}
+   const a=document.createElement('a');a.href=img.src;a.download=fname();document.body.appendChild(a);a.click();a.remove();msg.textContent='Saved to your downloads.';});
+ $('pagain').addEventListener('click',()=>dlg.close());$('pdone').addEventListener('click',()=>{dlg.close();close();});
+ $('photoBtn').addEventListener('click',open);$('pclose').addEventListener('click',close);$('pshot').addEventListener('click',shoot);
+ bar.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>setScene(b.dataset.scene)));
+ bar.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>setShape(b.dataset.shape)));
+ $('plight').addEventListener('input',e=>{setLight(+e.target.value);syncLP();});
+ mv.addEventListener('camera-change',()=>{if(hero.classList.contains('photo'))setLight(lightDeg,lightH);else setLight(0,MAINH,true);});
+ mv.addEventListener('load',()=>setLight(0,MAINH,true));if(mv.loaded)setLight(0,MAINH,true);
+ addEventListener('resize',()=>{if(hero.classList.contains('photo'))placeFrame();});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&hero.classList.contains('photo')&&!dlg.open)close();});
+ document.addEventListener('fullscreenchange',()=>{if(hero.classList.contains('photo'))setTimeout(placeFrame,100);if(!document.fullscreenElement&&hero.classList.contains('photo')&&!dlg.open)close();});}
+
+
+// ---- gentle take-off as the page scrolls past the hero ----
+// The drone pitches forward a few degrees, rises and fades a little, as if it is flying off. It never takes over the scroll.
+{const hero=$('top');let liftRaf=0,root=null;
+ const lift=()=>{liftRaf=0;if(still)return;const h=hero.offsetHeight||1,p=Math.max(0,Math.min(1,scrollY/(h*.85))),e=p*p*(3-2*p);
+   if(e)mv.style.transition='none';mv.style.transform=e?`translate3d(0,${(-e*14).toFixed(2)}vh,0)`:'';mv.style.opacity=e?(1-e*.55).toFixed(3):'';
+   if(!root){const S=scn(),A=S&&S.getObjectByName('ARM_pp');if(A)root=A.parent;}
+   if(root){root.rotation.x=e*.16;root.rotation.z=-e*.05;const S=scn();if(S)S.queueRender();}};
+ addEventListener('scroll',()=>{if(!liftRaf)liftRaf=requestAnimationFrame(lift);},{passive:true});
+ mv.addEventListener('load',()=>{root=null;lift();});}
+
+mv.addEventListener('error', ()=>{mv.classList.add('on');$('load').textContent='The 3D model could not load in this browser.';});
+radSet('silvus');
+select('base');
+}
+</script>
+</body>
+</html>
