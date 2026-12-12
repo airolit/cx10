@@ -610,6 +610,7 @@ const CSS = `
 #defly .dfEnd .row .hi{background:#c14829}
 #defly .dfRadar{position:absolute;z-index:4;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px rgba(160,255,190,.35)}
 #defly.host .dfZoom,#defly.host .dfShot{display:none!important}
+#defly .dfAcro{position:absolute;z-index:4;left:50%;top:88px;transform:translateX(-50%);background:rgba(255,213,79,.9);color:#111;padding:4px 12px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.08em}#defly .dfAcro[hidden]{display:none}
 #defly .dfSlot{position:absolute;z-index:6;background:transparent;border:1px solid rgba(255,255,255,.55);padding:0;cursor:pointer}#defly .dfSlot[hidden]{display:none}#defly .dfSlot:hover{border-color:#fff;box-shadow:0 0 0 2px rgba(193,72,41,.8)}
 #defly .dfSlot span{position:absolute;left:6px;top:4px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 2px #000}
 #defly .dfDownO{position:absolute;pointer-events:none}#defly .dfDownO[hidden]{display:none}
@@ -668,6 +669,7 @@ async function open(o = {}) {
     <button data-a="follow" aria-pressed="false" hidden>Follow target</button>
     <button data-a="motion" aria-pressed="false" hidden>Motion look</button>
     <button data-a="centre" hidden>Recentre</button>
+    <button data-a="acro" aria-pressed="false">Acro</button>
     <button data-a="sound" aria-pressed="true">Sound: on</button>
     <button data-a="swap">Swap views</button>
     <button data-a="help">Controls</button>
@@ -1195,6 +1197,27 @@ async function open(o = {}) {
   const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: (CAM || touch) ? 'gimbal' : 'chase', pcMain: 'chase', slotL: 'map', slotR: 'down', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
   { const b = targets.find(t => t.kind === 'boat' && t.route); if (b) { let best = 1e9, bp = null; for (const p of b.route) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (d < best) { best = d; bp = p; } } if (bp) st.yaw = Math.atan2(bp[0] - st.x, -(bp[1] - st.z)); } }
   root._st = st;
+  // ---- acro: rate mode with no self-levelling, flown through a fixed FPV camera on the nose (20° up) ----
+  st.q = new T3.Quaternion(); st.acro = false; let acroT = 0, rAcT = 0;
+  const fcam = new T3.PerspectiveCamera(100, 1, 0.1, 12000), FPV_TILT = new T3.Quaternion().setFromAxisAngle(new T3.Vector3(1, 0, 0), 20 * Math.PI / 180);
+  const acroTag = document.createElement('div'); acroTag.className = 'dfAcro'; acroTag.hidden = true; acroTag.textContent = 'ACRO · FPV CAMERA 20° UP'; root.appendChild(acroTag);
+  const _aw = new T3.Vector3(), _aq = new T3.Quaternion(), _au = new T3.Vector3(), _af = new T3.Vector3(), _av = new T3.Vector3();
+  const setAcro = on2 => { on2 = !!on2; if (on2 === st.acro) return; st.acro = on2; acroTag.hidden = !on2; root.classList.toggle('acro', on2);
+    const b = root.querySelector('[data-a=acro]'); if (b) { b.setAttribute('aria-pressed', on2); b.textContent = on2 ? 'Acro: on' : 'Acro'; }
+    if (on2) { st.q.setFromEuler(new T3.Euler(0, -st.yaw, 0, 'YXZ')); if (st.track) setTrack(null); st.follow = false; st.auto = null; st.landed = false; msg('ACRO: no self-levelling. Left stick throttle and yaw, right stick pitch and roll', 4500); }
+    else { st.tilt[0] = st.tilt[1] = 0; st.ch = st.yaw; st.gy = 0; msg('Normal flight', 1500); } };
+  const acroStep = (dt, f, r, u, yw) => { const ex = v => .45 * v + .55 * v * v * v;
+    _aw.set(-ex(f) * 6.5, -ex(yw) * 4, -ex(r) * 6.5); const ang = _aw.length() * dt; if (ang > 1e-6) { _aq.setFromAxisAngle(_aw.normalize(), ang); st.q.multiply(_aq).normalize(); }
+    _au.set(0, 1, 0).applyQuaternion(st.q); const thrust = 9.81 * Math.max(0, 1 + u);
+    _av.set(st.vx, st.vy, st.vz); const sp = _av.length();
+    st.vx += (_au.x * thrust - st.vx * (.06 + .012 * sp)) * dt; st.vy += (_au.y * thrust - 9.81 - st.vy * (.06 + .012 * sp)) * dt; st.vz += (_au.z * thrust - st.vz * (.06 + .012 * sp)) * dt;
+    st.x += st.vx * dt; st.y += st.vy * dt; st.z += st.vz * dt;
+    const lim = S / 2 - 60; st.x = Math.max(-lim, Math.min(lim, st.x)); st.z = Math.max(-lim, Math.min(lim, st.z)); if (st.y > 500) { st.y = 500; st.vy = Math.min(0, st.vy); }
+    const gh = groundAt(st.x, st.z);
+    if (st.y <= gh + .25) { if (sp > 7 || _au.y < .55) { msg('Crashed! Back to a hover', 2500); st.y = gh + 12; st.vx = st.vy = st.vz = 0; st.q.setFromEuler(new T3.Euler(0, -st.yaw, 0, 'YXZ')); }
+      else { st.y = gh + .25; st.vy = Math.max(0, st.vy); st.vx *= .85; st.vz *= .85; } }
+    _af.set(0, 0, -1).applyQuaternion(st.q); if (Math.hypot(_af.x, _af.z) > .05) st.yaw = Math.atan2(_af.x, -_af.z); else { _af.set(0, 1, 0).applyQuaternion(st.q); st.yaw = Math.atan2(-_af.x, _af.z); }
+    st.ch = st.yaw; st.landed = false; st.bat = Math.max(0, st.bat - dt); };
   const keys = new Set();
   const msg = (t, ms = 2200) => { msgEl.textContent = t; msgEl.style.display = 'block'; clearTimeout(msg.t); msg.t = setTimeout(() => msgEl.style.display = 'none', ms); };
 
@@ -1206,7 +1229,7 @@ async function open(o = {}) {
     on(zoomEl, 'pointerdown', e => { zid = e.pointerId; zoomEl.setPointerCapture(e.pointerId); zAt(e); e.stopPropagation(); });
     on(zoomEl, 'pointermove', e => { if (zid === e.pointerId) zAt(e); });
     const zEnd = e => { if (zid === e.pointerId) zid = null; }; on(zoomEl, 'pointerup', zEnd); on(zoomEl, 'pointercancel', zEnd); }
-  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
+  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre', 'acro'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
   const PALN = ['White hot', 'Black hot', 'Colour'];
   const irBtn = bar.querySelector('[data-a=ir]'), trBtn = bar.querySelector('[data-a=track]'), flBtn = bar.querySelector('[data-a=follow]'), flyBtn = bar.querySelector('[data-a=fly]');
   const cycleIR = () => { st.irPal = st.irPal >= 2 ? -1 : st.irPal + 1; if (st.irPal >= 0) U.uPal.value = st.irPal; irBtn.textContent = 'Thermal: ' + (st.irPal < 0 ? 'off' : PALN[st.irPal]); irBtn.setAttribute('aria-pressed', st.irPal >= 0); };
@@ -1267,6 +1290,7 @@ async function open(o = {}) {
     else if (a === 'fly') { if (CAM) netFly++; else doFly(); }
     else if (a === 'motion') setMotion(!motion.on);
     else if (a === 'sound') { soundOn = !soundOn; b.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); b.setAttribute('aria-pressed', soundOn); if (snd) snd.master.gain.setTargetAtTime(soundOn ? .55 : 0, AC.currentTime, .05); else if (soundOn) startSound(); }
+    else if (a === 'acro') { acroT++; setAcro(!st.acro); }
     else if (a === 'centre') { if (st.track) setTrack(null); st.home = true; msg('Camera recentred', 1200); }
     else if (a === 'track') { if (st.track) setTrack(null); else { const t = nearestToCross(); if (t) setTrack(t); else msg('Point the camera at a boat or a person, or click one'); } }
     else if (a === 'follow') { st.follow = !st.follow; b.setAttribute('aria-pressed', st.follow); msg(st.follow ? 'The drone follows the target' : 'Follow off'); }
@@ -1424,16 +1448,18 @@ async function open(o = {}) {
       g.fillStyle = g.strokeStyle; g.font = `600 ${Math.round(11 * (big ? 1 : .85))}px ui-monospace,Menlo,monospace`; g.textAlign = 'left'; g.fillText(e.dead ? 'DESTROYED' : `ENEMY ${Math.round(Math.hypot(e.x - st.x, e.z - st.z))} m`, q[0] - bs, q[1] - bs - 5); }
     if (!st.landed) { const ip = impactNow(), q = pj(ip); if (q) { const R2 = 9 * s; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(q[0], q[1] - R2); g.lineTo(q[0] + R2, q[1]); g.lineTo(q[0], q[1] + R2); g.lineTo(q[0] - R2, q[1]); g.closePath(); g.stroke();
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]); if (big) { g.fillStyle = '#ffd54f'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillText('IMPACT', q[0] + 12, q[1] + 4); } } }
-    if (big) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(`DOWN CAMERA · ALT ${Math.round(st.y - Math.max(0, heightAt(st.x, st.z)))} m · DROP: phone button or B`, 16, h - 18); } };
+    if (big) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(`DOWN CAMERA${st.irPal >= 0 ? ' · IR ' + PALN[st.irPal].toUpperCase() : ''} · ALT ${Math.round(st.y - Math.max(0, heightAt(st.x, st.z)))} m · DROP: phone button or B`, 16, h - 18); } };
   const hostViews = (W, H, now) => { const sw = Math.round(Math.max(220, Math.min(W * .26, 380))), sh = Math.round(sw * 9 / 16), m = 16, RL = [m, H - sh - m, sw, sh], RR = [W - sw - m, H - sh - m, sw, sh];
-    dcam.position.set(st.x, st.y - .5, st.z); dcam.up.set(Math.sin(st.yaw), 0, -Math.cos(st.yaw)); dcam.lookAt(st.x, st.y - 100, st.z);
+    dcam.position.set(st.x, st.y - 1.3, st.z); dcam.up.set(Math.sin(st.yaw), 0, -Math.cos(st.yaw)); dcam.lookAt(st.x, st.y - 100, st.z);
     mapEl.hidden = true; downO.hidden = true;
     const cam3 = v => v === 'down' ? dcam : ccam, glY = r => H - r[1] - r[3];
-    if (st.pcMain !== 'map') renderView(cam3(st.pcMain), false, 0, 0, W, H, null, true);
-    for (const [v, r] of [[st.slotL, RL], [st.slotR, RR]]) if (v !== 'map') renderView(cam3(v), false, r[0], glY(r), r[2], r[3], null, false);
-    if (st.pcMain === 'map') drawMap([0, 0, W, H], true, [RL, RR].filter((r, i) => (i ? st.slotR : st.slotL) !== 'map'));
+    const irD = st.irPal >= 0; // the down camera uses the same thermal palette as the DragonEye
+    if (st.acro) renderView(fcam, false, 0, 0, W, H, null, true);
+    else if (st.pcMain !== 'map') renderView(cam3(st.pcMain), st.pcMain === 'down' && irD, 0, 0, W, H, null, true);
+    for (const [v, r] of [[st.slotL, RL], [st.slotR, RR]]) if (v !== 'map') renderView(cam3(v), v === 'down' && irD, r[0], glY(r), r[2], r[3], null, false);
+    if (st.pcMain === 'map' && !st.acro) drawMap([0, 0, W, H], true, [RL, RR].filter((r, i) => (i ? st.slotR : st.slotL) !== 'map'));
     else { const mr = st.slotL === 'map' ? RL : st.slotR === 'map' ? RR : null; if (mr) drawMap(mr, false); }
-    if (st.pcMain === 'down') drawDown([0, 0, W, H], true); else if (st.slotL === 'down') drawDown(RL, false); else if (st.slotR === 'down') drawDown(RR, false);
+    if (st.pcMain === 'down' && !st.acro) drawDown([0, 0, W, H], true); else if (st.slotL === 'down') drawDown(RL, false); else if (st.slotR === 'down') drawDown(RR, false);
     [RL, RR].forEach((r, i) => { const el = slotEls[i], v = i ? st.slotR : st.slotL; el.hidden = false; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; el.firstChild.textContent = `${VN[v]} · click to swap`; }); };
   const drawMap = (pr, big, camRect) => { if (!CAM && !HOST) return; mapEl.hidden = false; const [x, y, w, h] = pr, d = Math.min(devicePixelRatio || 1, 2); mapR = big ? 1200 : 600; mapEl.style.zIndex = big ? 3 : 4;
     mapEl.style.left = x + 'px'; mapEl.style.top = y + 'px'; mapEl.style.width = w + 'px'; mapEl.style.height = h + 'px'; if (mapEl.width !== Math.round(w * d)) { mapEl.width = Math.round(w * d); mapEl.height = Math.round(h * d); }
@@ -1602,7 +1628,10 @@ async function open(o = {}) {
         const yawWas = st.yaw;
         st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz);
         if (Array.isArray(n.s)) targets.forEach((t, i) => { if (!t.route || typeof n.s[i] !== 'number') return; const want = n.s[i] + t.speed * (now - n.at) / 1000; t.s = Math.abs(want - t.s) > 30 ? want : t.s + (want - t.s) * k; }); }
-      flyBtn.textContent = st.landed ? 'Take off' : 'Land'; if (!st.track && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
+      if (n && num(n.acT) > rAcT) { rAcT = num(n.acT); setAcro(n.ac); }
+      if (n && st.acro && Array.isArray(n.q) && n.q.length === 4) { _aq.set(num(n.q[0]), num(n.q[1]), num(n.q[2]), num(n.q[3], 1)).normalize(); st.q.slerp(_aq, Math.min(1, dt * 15)); }
+      flyBtn.textContent = st.landed ? 'Take off' : 'Land'; if (!st.acro && !st.track && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
+    } else if (st.acro) { acroStep(dt, f, r, u, yw);
     } else {
     const g = groundAt(st.x, st.z);
     let dvx, dvz, dvy;
@@ -1632,7 +1661,7 @@ async function open(o = {}) {
     st.tilt[0] += (Math.max(-.4, Math.min(.4, -af * .05)) - st.tilt[0]) * Math.min(1, dt * 4); st.tilt[1] += (Math.max(-.4, Math.min(.4, -ar * .05)) - st.tilt[1]) * Math.min(1, dt * 4);
     }
     const air = st.landed ? 0 : Math.min(1, (st.y - groundAt(st.x, st.z)) / 3), gw = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wfx = WIND_DIR.x * WIND * gw, wfz = WIND_DIR.y * WIND * gw, sy2 = Math.sin(st.yaw), cy2 = Math.cos(st.yaw), lean0 = air * (wfx * sy2 - wfz * cy2) * .012, lean1 = air * (wfx * cy2 + wfz * sy2) * .012, wb0 = lean0 + air * (Math.sin(tAll * 1.7) * .03 + Math.sin(tAll * 3.3 + 1) * .014 + Math.sin(tAll * 7.1) * .005), wb1 = lean1 + air * (Math.sin(tAll * 1.3 + 2) * .032 + Math.sin(tAll * 2.9 + .5) * .015 + Math.sin(tAll * 6.3 + 3) * .005);
-    drone.position.set(st.x, st.y + air * Math.sin(tAll * 1.1) * .06, st.z); drone.rotation.set(st.tilt[0] + wb0, -st.yaw + air * Math.sin(tAll * .8) * .015, st.tilt[1] + wb1);
+    if (st.acro) { drone.position.set(st.x, st.y, st.z); drone.quaternion.copy(st.q); } else drone.position.set(st.x, st.y + air * Math.sin(tAll * 1.1) * .06, st.z), drone.rotation.set(st.tilt[0] + wb0, -st.yaw + air * Math.sin(tAll * .8) * .015, st.tilt[1] + wb1);
     discs.forEach(d => d.visible = !st.landed);
     if (drone.userData.strobe) { const ph2 = tAll % 1.3; drone.userData.strobe.visible = !modeIR && !st.landed && (ph2 < .05 || (ph2 > .16 && ph2 < .21)); }
     // targets move
@@ -1650,13 +1679,15 @@ async function open(o = {}) {
       if (Array.isArray(rc.sid)) remoteSeen = new Set(rc.sid.map(i => targets[i]).filter(Boolean));
       if (Array.isArray(rc.pk)) remoteCnt = rc.pk.slice(0, 64);
       if (num(rc.db) > lastDb) { lastDb = num(rc.db); dropBomb(); }
+      if (num(rc.acT) > rAcT) { rAcT = num(rc.acT); setAcro(rc.ac); }
       const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
     if (NET && now - netSent > 66) { netSent = now; try {
-      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: nightOn, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0) });
-      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN });
+      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ac: st.acro ? 1 : 0, acT: acroT, q: st.acro ? st.q.toArray().map(v => +v.toFixed(4)) : null, ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: nightOn, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0) });
+      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN, ac: st.acro ? 1 : 0, acT: acroT });
     } catch (e) { } }
     if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.ch = st.yaw + wrapA((st.ch ?? st.yaw) - st.yaw) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(wrapA(st.ch - st.yaw)) + Math.abs(st.gp) < .002) { st.ch = st.yaw; st.gp = 0; st.home = false; } }
     const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
+    if (st.acro) { fcam.position.set(0, .12, -.4).applyQuaternion(st.q).add(drone.position); fcam.quaternion.copy(st.q).multiply(FPV_TILT); fcam.updateMatrixWorld(); }
     if (st.ch === undefined) st.ch = st.yaw + st.gy; if (!st.track) st.gy = wrapA(st.ch - st.yaw); else st.ch = st.yaw + st.gy;
     gcam.rotation.set(st.gp + jit * (Math.sin(tAll * 11.3) + .6 * Math.sin(tAll * 17.9) + .3 * Math.sin(tAll * 31.1)), -(st.yaw + st.gy) + jit * (Math.sin(tAll * 9.7 + 1) + .6 * Math.sin(tAll * 15.1) + .3 * Math.sin(tAll * 27.3)), 0); gcam.fov = 50 / st.zoom;
     // chase camera
@@ -1666,7 +1697,7 @@ async function open(o = {}) {
     // render
     const vw = view(), W = vw.W, H = vw.H, [px, py, pw, ph] = vw.pip;
     const ir = st.irPal >= 0;
-    const mainCam = st.main === 'gimbal' ? gcam : ccam, pipCam = st.main === 'gimbal' ? ccam : gcam;
+    const mainCam = st.acro ? fcam : st.main === 'gimbal' ? gcam : ccam, pipCam = st.acro ? ccam : st.main === 'gimbal' ? ccam : gcam;
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
@@ -1700,10 +1731,10 @@ async function open(o = {}) {
     pipT.textContent = CAM ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
     if (CAM) { if (st.mapMain) drawMap([0, 0, W, H], true, vw.pip); else drawMap(vw.pip); }
     $('.dfVig').style.display = $('.dfGrain').style.display = CAM && st.mapMain ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
-    $('.dfCross').style.display = st.main === 'gimbal' && !(CAM && st.mapMain) ? '' : 'none';
+    $('.dfCross').style.display = st.main === 'gimbal' && !st.acro && !(CAM && st.mapMain) ? '' : 'none';
     { const gr = $('.dfGrain'); const eoMain = !(ir && st.main === 'gimbal'); gr.style.display = eoMain ? '' : 'none'; if (eoMain) gr.style.backgroundPosition = `${(Math.random() * 256) | 0}px ${(Math.random() * 256) | 0}px`; }
     // track box
-    if (st.track && st.main === 'gimbal' && !(CAM && st.mapMain)) {
+    if (st.track && st.main === 'gimbal' && !st.acro && !(CAM && st.mapMain)) {
       const b = st.track.box, g2 = st.track.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
       for (let i = 0; i < 8; i++) { v3.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(g2.matrixWorld).project(gcam); if (v3.z > 1) { ok = false; break; } const sx2 = (v3.x + 1) / 2 * vw.W, sy2 = (1 - v3.y) / 2 * vw.H; x0 = Math.min(x0, sx2); x1 = Math.max(x1, sx2); y0 = Math.min(y0, sy2); y1 = Math.max(y1, sy2); }
       if (ok) { const pad = 6, w = Math.max(18, x1 - x0 + pad * 2), h = Math.max(18, y1 - y0 + pad * 2); box.style.display = 'block'; box.style.left = ((x0 + x1) / 2 - w / 2) + 'px'; box.style.top = ((y0 + y1) / 2 - h / 2) + 'px'; box.style.width = w + 'px'; box.style.height = h + 'px';
