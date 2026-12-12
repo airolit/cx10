@@ -252,6 +252,7 @@ async function open(o = {}) {
   loadT.textContent = 'Loading the map…';
   const img = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const [mp, hImg] = await Promise.all([fetch(base + 'sh-map.json').then(r => r.json()), img(base + 'sh-height.png')]);
+  const shipsP = (() => { const l = new GLTFLoader(); return Promise.all(['sh-visby.gltf.json', 'sh-usv.gltf.json'].map(f => l.loadAsync(base + f).then(g => g.scene).catch(() => null))); })();
   const treesBuf = (() => { const s = atob(mp.trees_b64 || ''), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })();
   if (!alive) return { close };
   const S = mp.size, N = mp.n, HMIN = mp.hmin;
@@ -264,7 +265,25 @@ async function open(o = {}) {
     const c0 = c | 0, r0 = r | 0, a = c - c0, b = r - r0, i = r0 * N + c0;
     return HT[i] * (1 - a) * (1 - b) + HT[i + 1] * a * (1 - b) + HT[i + N] * (1 - a) * b + HT[i + N + 1] * a * b;
   };
-  const groundAt = (x, z) => Math.max(0, heightAt(x, z));
+  // ---- HMS Visby, parked at anchor off the shore: the drone takes off from her helideck ----
+  const VIS = (() => {
+    const [x0, z0] = mp.start, R = mp.routes || [];
+    const deep = (x, z, r) => { if (heightAt(x, z) > -3) return false; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; if (heightAt(x + Math.cos(a) * r, z + Math.sin(a) * r) > -1.5) return false; } return true; };
+    const clear = (x, z) => { for (const r of R) for (const q of r) if (Math.hypot(q[0] - x, q[1] - z) < 70) return false; return true; };
+    for (let r = 480; r <= 1100; r += 20) for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r;
+      if (Math.abs(x) > mp.size / 2 - 200 || Math.abs(z) > mp.size / 2 - 200) continue;
+      if (deep(x, z, 55) && clear(x, z)) { const yaw = Math.atan2(-(x - x0), -(z - z0)) + Math.PI / 2; return { x, z, yaw, c: Math.cos(yaw), s: Math.sin(yaw) }; } }
+    return null; })();
+  const VDECK = 4.2, VL = 36;   // deck height above the sea, half length (73 m ship)
+  const visHW = lz => 5.2 * Math.min(1, Math.max(0, (lz + VL) / 24) * .85 + .15);   // half beam, narrowing to the bow (bow = -z)
+  const visLocal = (x, z) => { const dx = x - VIS.x, dz = z - VIS.z; return [dx * VIS.c - dz * VIS.s, dx * VIS.s + dz * VIS.c]; };
+  const visWorld = (lx, lz) => [VIS.x + lx * VIS.c + lz * VIS.s, VIS.z - lx * VIS.s + lz * VIS.c];
+  let VGRID = null;   // 0.5 m grid of the real model's top surface, in ship coordinates
+  const visTop = (x, z) => { if (!VIS) return -99; const [lx, lz] = visLocal(x, z);
+    if (VGRID) { const c = Math.floor((lx + VGRID.hx) / .5), r = Math.floor((lz + VGRID.hz) / .5); if (c < 0 || r < 0 || c >= VGRID.nx || r >= VGRID.nz) return -99; return VGRID.h[r * VGRID.nx + c]; }
+    if (lz < -VL || lz > VL || Math.abs(lx) > visHW(lz)) return -99;
+    if (lz > -6 && lz < 4 && Math.abs(lx) < 2.6) return 15; if (lz > -14 && lz < 14 && Math.abs(lx) < 4.6) return 9.6; return VDECK; };
+  const groundAt = (x, z) => Math.max(0, heightAt(x, z), visTop(x, z));
   const LAT0 = 59.2935, LON0 = 18.911, CN = mp.centre.north, CE = mp.centre.east;
   const latlon = (x, z) => { const n = CN - z, e = CE + x; return [LAT0 + n / 110540, LON0 + e / (111320 * Math.cos(LAT0 * Math.PI / 180))]; };
 
@@ -587,15 +606,21 @@ async function open(o = {}) {
   const wake = (parent, w, l, z0) => { const m = dual(new T3.Mesh(new T3.PlaneGeometry(w, l).rotateX(-Math.PI / 2), wakeEO), wakeEO, wakeIR); m.position.set(0, .14, z0 + l / 2); m.renderOrder = 2; m.userData.noBox = true; parent.add(m); return m; };
   const boxOf = g => { const b = new T3.Box3(); g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh && !m.userData.noBox) b.expandByObject(m); }); return b; };
   const addTarget = (g, name, route, speed, s0, kind) => { scene.add(g); const t = { g, name, route, speed, s: s0, kind, box: boxOf(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); return t; };
-  // RIB
-  { const g = new T3.Group(); part(hull(2.5, .9, 7.5, 2.2), '#3a3d42', .42, [0, .2, 0], g); part(new T3.BoxGeometry(.9, 1, .8), '#d8d8d4', .5, [0, 1, .4], g);
+  const [visbyM, usvM] = await shipsP; if (!alive) return { close };
+  const useModel = (src, parent, temp) => { const m = src.clone(true); m.traverse(n => { if (n.isMesh) { const eo = n.material; eo.side = T3.FrontSide; dual(n, eo, irMat(/super/.test(n.name) ? temp + .08 : temp)); } }); parent.add(m); return m; };
+  // fast USV (SeaBaby, uncrewed)
+  if (usvM) { const g = new T3.Group(); useModel(usvM, g, .44); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g).visible = true; wake(g, 2.6, 34, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
+    if (mp.routes[0]) addTarget(g, 'Fast USV', mp.routes[0], 12, 0, 'boat'); }
+  else { const g = new T3.Group(); part(hull(2.5, .9, 7.5, 2.2), '#3a3d42', .42, [0, .2, 0], g); part(new T3.BoxGeometry(.9, 1, .8), '#d8d8d4', .5, [0, 1, .4], g);
     part(new T3.BoxGeometry(.5, .9, .5), '#151515', .97, [0, .7, 3.7], g); person(g, -.4, .6, 1.2, '#2c3e50'); person(g, .45, .6, 1.4, '#7a2e2e'); wake(g, 3.5, 40, 3.6); navLights(g, 1.15, -1.8, 1.0, 2.3, 2.8);
-    if (mp.routes[0]) addTarget(g, 'RIB', mp.routes[0], 12, 0, 'boat'); }
-  // patrol boat
-  { const g = new T3.Group(); part(hull(4, 1.8, 16, 4.5), '#5d6467', .44, [0, .5, 0], g); part(new T3.BoxGeometry(3.2, 2.2, 5.5), '#6c7477', .5, [0, 2.4, 1], g);
+    if (mp.routes[0]) addTarget(g, 'Fast USV', mp.routes[0], 12, 0, 'boat'); }
+  // USV on patrol (SeaBaby, uncrewed)
+  if (usvM) { const g = new T3.Group(); useModel(usvM, g, .44); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.6, 30, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
+    if (mp.routes[1]) addTarget(g, 'USV', mp.routes[1], 8, 900, 'boat'); }
+  else { const g = new T3.Group(); part(hull(4, 1.8, 16, 4.5), '#5d6467', .44, [0, .5, 0], g); part(new T3.BoxGeometry(3.2, 2.2, 5.5), '#6c7477', .5, [0, 2.4, 1], g);
     part(new T3.BoxGeometry(3.25, .7, 1), '#1b2226', .45, [0, 2.9, -1.8], g); part(new T3.CylinderGeometry(.08, .08, 3, 5), '#333', .5, [0, 5, 1.5], g);
     part(new T3.BoxGeometry(2.6, .8, .6), '#222', .99, [0, .5, 8], g); person(g, 1, 1.4, -4, '#3b4a3a'); person(g, -1.1, 1.4, 5, '#3b4a3a'); wake(g, 6, 70, 7.8); navLights(g, 1.9, -4, 2.2, 6.6, 1.5);
-    if (mp.routes[1]) addTarget(g, 'Patrol boat', mp.routes[1], 8, 900, 'boat'); }
+    if (mp.routes[1]) addTarget(g, 'USV', mp.routes[1], 8, 900, 'boat'); }
   // sailing boat
   { const g = new T3.Group(); part(hull(3, 1.1, 10, 3.2), '#ecebe7', .38, [0, .3, 0], g); part(new T3.BoxGeometry(2, .7, 3), '#d9d6cf', .4, [0, 1.1, .8], g);
     part(new T3.CylinderGeometry(.07, .09, 14, 6), '#bbb', .3, [0, 7.5, -1], g);
@@ -625,8 +650,35 @@ async function open(o = {}) {
     const g = new T3.Group(); part(hull(2.2, .8, 6, 1.8), '#e8e6e1', .36, [0, .15, 0], g); part(new T3.BoxGeometry(1.4, .7, 1.6), '#cfcbc3', .38, [0, .7, .6], g); part(new T3.BoxGeometry(.45, .8, .45), '#222', .42, [0, .5, 2.9], g);
     person(g, -.3, .5, 1.4, '#8e2b20'); person(g, .4, .5, 2, '#2f4f6f'); navLights(g, 1, -1.5, .9, 1.9, 2.6); addTarget(g, 'Drifting boat', loop, .35, 0, 'boat'); }
   // the operator at the take-off spot
-  const [sx, sz] = mp.start;
-  { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); g.position.set(sx + 3, groundAt(sx + 3, sz + 4), sz + 4); scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
+  const [sx, sz] = VIS ? visWorld(0, 24) : mp.start;
+  if (VIS && visbyM) {   // HMS Visby (K31), the same model as the simulator's ship test
+    const G = new T3.Group(); useModel(visbyM, G, .4); G.position.set(VIS.x, 0, VIS.z); G.rotation.y = VIS.yaw; scene.add(G); root._vis = { x: VIS.x, z: VIS.z, yaw: VIS.yaw };
+    lamp(G, 0xfff4d8, [0, 19, -2], .005); lamp(G, 0xfff4d8, [0, 6.6, 35], .004);   // anchor lights
+    // landing surface: highest point of the model in each 0.5 m cell (triangles sampled finely so flat decks are covered)
+    { const hx = 8.5, hz = 37, nx = Math.ceil(hx * 4), nz = Math.ceil(hz * 4), h = new Float32Array(nx * nz).fill(-99), A = new T3.Vector3(), B = new T3.Vector3(), C = new T3.Vector3(), P = new T3.Vector3();
+      const put = v => { const c = Math.floor((v.x + hx) / .5), r = Math.floor((v.z + hz) / .5); if (c >= 0 && r >= 0 && c < nx && r < nz && v.y > -1) { const i = r * nx + c; if (v.y > h[i]) h[i] = v.y; } };
+      visbyM.updateMatrixWorld(true);
+      visbyM.traverse(n => { if (!n.isMesh) return; const pa = n.geometry.attributes.position, ix = n.geometry.index, M = n.matrixWorld, cnt = ix ? ix.count : pa.count;
+        for (let k = 0; k < cnt; k += 3) { const i0 = ix ? ix.getX(k) : k, i1 = ix ? ix.getX(k + 1) : k + 1, i2 = ix ? ix.getX(k + 2) : k + 2;
+          A.fromBufferAttribute(pa, i0).applyMatrix4(M); B.fromBufferAttribute(pa, i1).applyMatrix4(M); C.fromBufferAttribute(pa, i2).applyMatrix4(M);
+          const s = Math.max(1, Math.ceil(Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A)) / .35));
+          for (let a = 0; a <= s; a++) for (let b = 0; b <= s - a; b++) { const u = a / s, v = b / s; P.copy(A).multiplyScalar(1 - u - v).addScaledVector(B, u).addScaledVector(C, v); put(P); } } });
+      VGRID = { hx, hz, nx, nz, h }; }
+  } else if (VIS) {   // stand-in model of the Visby corvette (faceted stealth hull, grey)
+    const G = new T3.Group(), GREY = '#5f6866', taper = (w, h, l, kx, kz) => { const g = new T3.BoxGeometry(w, h, l); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * kx); p.setZ(i, p.getZ(i) * kz); } g.computeVertexNormals(); return g; };
+    const hg = hull(10.4, 7, 72, 24); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setX(i, p.getX(i) * .72); hg.computeVertexNormals(); }
+    part(hg, GREY, .4, [0, VDECK - 3.5, 0], G);
+    part(taper(9.2, 5.4, 28, .66, .86), GREY, .42, [0, VDECK + 2.7, 0], G);           // superstructure, walls leaning in
+    part(taper(5.2, 5.4, 10, .55, .6), '#596260', .43, [0, 9.6 + 2.7, -1], G);         // enclosed mast
+    part(taper(2.6, 1.2, 3.2, .55, .5), GREY, .4, [0, VDECK + .6, -22], G);           // 57 mm gun, stowed in its cupola
+    part(new T3.BoxGeometry(1.6, .9, 1.2), '#3e4544', .9, [0, 9.6 + .45, 10], G);      // exhaust outlet, warm in thermal
+    { const m = new T3.MeshBasicMaterial({ color: 0xd8d8d0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });   // helideck markings
+      const ring = dual(new T3.Mesh(new T3.RingGeometry(5.6, 6, 40).rotateX(-Math.PI / 2), m), m, irMat(.4)); ring.position.set(0, VDECK + .02, 24); G.add(ring);
+      for (const [w, l, x] of [[.5, 4, -1.1], [.5, 4, 1.1], [2.2, .5, 0]]) { const b = dual(new T3.Mesh(new T3.PlaneGeometry(w, l).rotateX(-Math.PI / 2), m), m, irMat(.4)); b.position.set(x, VDECK + .03, 24); G.add(b); } }
+    lamp(G, 0xfff4d8, [0, 16, -1], .005); lamp(G, 0xfff4d8, [0, VDECK + 1, VL - 1], .004);   // anchor lights
+    G.position.set(VIS.x, 0, VIS.z); G.rotation.y = VIS.yaw; scene.add(G); root._vis = { x: VIS.x, z: VIS.z, yaw: VIS.yaw };
+  }
+  { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); { const [ox, oz] = VIS ? visWorld(3, 27) : [sx + 3, sz + 4]; g.position.set(ox, groundAt(ox, oz), oz); }; scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
   // ---- life on the water: spreading boat wakes, gulls, warm footprints (thermal) ----
   const TRN = 40, TRAGE = 11, hidden = new T3.MeshBasicMaterial({ visible: false });
   const trailMat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { uNight },
@@ -658,7 +710,7 @@ async function open(o = {}) {
         const ag = i === 0 ? 0 : Math.min(1, (tAll - q.t) / TRAGE), hw = Math.min(8, tr.w * .5 + (tAll - q.t) * sp * .22), x = i === 0 ? p.x : q.x, z = i === 0 ? p.z : q.z;
         P.set([x + q.nx * hw, .12, z + q.nz * hw, x - q.nx * hw, .12, z - q.nz * hw], i * 6); A.set([1, i >= tr.pts.length ? 1 : ag, -1, i >= tr.pts.length ? 1 : ag], i * 4); }
       tr.m.geometry.attributes.position.needsUpdate = true; tr.m.geometry.attributes.sa.needsUpdate = true; }
-    const pb = targets.find(x => x.name === 'Patrol boat'), C = [[mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], [st.x + 260, st.z - 220]];
+    const pb = targets.find(x => x.name === 'USV'), C = [[mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], [st.x + 260, st.z - 220]];
     gullS.forEach((s, i) => { s.a += s.w * dt; const c = C[s.f], x = c[0] + Math.cos(s.a) * s.r, z = c[1] + Math.sin(s.a) * s.r, y = Math.max(groundAt(x, z), 0) + s.h + Math.sin(tAll * .4 + s.ph) * 2;
       const fx = -Math.sin(s.a) * Math.sign(s.w), fz = Math.cos(s.a) * Math.sign(s.w), rx = -fz, rz = fx, glide = Math.sin(tAll * .23 + s.ph) > .3 ? .15 : 1, wy = Math.sin(tAll * s.fl * 6.28 + s.ph) * .32 * glide, bank = s.w > 0 ? .12 : -.12;
       const b0 = [x + fx * .25, y, z + fz * .25], b1 = [x - fx * .3, y, z - fz * .3];
@@ -709,7 +761,7 @@ async function open(o = {}) {
       const p2 = b2.m.position, gh = heightAt(p2.x, p2.z); if (p2.y <= Math.max(0, gh)) { const wet = gh < 0; scene.remove(b2.m); bombs.splice(i, 1); explode(p2.x, Math.max(0, gh), p2.z, wet); exList.push([Math.round(p2.x * 10) / 10, Math.round(Math.max(0, gh) * 10) / 10, Math.round(p2.z * 10) / 10, ++exK, wet ? 1 : 0]); if (exList.length > 6) exList.shift();
         let hit = null; for (const e of enemies) if (!e.dead && Math.hypot(e.x - p2.x, e.z - p2.z) < 7) hit = e;
         if (hit) { killEnemy(hit); score.pts += 500; showScore(score.pts, score.n, score.seen.size); msg('Direct hit! +500', 3000); } else { const nearE = enemies.filter(e => !e.dead).map(e => Math.hypot(e.x - p2.x, e.z - p2.z)).sort((a, c) => a - c)[0]; msg(nearE < 60 ? `Missed by ${Math.round(nearE)} m` : 'Missed', 2200); } } } };
-  for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting boat') mkTrail(tg, tg.name === 'Patrol boat' ? 4.5 : tg.name === 'RIB' ? 2.6 : 2.2);
+  for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting boat') mkTrail(tg, tg.name === 'USV' ? 2.2 : tg.name === 'Fast USV' ? 2.4 : 2.2);
   const routeLen = r => { if (r._L) return r._L; let L = 0; r._s = [0]; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); r._s.push(L); } return (r._L = L); };
   const routeAt = (r, s) => { const L = routeLen(r); s = ((s % L) + L) % L; let lo = 0, hi = r.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r._s[m] <= s) lo = m; else hi = m; } const a = r[lo], b = r[(lo + 1) % r.length], k = (s - r._s[lo]) / ((r._s[lo + 1] - r._s[lo]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], -(b[1] - a[1]))]; };
 
@@ -744,7 +796,7 @@ async function open(o = {}) {
   const fcam = new T3.PerspectiveCamera(100, 1, 0.1, 12000), FPV_TILT = new T3.Quaternion().setFromAxisAngle(new T3.Vector3(1, 0, 0), 20 * Math.PI / 180);
   const acroTag = document.createElement('div'); acroTag.className = 'dfAcro'; acroTag.hidden = true; acroTag.textContent = 'ACRO · FPV CAMERA 20° UP'; root.appendChild(acroTag);
   const _aw = new T3.Vector3(), _aq = new T3.Quaternion(), _au = new T3.Vector3(), _af = new T3.Vector3(), _av = new T3.Vector3();
-  const setAcro = on2 => { on2 = !!on2; if (on2 === st.acro) return; st.acro = on2; acroTag.hidden = !on2; root.classList.toggle('acro', on2);
+  const setAcro = on2 => { on2 = !!on2; if (on2 === st.acro) return; st.acro = on2; root.classList.toggle('acro', on2);
     const b = root.querySelector('[data-a=acro]'); if (b) { b.setAttribute('aria-pressed', on2); b.textContent = on2 ? 'Acro: on' : 'Acro'; }
     if (on2) { st.q.setFromEuler(new T3.Euler(0, -st.yaw, 0, 'YXZ')); if (st.track) setTrack(null); st.follow = false; st.auto = null; st.landed = false; msg('ACRO: no self-levelling. Left stick throttle and yaw, right stick pitch and roll', 4500); }
     else { st.tilt[0] = st.tilt[1] = 0; st.ch = st.yaw; st.gy = 0; msg('Normal flight', 1500); } };
@@ -766,7 +818,7 @@ async function open(o = {}) {
   // ---------- controls ----------
   const bar = $('.dfBar'), zoomEl = $('.dfZoom'), rail = $('.dfRail'), knob = $('.dfRail i'), zb = $('.dfZ');
   const zoomFromSlider = v => Math.exp(v / 1000 * Math.log(40)); const sliderFromZoom = z => Math.round(Math.log(z) / Math.log(40) * 1000);
-  const setZoom = z => { const z2 = Math.max(1, Math.min(40, z)); if (st.track && z2 < st.zoom - .02 && !setZoom.remote) setTrack(null); if (Math.abs(z2 - st.zoom) > 1e-3) st.zoomT = performance.now() / 1000; st.zoom = z2; knob.style.bottom = (sliderFromZoom(st.zoom) / 10) + '%'; zoomEl.setAttribute('aria-valuenow', st.zoom.toFixed(1)); zb.textContent = (st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)) + '×'; };
+  const setZoom = z => { const z2 = Math.max(1, Math.min(40, z)); if (Math.abs(z2 - st.zoom) > 1e-3) st.zoomT = performance.now() / 1000; st.zoom = z2; knob.style.bottom = (sliderFromZoom(st.zoom) / 10) + '%'; zoomEl.setAttribute('aria-valuenow', st.zoom.toFixed(1)); zb.textContent = (st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)) + '×'; };
   { let zid = null; const zAt = e => { const r = rail.getBoundingClientRect(); const k = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); setZoom(zoomFromSlider(k * 1000)); };
     on(zoomEl, 'pointerdown', e => { zid = e.pointerId; zoomEl.setPointerCapture(e.pointerId); zAt(e); e.stopPropagation(); });
     on(zoomEl, 'pointermove', e => { if (zid === e.pointerId) zAt(e); });
@@ -864,7 +916,7 @@ async function open(o = {}) {
     if (pinch.size === 2 && prev) { const [a, b] = [...pinch.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch.d) setZoom(st.zoom * d / pinch.d); pinch.d = d; if (drag) clearTimeout(drag.timer); drag = null; return; }
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > (st.track ? 22 : 6)) drag.moved = true;   // a pinch starting while tracking doesn't count as a drag
     if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + dx * f; st.gp = clampP(st.gp - dy * f); }
   });
   const up = e => {
@@ -887,6 +939,16 @@ async function open(o = {}) {
     const end = e => { if (s.id !== e.pointerId) return; s.id = null; s.x = s.y = 0; s.k.style.transform = ''; };
     on(el, 'pointerup', end); on(el, 'pointercancel', end); return s; });
 
+  // buttons must work while another finger holds a stick: phones send no 'click' during multi-touch, so a touch tap fires it here
+  { const taps = new Map(); let lastTap = 0;
+    const tgt = e => { const b = e.target && e.target.closest && e.target.closest('button, canvas.dfMap'); return b && root.contains(b) && !b.closest('.dfStick') ? b : null; };
+    on(root, 'pointerdown', e => { if (e.pointerType !== 'touch') return; const b = tgt(e); if (b) taps.set(e.pointerId, { b, x: e.clientX, y: e.clientY }); }, true);
+    on(root, 'pointercancel', e => taps.delete(e.pointerId), true);
+    on(root, 'pointerup', e => { const t = taps.get(e.pointerId); taps.delete(e.pointerId); if (!t || e.pointerType !== 'touch') return;
+      const now = document.elementFromPoint(e.clientX, e.clientY); if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 14 || !(now && t.b.contains(now))) return;
+      lastTap = performance.now(); t.b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, view: window })); }, true);
+    // drop the phone's own late click for the same tap, so a button doesn't fire twice
+    on(root, 'click', e => { if (e.isTrusted && performance.now() - lastTap < 600) { e.stopPropagation(); e.preventDefault(); } }, true); }
   const clampP = p => Math.max(-Math.PI / 2, Math.min(.26, p));
   const ray = new T3.Raycaster(), ndc = new T3.Vector2();
   const targetMeshes = () => targets.map(t => t.g);
@@ -1089,9 +1151,9 @@ async function open(o = {}) {
   // run by the computer (or by the phone when it flies alone); the phone mirrors it
   const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB'); misEl.hidden = endEl.hidden = true;
   const AUTH = !CAM;
-  const LV = [{ n: 'Patrol boat', area: 0 }, { n: 'Hidden person', area: 140 }, { n: 'RIB', area: 0 }, { n: 'Drifting boat', area: 180 },
+  const LV = [{ n: 'USV', area: 0 }, { n: 'Hidden person', area: 140 }, { n: 'Fast USV', area: 0 }, { n: 'Drifting boat', area: 180 },
     { n: 'Vehicle', area: 200 }, { n: 'Sailing boat', area: 220 }, { n: 'Person', area: 200 }];
-  const SAYN = { 'Patrol boat': 'the patrol boat', 'RIB': 'the fast RIB', 'Hidden person': 'a person hiding in the forest', 'Drifting boat': 'a boat drifting with its engine off', 'Vehicle': 'the car', 'Sailing boat': 'the sailing boat', 'Person': 'the person walking near the village' };
+  const SAYN = { 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting boat': 'a boat drifting with its engine off', 'Vehicle': 'the car', 'Sailing boat': 'the sailing boat', 'Person': 'the person walking near the village' };
   let pvN = 0, lastPv = 0, dropN = 0, lastDb = 0, seenEx = 0, ghostB = [];
   let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
   const SUN_DUSK = SUN.clone(), SUN_DAY = new T3.Vector3(-.42, .7, .58).normalize(); let timeMode = 0;
@@ -1226,7 +1288,7 @@ async function open(o = {}) {
     if (drone.userData.strobe) { const ph2 = tAll % 1.3; drone.userData.strobe.visible = !modeIR && !st.landed && (ph2 < .05 || (ph2 > .16 && ph2 < .21)); }
     // targets move
     for (const t of targets) { if (!t.route) continue; if (!CAM) t.s += t.speed * dt; const [x, z, h] = routeAt(t.route, t.s); const y = t.kind === 'boat' ? Math.sin(tAll * 1.3 + t.s * .01) * .08 : groundAt(x, z);
-      t.g.position.set(x, y, z); t.g.rotation.set(t.kind === 'boat' ? Math.sin(tAll * .9 + t.s) * .02 : 0, Math.PI - h, t.kind === 'boat' ? Math.sin(tAll * 1.1) * .03 : 0); }
+      t.g.position.set(x, y, z); t.g.rotation.set(t.kind === 'boat' ? Math.sin(tAll * .9 + t.s) * .02 : 0, -h, t.kind === 'boat' ? Math.sin(tAll * 1.1) * .03 : 0); }
     // gimbal camera at the DragonEye
     drone.updateMatrixWorld(true);
     if (gimbalNode) gimbalNode.getWorldPosition(v3); else v3.set(st.x, st.y - .2, st.z);
