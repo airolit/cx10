@@ -155,7 +155,7 @@ const CSS = `
 #defly .dfMB{position:absolute;z-index:4;left:50%;top:56px;transform:translateX(-50%);background:rgba(193,72,41,.88);color:#fff;padding:6px 14px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.04em;white-space:nowrap}
 #defly.touch .dfMB{top:40px;font-size:10px;padding:4px 10px}
 @media(max-height:520px){#defly .mlist{grid-template-columns:1fr 1fr 1fr}#defly .mlist button{padding:8px 10px;font-size:11px}#defly .dfMis h3{font-size:22px;margin-bottom:8px}}
-#defly.intro>*:not(canvas):not(.dfIntro){visibility:hidden!important}#defly.intro canvas.dfOsd,#defly.intro canvas.dfRadar{visibility:hidden!important}
+#defly.intro>*:not(canvas):not(.dfIntro):not(.dfGrain){visibility:hidden!important}#defly.intro canvas.dfOsd,#defly.intro canvas.dfRadar{visibility:hidden!important}
 #defly .dfIntro{position:absolute;inset:0;z-index:30;pointer-events:none;display:none}#defly.intro .dfIntro{display:block}
 #defly .dfIntro .bars:before,#defly .dfIntro .bars:after{content:'';position:absolute;left:0;right:0;height:7vh;background:#000}#defly .dfIntro .bars:before{top:0}#defly .dfIntro .bars:after{bottom:0}
 #defly .dfIntro .cap{position:absolute;left:5vw;bottom:calc(7vh + 28px);font:600 13px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .6s}
