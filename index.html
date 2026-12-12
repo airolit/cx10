@@ -514,7 +514,7 @@ button{font:inherit;color:inherit}
         <a data-fly="sandhamn" href="http://localhost:8765/#/fly?map=sandhamn&amp;drone=cx10&amp;fullscreen=1"><b>Sandhamn</b><span>Fly Sandhamn <i aria-hidden="true">→</i></span></a>
       </div>
     </div>
-    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div><div class="howto"><div><b>1</b><h4>Open on a computer</h4><p>Press <em>Fly the DragonEye</em>. A QR code appears on the screen.</p></div><div><b>2</b><h4>Scan it with your phone</h4><p>Open the link and press <em>Connect</em>. Your phone is now the controller.</p></div><div><b>3</b><h4>Fly, track, photograph</h4><p>Sticks fly the drone towards the crosshair, drag a finger to aim, tap a boat, car or person to track it. Within 200 m, press the white button to score. Touch and hold to stop tracking.</p></div></div><p class="alone">No computer? You can also fly on just your phone.</p>
+    <div class="flyDE"><button id="deFly" type="button"><b>Fly the DragonEye</b><span>Computer screen + phone controller <i aria-hidden="true">→</i></span></button></div><div class="ways"><div class="w best"><span>Best</span><h4>Computer + phone</h4><p>The computer is the big screen with the drone seen from outside. Your phone is the controller and the camera screen.</p></div><div class="w"><span class="ok">Also works</span><h4>Just a phone</h4><p>Open this page on your phone and press the Fly button. Same flying, tracking, thermal and photos, all on one screen.</p></div></div><p class="hh">How to fly with a computer</p><div class="howto"><div><b>1</b><h4>Open on a computer</h4><p>Press <em>Fly the DragonEye</em>. A QR code appears on the screen.</p></div><div><b>2</b><h4>Scan it with your phone</h4><p>Open the link and press <em>Connect</em>. Your phone is now the controller.</p></div><div><b>3</b><h4>Fly, track, photograph</h4><p>Sticks fly the drone towards the crosshair, drag a finger to aim, tap a boat, car or person to track it. Within 200 m, press the white button to score. Touch and hold to stop tracking.</p></div></div>
     <button type="button" class="simAsk" id="simAsk">Have the Airolit simulator on this computer?</button>
   </div>
 </section>
@@ -608,6 +608,12 @@ const CSS = `
 #defly .dfEnd .stars{font-size:38px;letter-spacing:6px;color:#db5c3d;margin:0 0 6px}#defly .dfEnd p{margin:0 0 6px;color:#cfcac3}
 #defly .dfEnd .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#defly .dfEnd .row button,#defly .dfEnd .row a{background:rgba(236,233,228,.12);border:0;color:#fff;padding:11px 16px;font:600 13px Poppins,sans-serif;cursor:pointer;text-decoration:none}
 #defly .dfEnd .row .hi{background:#c14829}
+#defly .dfRadar{position:absolute;z-index:4;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px rgba(160,255,190,.35)}
+#defly.host .dfZoom,#defly.host .dfShot{display:none!important}
+#defly .dfSlot{position:absolute;z-index:6;background:transparent;border:1px solid rgba(255,255,255,.55);padding:0;cursor:pointer}#defly .dfSlot[hidden]{display:none}#defly .dfSlot:hover{border-color:#fff;box-shadow:0 0 0 2px rgba(193,72,41,.8)}
+#defly .dfSlot span{position:absolute;left:6px;top:4px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 2px #000}
+#defly .dfDownO{position:absolute;pointer-events:none}#defly .dfDownO[hidden]{display:none}
+#defly .dfDrop{position:absolute;z-index:5;right:210px;bottom:34px;width:54px;height:54px;border-radius:50%;border:2px solid #ffd54f;background:rgba(0,0,0,.35);color:#ffd54f;font:700 11px Poppins,sans-serif;letter-spacing:.04em;cursor:pointer}#defly .dfDrop[hidden]{display:none}#defly .dfDrop:active{background:rgba(255,213,79,.35)}
 #defly .dfMB{position:absolute;z-index:4;left:50%;top:56px;transform:translateX(-50%);background:rgba(193,72,41,.88);color:#fff;padding:6px 14px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.04em;white-space:nowrap}
 #defly.touch .dfMB{top:40px;font-size:10px;padding:4px 10px}
 @media(max-height:520px){#defly .mlist{grid-template-columns:1fr 1fr 1fr}#defly .mlist button{padding:8px 10px;font-size:11px}#defly .dfMis h3{font-size:22px;margin-bottom:8px}}
@@ -1120,6 +1126,45 @@ async function open(o = {}) {
       for (let i = 0; i < FPN; i++) { fpAge[i] += step2; fpTemp[i] = fpAge[i] > 90 ? 0 : .14 + .5 * Math.exp(-fpAge[i] / 35); }
       fpG.attributes.temp.needsUpdate = true; if (ch) fpM.instanceMatrix.needsUpdate = true; }
   };
+  // ---- strike game (computer + phone only): enemy vehicles in open ground, drops that fall with the drone's speed ----
+  const enemies = [];
+  { let sd = 977; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const treeNear = new Set(); for (let i = 0; i < nT; i++) treeNear.add(Math.round(tv[i * 5] / 8 / 14) + ',' + Math.round(-tv[i * 5 + 1] / 8 / 14));
+    const okAt = (x, z) => { const h = heightAt(x, z); if (h < 1.5 || h > 30) return false; if (Math.abs(heightAt(x + 4, z) - h) + Math.abs(heightAt(x, z + 4) - h) > 2.2) return false;
+      for (let a = -1; a <= 1; a++) for (let b2 = -1; b2 <= 1; b2++) if (treeNear.has((Math.round(x / 14) + a) + ',' + (Math.round(z / 14) + b2))) return false;
+      for (const bd of mp.buildings) if (Math.hypot(bd[0] - x, bd[1] - z) < 35) return false; return true; };
+    for (let n = 0; n < 4000 && enemies.length < 4; n++) { const a = rnd() * Math.PI * 2, r = 280 + rnd() * 700, x = mp.start[0] + Math.cos(a) * r, z = mp.start[1] + Math.sin(a) * r;
+      if (!okAt(x, z) || enemies.some(e => Math.hypot(e.x - x, e.z - z) < 250)) continue;
+      const g = new T3.Group(); const ol = '#4b5132', ol2 = '#3d422a';
+      part(new T3.BoxGeometry(2.4, 1.1, 6.2), ol, .55, [0, 1.15, 0], g); part(new T3.BoxGeometry(2.3, 1.2, 1.9), ol2, .6, [0, 2.1, -2.1], g); part(new T3.BoxGeometry(2.35, 1.5, 3.8), '#5a5a3c', .4, [0, 2.4, 1], g);
+      part(new T3.BoxGeometry(2.2, .5, .9), '#1c2018', .5, [0, 2.3, -3.05], g);
+      const W3 = new T3.CylinderGeometry(.55, .55, .4, 10).rotateZ(Math.PI / 2); for (const zz of [-2.2, .8, 2.3]) for (const xx of [-1.25, 1.25]) part(W3, '#111', .62, [xx, .55, zz], g);
+      g.position.set(x, heightAt(x, z), z); g.rotation.y = rnd() * Math.PI; scene.add(g); enemies.push({ g, x, z, dead: false, name: 'Enemy truck' }); } }
+  const killEnemy = e => { if (e.dead) return; e.dead = true; e.g.traverse(m => { if (m.isMesh && m.material && m.material.color) { m.material = m.material.clone(); m.material.color.multiplyScalar(.25); } }); e.burnT = 0; };
+  const reviveEnemy = e => { if (!e.dead) return; e.dead = false; e.g.traverse(m => { if (m.isMesh && m.material && m.material.color) m.material.color.multiplyScalar(4); }); };
+  const fireMat = new T3.SpriteMaterial({ map: glowTex, color: 0xff8a3a, blending: T3.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
+  const smokeMat = new T3.SpriteMaterial({ map: glowTex, color: 0x2a2622, depthWrite: false, transparent: true, opacity: .8 });
+  const fx = [];
+  const explode = (x, y, z, onWater) => { const fl = new T3.Sprite(fireMat.clone()); fl.position.set(x, y + 2, z); scene.add(fl); fx.push({ o: fl, t: 0, life: .9, k: 'fire' });
+    for (let i = 0; i < 7; i++) { const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(x + (Math.random() - .5) * 6, y + 2 + Math.random() * 3, z + (Math.random() - .5) * 6); scene.add(sm); fx.push({ o: sm, t: -i * .08, life: 7 + Math.random() * 3, k: 'smoke', vy: 1.5 + Math.random() * 2 }); }
+    if (onWater) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 4, z); scene.add(sp); fx.push({ o: sp, t: 0, life: 1.6, k: 'splash' }); }
+    if (AC) { try { const n = AC.createBufferSource(), b2 = AC.createBuffer(1, AC.sampleRate * 1.6, AC.sampleRate), dd = b2.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 3);
+      n.buffer = b2; const lp2 = AC.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 300; const g2 = AC.createGain(); const dist = Math.hypot(x - st.x, z - st.z, y - st.y); g2.gain.value = Math.min(1.2, 60 / (dist + 20)); n.connect(lp2); lp2.connect(g2); g2.connect(AC.destination); n.start(AC.currentTime + Math.min(1.5, dist / 340)); } catch (e) { } } };
+  const fxTick = dt => { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t < 0) { f.o.visible = false; continue; } f.o.visible = !modeIR || f.k === 'fire'; const k = f.t / f.life;
+      if (k >= 1) { scene.remove(f.o); f.o.material.dispose(); fx.splice(i, 1); continue; }
+      if (f.k === 'fire') { f.o.scale.setScalar(4 + 26 * Math.sqrt(k)); f.o.material.opacity = 1 - k; }
+      else if (f.k === 'smoke') { f.o.position.y += f.vy * dt; f.o.scale.setScalar(5 + 22 * k); f.o.material.opacity = .75 * (1 - k); }
+      else { f.o.scale.set(6 + 6 * k, 14 * Math.sin(Math.PI * Math.min(1, k * 1.3)) + 1, 1); f.o.position.y = f.o.scale.y / 2; f.o.material.opacity = .9 * (1 - k); } }
+    for (const e of enemies) if (e.dead) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > .6 && e.burnT < 40) { e.burnT -= .6; const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(e.x + (Math.random() - .5) * 2, heightAt(e.x, e.z) + 3, e.z + (Math.random() - .5) * 2); scene.add(sm); fx.push({ o: sm, t: 0, life: 6, k: 'smoke', vy: 3 }); } } };
+  const bombG = new T3.CylinderGeometry(.09, .12, .7, 8).rotateX(Math.PI / 2), bombM = new T3.MeshLambertMaterial({ color: 0x3b3f34 });
+  const bombs = []; let dropAt = -9, exK = 0, exList = [];
+  const dropBomb = () => { if (st.landed || tAll - dropAt < 1.2) return false; dropAt = tAll; const m = new T3.Mesh(bombG, bombM); m.position.set(st.x, st.y - .6, st.z); scene.add(m);
+    bombs.push({ m, v: new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz) }); msg('Dropped', 1200); return true; };
+  // where a drop released now would land (same physics as the real fall)
+  const impactNow = () => { const p2 = new T3.Vector3(st.x, st.y - .6, st.z), v = new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz); for (let i = 0; i < 600; i++) { v.y -= 9.81 * .05; v.multiplyScalar(1 - .02 * .05); p2.addScaledVector(v, .05); if (p2.y <= Math.max(0, heightAt(p2.x, p2.z))) break; } return p2; };
+  const bombTick = dt => { for (let i = bombs.length - 1; i >= 0; i--) { const b2 = bombs[i]; b2.v.y -= 9.81 * dt; b2.v.multiplyScalar(1 - .02 * dt); b2.m.position.addScaledVector(b2.v, dt); b2.m.lookAt(b2.m.position.clone().add(b2.v));
+      const p2 = b2.m.position, gh = heightAt(p2.x, p2.z); if (p2.y <= Math.max(0, gh)) { const wet = gh < 0; scene.remove(b2.m); bombs.splice(i, 1); explode(p2.x, Math.max(0, gh), p2.z, wet); exList.push([Math.round(p2.x * 10) / 10, Math.round(Math.max(0, gh) * 10) / 10, Math.round(p2.z * 10) / 10, ++exK, wet ? 1 : 0]); if (exList.length > 6) exList.shift();
+        let hit = null; for (const e of enemies) if (!e.dead && Math.hypot(e.x - p2.x, e.z - p2.z) < 7) hit = e;
+        if (hit) { killEnemy(hit); score.pts += 500; showScore(score.pts, score.n, score.seen.size); msg('Direct hit! +500', 3000); } else { const nearE = enemies.filter(e => !e.dead).map(e => Math.hypot(e.x - p2.x, e.z - p2.z)).sort((a, c) => a - c)[0]; msg(nearE < 60 ? `Missed by ${Math.round(nearE)} m` : 'Missed', 2200); } } } };
   for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting boat') mkTrail(tg, tg.name === 'Patrol boat' ? 4.5 : tg.name === 'RIB' ? 2.6 : 2.2);
   const routeLen = r => { if (r._L) return r._L; let L = 0; r._s = [0]; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); r._s.push(L); } return (r._L = L); };
   const routeAt = (r, s) => { const L = routeLen(r); s = ((s % L) + L) % L; let lo = 0, hi = r.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r._s[m] <= s) lo = m; else hi = m; } const a = r[lo], b = r[(lo + 1) % r.length], k = (s - r._s[lo]) / ((r._s[lo + 1] - r._s[lo]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], -(b[1] - a[1]))]; };
@@ -1147,7 +1192,7 @@ async function open(o = {}) {
   } catch (e) { const b = new T3.Mesh(new T3.BoxGeometry(1.2, .3, 1.2), new T3.MeshLambertMaterial({ color: 0x222222 })); drone.add(b); drone.userData.h = .3; }
 
   // ---------- flight state ----------
-  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: (CAM || touch) ? 'gimbal' : 'chase', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
+  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: (CAM || touch) ? 'gimbal' : 'chase', pcMain: 'chase', slotL: 'map', slotR: 'down', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
   { const b = targets.find(t => t.kind === 'boat' && t.route); if (b) { let best = 1e9, bp = null; for (const p of b.route) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (d < best) { best = d; bp = p; } } if (bp) st.yaw = Math.atan2(bp[0] - st.x, -(bp[1] - st.z)); } }
   root._st = st;
   const keys = new Set();
@@ -1213,7 +1258,7 @@ async function open(o = {}) {
     '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Hold and drag a finger</td><td>Aim the camera: the drone flies towards the crosshair</td></tr>' +
     '<tr><td>Tap a boat, vehicle or person</td><td>Track it: the camera stays locked on while you fly</td></tr><tr><td>Touch and hold</td><td>Stop tracking</td></tr><tr><td>Zoom slider (right edge)</td><td>Zoom up to 40×</td></tr>' +
     '<tr><td>White button</td><td>Take a photo: close, centred photos of new targets score most</td></tr><tr><td>Thermal</td><td>White hot, black hot, colour, off</td></tr><tr><td>Recentre</td><td>Camera straight ahead, stops tracking</td></tr></table><button>Start flying</button>'; }
-  on(help, 'click', e => { if (!e.target.closest('button')) return; help.hidden = true; if (AUTH && ms.p === 'none') startMission(-1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
+  on(help, 'click', e => { if (!e.target.closest('button')) return; help.hidden = true; if (AUTH && ms.p === 'none') startLevel(1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
   on(bar, 'click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'ir') cycleIR();
@@ -1367,7 +1412,30 @@ async function open(o = {}) {
   const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + 'sh-color.jpg'; let mapR = 600;
   on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) st.mapMain = false; });
   const KC = { boat: '#4fc3f7', vehicle: '#ffd54f', person: '#ffffff' };
-  const drawMap = (pr, big, camRect) => { if (!CAM) return; mapEl.hidden = false; const [x, y, w, h] = pr, d = Math.min(devicePixelRatio || 1, 2); mapR = big ? 1200 : 600; mapEl.style.zIndex = big ? 3 : 4;
+  const dcam = new T3.PerspectiveCamera(58, 1, 0.3, 6000);
+  const downO = document.createElement('canvas'); downO.className = 'dfDownO'; downO.hidden = true; root.appendChild(downO); const dg = downO.getContext('2d');
+  const slotEls = ['L', 'R'].map(k => { const el = document.createElement('button'); el.type = 'button'; el.className = 'dfSlot'; el.hidden = true; el.innerHTML = '<span></span>'; root.appendChild(el); on(el, 'click', () => { const key = k === 'L' ? 'slotL' : 'slotR'; const v = st[key]; st[key] = st.pcMain; st.pcMain = v; }); return el; });
+  const VN = { chase: 'DRONE', down: 'DOWN CAMERA', map: 'MAP' };
+  const drawDown = (r, big) => { const [x, y, w, h] = r, d = Math.min(devicePixelRatio || 1, 2); downO.hidden = false; downO.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${big ? 2 : 5}`;
+    if (downO.width !== Math.round(w * d) || downO.height !== Math.round(h * d)) { downO.width = Math.round(w * d); downO.height = Math.round(h * d); } const g = dg; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    const s = big ? 1 : .6, cx = w / 2, cy = h / 2, pj = v3 => { const q = v3.clone().project(dcam); return q.z < 1 ? [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h] : null; };
+    g.strokeStyle = 'rgba(160,255,190,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - 24 * s, cy); g.lineTo(cx - 8 * s, cy); g.moveTo(cx + 8 * s, cy); g.lineTo(cx + 24 * s, cy); g.moveTo(cx, cy - 24 * s); g.lineTo(cx, cy - 8 * s); g.moveTo(cx, cy + 8 * s); g.lineTo(cx, cy + 24 * s); g.stroke();
+    for (const e of enemies) { const q = pj(new T3.Vector3(e.x, heightAt(e.x, e.z) + 1, e.z)); if (!q) continue; const bs = Math.max(10, 900 / Math.max(10, st.y - heightAt(e.x, e.z))) * s; g.strokeStyle = e.dead ? 'rgba(180,180,180,.8)' : '#ff3b2f'; g.lineWidth = 2; g.strokeRect(q[0] - bs, q[1] - bs, bs * 2, bs * 2);
+      g.fillStyle = g.strokeStyle; g.font = `600 ${Math.round(11 * (big ? 1 : .85))}px ui-monospace,Menlo,monospace`; g.textAlign = 'left'; g.fillText(e.dead ? 'DESTROYED' : `ENEMY ${Math.round(Math.hypot(e.x - st.x, e.z - st.z))} m`, q[0] - bs, q[1] - bs - 5); }
+    if (!st.landed) { const ip = impactNow(), q = pj(ip); if (q) { const R2 = 9 * s; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(q[0], q[1] - R2); g.lineTo(q[0] + R2, q[1]); g.lineTo(q[0], q[1] + R2); g.lineTo(q[0] - R2, q[1]); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]); if (big) { g.fillStyle = '#ffd54f'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillText('IMPACT', q[0] + 12, q[1] + 4); } } }
+    if (big) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(`DOWN CAMERA · ALT ${Math.round(st.y - Math.max(0, heightAt(st.x, st.z)))} m · DROP: phone button or B`, 16, h - 18); } };
+  const hostViews = (W, H, now) => { const sw = Math.round(Math.max(220, Math.min(W * .26, 380))), sh = Math.round(sw * 9 / 16), m = 16, RL = [m, H - sh - m, sw, sh], RR = [W - sw - m, H - sh - m, sw, sh];
+    dcam.position.set(st.x, st.y - .5, st.z); dcam.up.set(Math.sin(st.yaw), 0, -Math.cos(st.yaw)); dcam.lookAt(st.x, st.y - 100, st.z);
+    mapEl.hidden = true; downO.hidden = true;
+    const cam3 = v => v === 'down' ? dcam : ccam, glY = r => H - r[1] - r[3];
+    if (st.pcMain !== 'map') renderView(cam3(st.pcMain), false, 0, 0, W, H, null, true);
+    for (const [v, r] of [[st.slotL, RL], [st.slotR, RR]]) if (v !== 'map') renderView(cam3(v), false, r[0], glY(r), r[2], r[3], null, false);
+    if (st.pcMain === 'map') drawMap([0, 0, W, H], true, [RL, RR].filter((r, i) => (i ? st.slotR : st.slotL) !== 'map'));
+    else { const mr = st.slotL === 'map' ? RL : st.slotR === 'map' ? RR : null; if (mr) drawMap(mr, false); }
+    if (st.pcMain === 'down') drawDown([0, 0, W, H], true); else if (st.slotL === 'down') drawDown(RL, false); else if (st.slotR === 'down') drawDown(RR, false);
+    [RL, RR].forEach((r, i) => { const el = slotEls[i], v = i ? st.slotR : st.slotL; el.hidden = false; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; el.firstChild.textContent = `${VN[v]} · click to swap`; }); };
+  const drawMap = (pr, big, camRect) => { if (!CAM && !HOST) return; mapEl.hidden = false; const [x, y, w, h] = pr, d = Math.min(devicePixelRatio || 1, 2); mapR = big ? 1200 : 600; mapEl.style.zIndex = big ? 3 : 4;
     mapEl.style.left = x + 'px'; mapEl.style.top = y + 'px'; mapEl.style.width = w + 'px'; mapEl.style.height = h + 'px'; if (mapEl.width !== Math.round(w * d)) { mapEl.width = Math.round(w * d); mapEl.height = Math.round(h * d); }
     const g = mg2; g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#0b1a1e'; g.fillRect(0, 0, w, h); const k = w / (2 * mapR), cx = w / 2, cy = h / 2;
     if (mapImg.complete && mapImg.naturalWidth) { const ppm = mapImg.naturalWidth / S; g.globalAlpha = .9; g.drawImage(mapImg, (st.x + S / 2 - mapR) * ppm, (st.z + S / 2 - mapR * h / w) * ppm, 2 * mapR * ppm, 2 * mapR * h / w * ppm, 0, 0, w, h); g.globalAlpha = 1; }
@@ -1378,9 +1446,15 @@ async function open(o = {}) {
     for (const tg of targets) { if (!tg.route) continue; const [mx, my] = P(tg.g.position.x, tg.g.position.z); if (mx < -6 || my < -6 || mx > w + 6 || my > h + 6) continue;
       g.fillStyle = KC[tg.kind] || '#fff'; g.beginPath(); g.arc(mx, my, tg.kind === 'boat' ? 4 : 3, 0, 7); g.fill();
       if (tg === st.track) { g.strokeStyle = '#ff3b2f'; g.lineWidth = 2; g.strokeRect(mx - 8, my - 8, 16, 16); } }
+    { const ob = objective(); if (ob) { let [ox, oy] = P(ob.x, ob.z); const pul = .5 + .5 * Math.sin(tAll * 5); g.lineWidth = 2;
+      if (ox < 6 || oy < 6 || ox > w - 6 || oy > h - 6) { const a = Math.atan2(oy - cy, ox - cx), sx2 = Math.abs(Math.cos(a)) > 1e-3 ? (w / 2 - 10) / Math.abs(Math.cos(a)) : 1e9, sy2 = Math.abs(Math.sin(a)) > 1e-3 ? (h / 2 - 10) / Math.abs(Math.sin(a)) : 1e9, L = Math.min(sx2, sy2);
+        ox = cx + Math.cos(a) * L; oy = cy + Math.sin(a) * L; g.fillStyle = '#ff5a36'; g.save(); g.translate(ox, oy); g.rotate(a); g.beginPath(); g.moveTo(8, 0); g.lineTo(-6, -6); g.lineTo(-6, 6); g.closePath(); g.fill(); g.restore(); }
+      else if (ob.r > 0) { g.fillStyle = `rgba(255,90,54,${.16 + .1 * pul})`; g.strokeStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, Math.max(8, ob.r * k), 0, 7); g.fill(); g.stroke(); }
+      else { g.strokeStyle = `rgba(255,90,54,${1 - pul})`; g.beginPath(); g.arc(ox, oy, 6 + pul * 12, 0, 7); g.stroke(); g.strokeStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, 6, 0, 7); g.stroke(); } } }
     g.save(); g.translate(cx, cy); g.rotate(st.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.stroke(); g.fill(); g.restore();
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText('N', w - 14, big ? 40 : 14);
-    if (big && camRect) { const [a, b2, c, e2] = camRect; try { g.drawImage(renderer.domElement, a * renderer.getPixelRatio(), b2 * renderer.getPixelRatio(), c * renderer.getPixelRatio(), e2 * renderer.getPixelRatio(), a, b2, c, e2); } catch (er) { } g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.strokeRect(a + .5, b2 + .5, c - 1, e2 - 1); } };
+    for (const e of enemies) { const [ex2, ey2] = P(e.x, e.z); if (ex2 < -6 || ey2 < -6 || ex2 > w + 6 || ey2 > h + 6) continue; g.strokeStyle = e.dead ? '#777' : '#ff3b2f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ex2 - 5, ey2 - 5); g.lineTo(ex2 + 5, ey2 + 5); g.moveTo(ex2 + 5, ey2 - 5); g.lineTo(ex2 - 5, ey2 + 5); g.stroke(); }
+    if (big && camRect) for (const cr of (Array.isArray(camRect[0]) ? camRect : [camRect])) { const [a, b2, c, e2] = cr; try { g.drawImage(renderer.domElement, a * renderer.getPixelRatio(), b2 * renderer.getPixelRatio(), c * renderer.getPixelRatio(), e2 * renderer.getPixelRatio(), a, b2, c, e2); } catch (er) { } g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.strokeRect(a + .5, b2 + .5, c - 1, e2 - 1); } };
   const resize = () => { renderer.setSize(VW(), VH(), false); const d = Math.min(devicePixelRatio || 1, 2); osd.width = VW() * d; osd.height = VH() * d; og.setTransform(d, 0, 0, d, 0, 0); };
   const CMP = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const drawOsd = (on2, now) => { og.clearRect(0, 0, VW(), VH()); if (!on2) return;
@@ -1406,7 +1480,7 @@ async function open(o = {}) {
   on(window, 'resize', resize); resize();
   const v3 = new T3.Vector3(), fwd = new T3.Vector3();
   // ---------- photos score points ----------
-  const score = { pts: 0, n: 0, seen: new Set() }, scoreB = $('.dfScore b'), scoreS = $('.dfScore span'), flash = $('.dfFlash');
+  const score = { pts: 0, n: 0, seen: new Set(), cnt: new Map() }, scoreB = $('.dfScore b'), scoreS = $('.dfScore span'), flash = $('.dfFlash');
   const BASE = { boat: 100, person: 150, vehicle: 120 };
   const showScore = (p, n, s) => { scoreB.textContent = p; scoreS.textContent = `${n} photo${n === 1 ? '' : 's'} · ${s} target${s === 1 ? '' : 's'}`; };
   const takePhoto = () => {
@@ -1423,48 +1497,76 @@ async function open(o = {}) {
       const sF = Math.min(1, size / .15), sc = (BASE[tg.kind] || 100) * (.5 + .5 * sF) * (1 - .4 * centre);
       if (!best || sc > best.sc) best = { tg, sc, size, centre, dist }; }
     if (!best) { msg(far ? `${far.tg.name} is ${Math.round(far.dist)} m away: get within 200 m to score` : 'Nothing in the photo. Aim at a boat, a vehicle or a person', 3200); return; }
-    const first = !score.seen.has(best.tg); if (first) score.seen.add(best.tg);
+    const first = !score.seen.has(best.tg); if (first) score.seen.add(best.tg); score.cnt.set(best.tg, (score.cnt.get(best.tg) || 0) + 1);
     const pts = Math.max(5, Math.round(best.sc * (first ? 1 : .25) * (st.irPal >= 0 ? 1.15 : 1) / 5) * 5);
     score.pts += pts; score.n++; showScore(score.pts, score.n, score.seen.size);
     const how = best.size >= .15 && best.centre < .25 ? 'sharp and well framed' : best.size < .15 ? 'zoom in for more' : 'centre it for more';
     msg(`+${pts} · ${best.tg.name}${first ? ' · new target' : ''} · ${how}`, 2600);
   };
   on($('.dfShot'), 'click', takePhoto);
+  // drop button on a phone paired with a computer (dropping needs the computer)
+  { const db = document.createElement('button'); db.type = 'button'; db.className = 'dfDrop'; db.textContent = 'DROP'; db.hidden = !CAM; root.appendChild(db); on(db, 'pointerdown', e => { e.stopPropagation(); dropN++; try { navigator.vibrate && navigator.vibrate(25); } catch (x) { } }); }
   // ---------- missions (run by the computer, or by the phone when it flies alone; the phone mirrors them) ----------
-  const MIS = [{ t: 'Free flight', d: 'Fly anywhere. Photograph anything within 200 m for points.' },
-    { t: 'Find the patrol boat', d: 'Photograph the patrol boat.', time: 180, goal: s => s.has(targets.find(x => x.name === 'Patrol boat')) },
-    { t: 'Three of a kind', d: 'Photograph 3 different targets.', time: 120, goal: s => s.size >= 3, prog: s => `${Math.min(3, s.size)}/3` },
-    { t: 'Shadow the RIB', d: 'Keep the RIB tracked for 60 seconds in total.', time: 150, follow: 60 },
-    { t: 'Night search', d: 'It is dark. Use thermal to find and photograph the person hiding in the forest.', time: 240, night: true, goal: s => s.has(targets.find(x => x.name === 'Hidden person')) },
-    { t: 'The drifting boat', d: 'A boat is drifting with its engine off. Find it and photograph it.', time: 180, goal: s => s.has(targets.find(x => x.name === 'Drifting boat')) }];
-  const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB');
-  misEl.querySelector('.mlist').innerHTML = MIS.map((m, i) => `<button type="button" data-m="${i}"><b>${m.t}</b>${m.d}${m.time ? ` <i>${Math.round(m.time / 60 * 10) / 10} min</i>` : ''}</button>`).join('');
-  const AUTH = !CAM; // this device runs the missions
-  let ms = { p: 'none', i: 0, t0: 0, base: new Set(), fol: 0, res: null }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, nightOn = false;
+  // ---------- levels: a voice gives a target, the radar shows where, a photo from under 200 m clears it ----------
+  // run by the computer (or by the phone when it flies alone); the phone mirrors it
+  const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB'); misEl.hidden = endEl.hidden = true;
+  const AUTH = !CAM;
+  const LV = [{ n: 'Patrol boat', night: 0, area: 0 }, { n: 'RIB', night: 1, area: 0 }, { n: 'Hidden person', night: 1, area: 140 }, { n: 'Drifting boat', night: 0, area: 180 },
+    { n: 'Vehicle', night: 1, area: 200 }, { n: 'Sailing boat', night: 0, area: 220 }, { n: 'Person', night: 1, area: 200 }];
+  const SAYN = { 'Patrol boat': 'the patrol boat', 'RIB': 'the fast RIB', 'Hidden person': 'a person hiding in the forest', 'Drifting boat': 'a boat drifting with its engine off', 'Vehicle': 'the car', 'Sailing boat': 'the sailing boat', 'Person': 'the person walking near the village' };
+  let dropN = 0, lastDb = 0, seenEx = 0, ghostB = [];
+  let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
   const setNight = on2 => { if (on2 === nightOn) return; nightOn = on2; uNight.value = on2 ? 1 : 0; renderer.toneMappingExposure = on2 ? .55 : .93; hemi.intensity = on2 ? .22 : 1.35; sunL.intensity = on2 ? .03 : 2.9;
     FOG_EO.color.set(on2 ? 0x07090d : 0xb88158); FOG_EO.near = on2 ? 150 : 380; FOG_EO.far = on2 ? 2600 : 6000; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
   const allSeen = () => remoteSeen || score.seen;
-  const startMission = i => { if (i < 0) { ms = { p: 'choose', i: 0, t0: tAll, base: new Set(), fol: 0, res: null }; setNight(false); return; } const m = MIS[i % MIS.length]; ms = { p: 'run', i: i % MIS.length, t0: tAll, base: new Set(allSeen()), fol: 0, res: null }; setNight(!!m.night); if (m.night && st.irPal < 0) msg('Tip: press Thermal', 3000); };
-  const requestMission = i => { if (AUTH) startMission(i); else netMis = { i, n: netMis.n + 1 }; };
-  on(misEl, 'click', e => { const b = e.target.closest('[data-m]'); if (b) requestMission(+b.dataset.m); });
-  on(endEl, 'click', e => { const b = e.target.closest('[data-go]'); if (!b) return; requestMission(+b.dataset.go); });
-  const misTick = () => { if (ms.p !== 'run') return; const m = MIS[ms.i]; if (!m.time) return; const el = tAll - ms.t0, rem = Math.max(0, m.time - el);
-    const s = new Set([...allSeen()].filter(x => !ms.base.has(x)));
-    if (m.follow) { if (st.track && st.track.name === 'RIB') ms.fol += Math.min(.05, dtNow); }
-    const done = m.follow ? ms.fol >= m.follow : m.goal(s);
-    if (done) { const k = rem / m.time; ms.res = { ok: true, stars: k > .5 ? 3 : k > .2 ? 2 : 1, time: Math.round(el) }; ms.p = 'end'; }
-    else if (rem <= 0) { ms.res = { ok: false, stars: 0, time: Math.round(el) }; ms.p = 'end'; } };
-  const misLine = () => { if (ms.p !== 'run') return ''; const m = MIS[ms.i]; if (!m.time) return 'FREE FLIGHT'; const rem = Math.max(0, m.time - (tAll - ms.t0)), mm = Math.floor(rem / 60), ss = String(Math.floor(rem % 60)).padStart(2, '0');
-    const s = new Set([...allSeen()].filter(x => !ms.base.has(x))); const pr = m.follow ? ` · ${Math.floor(ms.fol)}/${m.follow} s` : m.prog ? ` · ${m.prog(s)}` : ''; return `${m.t.toUpperCase()} · ${mm}:${ss}${pr}`; };
-  let shownP = '', shownRes = '';
-  const misShow = (p, i, line, res) => { mbEl.hidden = !line; if (line) mbEl.textContent = line; misEl.hidden = p !== 'choose';
-    const key = p === 'end' && res ? JSON.stringify(res) + i : ''; if (key !== shownRes) { shownRes = key; endEl.hidden = !key;
-      if (key) { const m = MIS[i]; endEl.innerHTML = `<h3>${res.ok ? 'Mission complete' : 'Time is up'}</h3><div class="stars">${res.ok ? '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars) : '☆☆☆'}</div><p><b></b></p><p>Score so far: <b class="sc"></b> points</p>
-        <div class="row"><button class="hi" data-go="${(i + 1) % MIS.length || 1}">Next mission</button><button data-go="${i}">Try again</button><button data-go="-1">All missions</button><a href="https://airolit.com" target="_blank" rel="noopener">Fly the real CX10 · airolit.com</a></div>`;
-        endEl.querySelector('p b').textContent = `${m.t}: ${res.ok ? 'done in ' + res.time + ' s' : 'not finished'}`; endEl.querySelector('.sc').textContent = scoreB.textContent; } }
-    if (p === 'end' && !nightOn) {} };
+  const cntOf = tg => (score.cnt.get(tg) || 0) + (remoteCnt ? num(remoteCnt[targets.indexOf(tg)]) : 0);
+  // the voice: phone or single screen speaks (the computer stays quiet when a phone is the controller); starts after the first touch
+  let voiceOK = false, sayPending = '';
+  const speak = txt => { if (HOST || !txt || !('speechSynthesis' in window)) return; if (!voiceOK) { sayPending = txt; return; }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); const vs = speechSynthesis.getVoices(); u.voice = vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; u.rate = 1.02; u.pitch = .95; speechSynthesis.speak(u); } catch (e) { } };
+  const unlockVoice = () => { if (voiceOK) return; voiceOK = true; if (sayPending) { const s = sayPending; sayPending = ''; speak(s); } };
+  on(root, 'pointerdown', unlockVoice); on(window, 'keydown', unlockVoice);
+  const startLevel = lv => {
+    if (HOST && enemies.length && lv % 2 === 0) { const ei = (lv / 2 - 1) % enemies.length, e = enemies[ei]; reviveEnemy(e); setNight(lv % 4 === 0);
+      ms = { p: 'run', kind: 'strike', lv, ti: -1, ei, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: `Level ${lv}. Enemy vehicle spotted. It is marked on the map. Switch the computer to the down camera and drop on it.` + (lv % 4 === 0 ? ' It is dark. Use thermal to find it.' : '') };
+      speak(ms.s); return; }
+    const pl = HOST ? Math.ceil(lv / 2) : lv;
+    const L = LV[(pl - 1) % LV.length], loop = Math.floor((pl - 1) / LV.length);
+    const pool = targets.filter(x => x.name === L.n && x.route); const tg = pool[(lv * 7) % Math.max(1, pool.length)] || targets.find(x => x.route);
+    const ar = L.area ? Math.min(380, L.area + loop * 60) : (loop ? 160 : 0), ang = lv * 2.4, off = ar * .55;
+    ms = { p: 'run', kind: 'photo', lv, ti: targets.indexOf(tg), t0: tAll, c0: cntOf(tg), ax: Math.cos(ang) * off, az: Math.sin(ang) * off, ar, k: ++sayK, s: '' };
+    setNight(!!L.night);
+    ms.s = `${lv === 1 ? 'Find this target.' : 'Find more targets.'} Level ${lv}. Find ${SAYN[L.n] || 'the target'} and take a photo from less than 200 metres.` + (L.night ? ' It is dark. Use thermal.' : '') + (ar ? ' It is somewhere in the circle on the radar.' : ' It is marked on the radar.');
+    speak(ms.s); if (L.night && st.irPal < 0) msg('Tip: press Thermal', 3500); };
+  const lvTick = () => { if (ms.p === 'run') { const tg = targets[ms.ti], e = enemies[ms.ei], ok = ms.kind === 'strike' ? e && e.dead : tg && cntOf(tg) > ms.c0;
+      if (ok) { ms.p = 'done'; ms.dt = Math.round(tAll - ms.t0); ms.t1 = performance.now(); ms.k = ++sayK; ms.s = ms.kind === 'strike' ? `Target destroyed in ${ms.dt} seconds. Good drop.` : `Target photographed in ${ms.dt} seconds. Well done.`; speak(ms.s); } }
+    else if (ms.p === 'done' && performance.now() - ms.t1 > 4500) startLevel(ms.lv + 1); };
+  const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const lvLine = () => { const tg = targets[ms.ti]; if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
+  // the objective for the radar: an exact target, or a search circle that moves with it
+  const objective = () => { const q = AUTH ? ms : netS && netS.ms; if (!q || q.p !== 'run') return null; if (q.kind === 'strike') { const e = enemies[num(q.ei, -1)]; return e ? { x: e.x, z: e.z, r: 0, enemy: true } : null; }
+    const tg = targets[num(q.ti, -1)]; if (!tg) return null; const p2 = tg.g.position;
+    return num(q.ar) > 0 ? { x: p2.x + num(q.ax), z: p2.z + num(q.az), r: num(q.ar) } : { x: p2.x, z: p2.z, r: 0 }; };
+  // radar (computer screens and a phone flying alone; a paired phone shows it on its map)
+  const radar = document.createElement('canvas'); radar.className = 'dfRadar'; root.appendChild(radar); const rg = radar.getContext('2d');
+  const drawRadar = (x, y, s) => { const d = Math.min(devicePixelRatio || 1, 2); radar.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`; if (radar.width !== Math.round(s * d)) { radar.width = radar.height = Math.round(s * d); }
+    const g = rg, R = s / 2, RANGE = 1000, k = (R - 6) / RANGE; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, s, s);
+    g.fillStyle = 'rgba(8,12,12,.62)'; g.beginPath(); g.arc(R, R, R - 1, 0, 7); g.fill(); g.strokeStyle = 'rgba(160,255,190,.28)'; g.lineWidth = 1;
+    for (const f of [.33, .66, 1]) { g.beginPath(); g.arc(R, R, (R - 6) * f, 0, 7); g.stroke(); }
+    g.beginPath(); g.moveTo(R, 6); g.lineTo(R, s - 6); g.moveTo(6, R); g.lineTo(s - 6, R); g.stroke();
+    const yw = st.yaw, c = Math.cos(yw), sn = Math.sin(yw), P = (wx, wz) => { const dx = wx - st.x, dz = wz - st.z; return [R + (dx * c + dz * sn) * k, R - (dx * sn - dz * c) * k]; };
+    { const sw = (tAll * 1.6) % (Math.PI * 2), gr = g.createConicGradient ? g.createConicGradient(sw, R, R) : null; if (gr) { gr.addColorStop(0, 'rgba(120,255,170,.22)'); gr.addColorStop(.12, 'rgba(120,255,170,0)'); gr.addColorStop(1, 'rgba(120,255,170,0)'); g.fillStyle = gr; g.beginPath(); g.arc(R, R, R - 6, 0, 7); g.fill(); } }
+    const [nx, ny] = P(st.x, st.z - 1e4); const na = Math.atan2(ny - R, nx - R); g.fillStyle = '#cfe'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', R + Math.cos(na) * (R - 12), R + Math.sin(na) * (R - 12));
+    const ob = objective(); if (ob) { let [ox, oy] = P(ob.x, ob.z); const dd = Math.hypot(ox - R, oy - R), lim = R - 8, pul = .5 + .5 * Math.sin(tAll * 5);
+      if (dd > lim) { const a = Math.atan2(oy - R, ox - R); ox = R + Math.cos(a) * lim; oy = R + Math.sin(a) * lim; g.fillStyle = '#ff5a36'; g.save(); g.translate(ox, oy); g.rotate(a); g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.restore(); }
+      else if (ob.r > 0) { g.fillStyle = `rgba(255,90,54,${.18 + .1 * pul})`; g.strokeStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, Math.max(6, ob.r * k), 0, 7); g.fill(); g.stroke(); }
+      else { g.fillStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, 4, 0, 7); g.fill(); g.strokeStyle = `rgba(255,90,54,${1 - pul})`; g.beginPath(); g.arc(ox, oy, 4 + pul * 9, 0, 7); g.stroke(); }
+      g.fillStyle = '#fff'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText(`${Math.round(Math.hypot(ob.x - st.x, ob.z - st.z))} m`, R, s - 12); }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(R, R - 7); g.lineTo(R - 5, R + 5); g.lineTo(R + 5, R + 5); g.closePath(); g.fill(); };
+  if (HOST) root.classList.add('host');
+  root._enemies = enemies; root._ms = () => ms;
   let dtNow = 0;
-  on(window, 'keydown', e => { if (alive && e.key.toLowerCase() === 'p') takePhoto(); });
+  on(window, 'keydown', e => { if (!alive) return; const k = e.key.toLowerCase(); if (k === 'p') takePhoto(); if (k === 'b' && HOST) dropBomb(); });
   const frame = now => {
     if (!alive) return; raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll; dtNow = dt;
@@ -1472,7 +1574,11 @@ async function open(o = {}) {
       if (tAll > 4 && prT > 1.5) { prT = 0; const np = ftAvg > 1 / 40 ? Math.max(.6, prNow - .1) : ftAvg < 1 / 55 ? Math.min(PR_MAX, prNow + .05) : prNow;
         if (Math.abs(np - prNow) > .01) { prNow = np; renderer.setPixelRatio(prNow); renderer.setSize(VW(), VH(), false); } } }
     pollNet(now);
-    if (AUTH) { misTick(); misShow(ms.p, ms.i, misLine(), ms.res); } else if (netS && netS.ms) { const q = netS.ms; misShow(q.p, num(q.i), typeof q.l === 'string' ? q.l : '', q.r && typeof q.r === 'object' ? q.r : null); setNight(!!netS.nt); }
+    if (AUTH) { lvTick(); const l2 = lvLine(); mbEl.hidden = !l2; if (l2) mbEl.textContent = l2; }
+    else if (netS && netS.ms) { const q = netS.ms; const l2 = typeof q.l === 'string' ? q.l : ''; mbEl.hidden = !l2; if (l2) mbEl.textContent = l2; setNight(!!netS.nt); if (num(q.k) !== lastMn && typeof q.s === 'string') { lastMn = num(q.k); speak(q.s.slice(0, 300)); }
+      if (Array.isArray(netS.ex)) for (const x of netS.ex) if (Array.isArray(x) && num(x[3]) > seenEx) { seenEx = num(x[3]); explode(num(x[0]), num(x[1]), num(x[2]), !!x[4]); }
+      if (Array.isArray(netS.ed)) enemies.forEach((e, i) => { if (netS.ed[i] && !e.dead) killEnemy(e); else if (!netS.ed[i] && e.dead) reviveEnemy(e); });
+      const bb = Array.isArray(netS.bb) ? netS.bb.slice(0, 8) : []; while (ghostB.length < bb.length) { const m = new T3.Mesh(bombG, bombM); scene.add(m); ghostB.push(m); } ghostB.forEach((m, i) => { m.visible = i < bb.length; if (m.visible) m.position.set(num(bb[i][0]), num(bb[i][1]), num(bb[i][2])); }); }
     // inputs
     const K = k => keys.has(k) ? 1 : 0;
     let f = K('w') - K('s'), r = K('d') - K('a'), u = K('r') + K(' ') - K('f') - K('c'), yw = K('e') - K('q');
@@ -1511,12 +1617,11 @@ async function open(o = {}) {
       if (st.auto && st.auto.land) dvy = -Math.min(2, Math.max(.6, (st.y - g) * .5));
     }
     if (st.landed) { dvx = dvz = dvy = 0; }
-    ax = (dvx - st.vx); az = (dvz - st.vz); const kA = Math.min(1, dt * 1.6);
-    st.vx += ax * kA; st.vz += az * kA; st.vy += (dvy - st.vy) * Math.min(1, dt * 3);
+    ax = (dvx - st.vx); az = (dvz - st.vz); const idle = Math.abs(f) + Math.abs(r) < .03 && !st.auto && !(st.follow && st.track); const kA = Math.min(1, dt * (idle ? 5 : 1.6));
+    st.vx += ax * kA; st.vz += az * kA; st.vy += (dvy - st.vy) * Math.min(1, dt * (Math.abs(u) < .03 ? 6 : 3));
     const gust = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wx = WIND_DIR.x * WIND * gust, wz = WIND_DIR.y * WIND * gust;
-    if (!st.track && !st.landed && Math.abs(st.gy) > .002) { const dyw2 = Math.max(-1.3 * dt, Math.min(1.3 * dt, wrapA(st.gy) * Math.min(1, dt * 2.2))); st.yaw += dyw2; st.gy -= dyw2; }
+    if (!st.track && !st.landed && Math.abs(st.gy) > .002) { const dyw2 = Math.max(-3.5 * dt, Math.min(3.5 * dt, wrapA(st.gy) * Math.min(1, dt * 9))); st.yaw += dyw2; st.gy -= dyw2; }
     st.x += st.vx * dt; st.z += st.vz * dt; st.y += st.vy * dt;
-    if (!st.landed && !(st.follow && st.track)) { st.x += wx * .1 * dt; st.z += wz * .1 * dt; }
     const lim = S / 2 - 60; if (Math.abs(st.x) > lim || Math.abs(st.z) > lim) { st.x = Math.max(-lim, Math.min(lim, st.x)); st.z = Math.max(-lim, Math.min(lim, st.z)); if (!msg.edge) { msg('Edge of the map'); msg.edge = 1; setTimeout(() => msg.edge = 0, 4000); } }
     const gNow = groundAt(st.x, st.z); if (st.y > 500) { st.y = 500; st.vy = Math.min(0, st.vy); }
     if (st.y <= gNow + .02) { st.y = gNow; if (st.vy < 0) st.vy = 0; if (!st.landed && (st.auto && st.auto.land || (u < -.2 && Math.hypot(st.vx, st.vz) < 1.5))) { st.landed = true; st.auto = null; st.vx = st.vz = 0; msg('Landed'); } }
@@ -1543,11 +1648,12 @@ async function open(o = {}) {
       const pal = Math.round(num(rc.p, -1)); if (pal !== st.irPal && pal >= -1 && pal <= 2) { st.irPal = pal; if (pal >= 0) U.uPal.value = pal; irBtn.textContent = 'Thermal: ' + (pal < 0 ? 'off' : PALN[pal]); irBtn.setAttribute('aria-pressed', pal >= 0); }
       if (num(rc.sn) > 0) showScore(num(rc.sp), num(rc.sn), num(rc.ss));
       if (Array.isArray(rc.sid)) remoteSeen = new Set(rc.sid.map(i => targets[i]).filter(Boolean));
-      if (num(rc.mn) > lastMn) { lastMn = num(rc.mn); startMission(Math.round(num(rc.mc, -1))); }
+      if (Array.isArray(rc.pk)) remoteCnt = rc.pk.slice(0, 64);
+      if (num(rc.db) > lastDb) { lastDb = num(rc.db); dropBomb(); }
       const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
     if (NET && now - netSent > 66) { netSent = now; try {
-      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ms: { p: ms.p, i: ms.i, l: misLine(), r: ms.res }, nt: nightOn });
-      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)) });
+      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: nightOn, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0) });
+      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN });
     } catch (e) { } }
     if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.gy = wrapA(st.gy) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(st.gy) + Math.abs(st.gp) < .002) { st.gy = 0; st.gp = 0; st.home = false; } }
     const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
@@ -1563,7 +1669,7 @@ async function open(o = {}) {
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
-    lifeTick(dt);
+    lifeTick(dt); if (AUTH) bombTick(dt); fxTick(dt);
     // camera finishing: autofocus, heat shimmer, sun glare and exposure, thermal quirks
     const nowS = now / 1000; let blur = 0;
     if (st.zoom > 1.6) { const za = nowS - st.zoomT, fa = nowS - st.focT, x = Math.min(za, fa); blur = za < .08 ? 1 : Math.exp(-x * 5) * (.55 + .45 * Math.abs(Math.cos(x * 13))); blur *= .0045 * Math.min(1, (st.zoom - 1.6) / 4); }
@@ -1584,10 +1690,12 @@ async function open(o = {}) {
       sunL.castShadow = !nightOn; mainCam.getWorldDirection(_d); const ahead = Math.min(220, Math.max(60, mainCam.position.y * 3));
       const cx = mainCam.position.x + _d.x * ahead, cz = mainCam.position.z + _d.z * ahead, cy = groundAt(cx, cz);
       sunL.target.position.set(cx, cy, cz); sunL.position.set(cx, cy, cz).addScaledVector(SUN, 2000); sunL.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
-    if (CAM && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
+    if (HOST) { hostViews(W, H, now); freezeNow = false; drawOsd(false, now); }
+    else if (CAM && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
     else { renderView(mainCam, ir && mainCam === gcam, 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
-    if (!CAM) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
-    pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px`;
+    if (!CAM && !HOST) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
+    if (CAM || HOST) radar.style.display = 'none'; else { radar.style.display = ''; if (touch) drawRadar(VW() - 64 - 96, 58, 96); else { const rs = Math.round(Math.min(170, Math.max(120, H * .17))); drawRadar(vw.pip[0], Math.max(150, vw.pip[1] - rs - 12), rs); } }
+    pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px` + (HOST ? ';display:none' : '');
     pipT.textContent = CAM ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
     if (CAM) { if (st.mapMain) drawMap([0, 0, W, H], true, vw.pip); else drawMap(vw.pip); }
     $('.dfVig').style.display = $('.dfGrain').style.display = CAM && st.mapMain ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
@@ -1613,7 +1721,7 @@ async function open(o = {}) {
   $('.dfL').remove(); help.hidden = !!(HOST && o.qr) || CAM;
   trBtn.hidden = true;
   if (touch && !NET) { help.hidden = true; root.querySelector('[data-a=centre]').hidden = false; 
-    msg('Tap a boat, vehicle or person to track it. Get within 200 m of one and take a photo to score', 5000); setTimeout(() => { if (alive && st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; } startMission(-1); }, 1200); }
+    msg('Tap a boat, vehicle or person to track it. Get within 200 m of one and take a photo to score', 5000); setTimeout(() => { if (alive && st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; } startLevel(1); }, 1200); }
   if (CAM) {  root.querySelector('[data-a=help]').hidden = true; msg('Tap a boat, vehicle or person to track it. Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); } raf = requestAnimationFrame(frame);
   o.onReady && o.onReady();
   return { close };
@@ -1657,7 +1765,7 @@ window.deFly={open};
    const to=setTimeout(()=>fail('Could not reach the computer. Check that it still shows the QR code, then try again.'),15000);
    peer.on('error',()=>{clearTimeout(to);fail('Could not reach the computer. Check that it still shows the QR code, then try again.');});
    peer.on('open',()=>{const c=peer.connect('airolitcx10-'+code,{reliable:false});c.on('open',async()=>{ok=true;clearTimeout(to);L.attach(c);st.textContent='';ov.style.display='none';
-     const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,onClose:()=>{done();ov.style.display='';}}));});});});}
+     const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
 }
 </script>
 <script>
@@ -1667,7 +1775,7 @@ window.deFly={open};
 
 
 <style>
-.howto{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:10px;margin-top:20px}.howto>div{background:rgba(13,13,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:14px 16px}.howto b{font:700 30px/1 "Barlow Condensed",sans-serif;color:#db5c3d}.howto h4{margin:6px 0 5px;font:700 20px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff}.howto p{margin:0;font-size:13px;line-height:1.45;color:#e2ded7;max-width:none;text-shadow:none}.howto em{font-style:normal;color:#fff;font-weight:600}.alone{font-size:13px;color:#cfcac3;margin:10px 0 0}@media(max-width:760px){.howto{grid-template-columns:minmax(0,1fr)}}@media(max-height:520px){.howto,.alone{display:none}}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,350px));gap:10px;margin-top:22px}.ways .w{position:relative;background:rgba(13,13,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:16px 18px;border-left:3px solid rgba(236,233,228,.25)}.ways .best{border-left-color:#c14829}.ways span{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#c14829;color:#fff;padding:3px 8px;margin-bottom:8px}.ways span.ok{background:rgba(236,233,228,.16)}.ways h4{margin:0 0 4px;font-size:17px}.ways p{margin:0;font-size:13px;line-height:1.5;color:#cfcac3}.hh{margin:22px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfcac3}@media(max-width:700px){.ways{grid-template-columns:minmax(0,1fr)}}.howto{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:10px;margin-top:20px}.howto>div{background:rgba(13,13,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:14px 16px}.howto b{font:700 30px/1 "Barlow Condensed",sans-serif;color:#db5c3d}.howto h4{margin:6px 0 5px;font:700 20px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff}.howto p{margin:0;font-size:13px;line-height:1.45;color:#e2ded7;max-width:none;text-shadow:none}.howto em{font-style:normal;color:#fff;font-weight:600}.alone{font-size:13px;color:#cfcac3;margin:10px 0 0}@media(max-width:760px){.howto{grid-template-columns:minmax(0,1fr)}}@media(max-height:520px){.howto,.alone{display:none}}
 footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--dim);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 dialog{width:min(1120px,calc(100% - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -1987,7 +2095,10 @@ function tetherAlt(S,E){const M2=$('mv2'),R=$('altR'),V=$('altV'),H=$('altH'),ro
   // When left alone, the drone climbs slowly to 40 m and back down, over and over; the slider follows.
   const auto=now=>{ar=0;if(!vis||still)return;if(now>hold&&!raf){const T=26000,ph=((now-t0)%T)/T,h=2+38*(.5-.5*Math.cos(ph*2*Math.PI));cur=goal=h;R.value=Math.round(h);apply();}else if(now<=hold)t0=now-(T_of(cur));ar=requestAnimationFrame(auto);};
   const T_of=h=>{const x=Math.min(1,Math.max(0,(h-2)/38)),ph=Math.acos(1-2*x)/(2*Math.PI);return ph*26000;};
-  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!ar)ar=requestAnimationFrame(auto);}).observe(M2);
+  // the climb only starts once the tether view is properly on screen, from the ground, so the payload can be seen going up
+  new IntersectionObserver(es=>{const was=vis;vis=es[0].isIntersecting&&es[0].intersectionRatio>=.55;
+    if(vis&&!was){cur=goal=2;R.value=2;apply();t0=performance.now()+1500;if(!ar)ar=requestAnimationFrame(auto);}
+    else if(!vis&&was){cur=goal=2;R.value=2;apply();}},{threshold:[0,.55,1]}).observe(M2);
   T2={S,root};tetherPayload();
   apply();}
 // ---- the payload on the hero drone is also fitted to the tethered drone ----
