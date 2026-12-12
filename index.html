@@ -102,7 +102,7 @@ button{font:inherit;color:inherit}
 .scue.gone{opacity:0;pointer-events:none}
 .ztip{grid-row:1;grid-column:1;align-self:center;justify-self:center;z-index:5;background:rgba(13,13,14,.78);color:#fff;padding:12px 18px;font-size:14px;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ztip[hidden]{display:none}
-@media(max-width:900px){.scue,.ztip{display:none}}
+@media(max-width:900px){.scue{display:none}}
 @media(prefers-reduced-motion:reduce){.scue i:after{animation:none}}
 
 
@@ -119,7 +119,7 @@ button{font:inherit;color:inherit}
       <div>10 kg<small>payload</small></div>
       <div>IP55<small>weather rating</small></div>
     </div>
-    <p style="font-size:13px;color:var(--dim);margin-top:22px">Drag to rotate · Ctrl + scroll to zoom</p>
+    <p style="font-size:13px;color:var(--dim);margin-top:22px">Drag to rotate · scroll over the drone to zoom</p>
   </div>
   <model-viewer id="mv" src="assets/cx10.gltf.json" alt="3D model of the Airolit CX10 drone" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="14deg" interaction-prompt="none" environment-image="assets/env.jpg" exposure="3.2" tone-mapping="aces" shadow-intensity="1.1" shadow-softness=".9" camera-orbit="52.5deg 73.5deg 16.9m" field-of-view="12deg" camera-target="0m -0.3m 0m" disable-tap min-field-of-view="2deg" max-camera-orbit="auto auto 80m" touch-action="pan-y">
     <button class="hs" slot="hotspot-contacts" data-position="0m 0.72m -1.6m" data-normal="0 0 -1" data-hs="contacts">Connectors</button>
@@ -197,7 +197,6 @@ button{font:inherit;color:inherit}
 </dialog>
 
   <a class="scue" id="scue" href="#payloads"><span>Scroll for payloads, specs and more</span><i aria-hidden="true"></i></a>
-  <div class="ztip" id="ztip" hidden>Hold <b>Ctrl</b> and scroll to zoom the model</div>
   <div class="hpay" id="payloads">
     <div class="wrap">
       <h2 class="vh">Pick a payload</h2>
@@ -2004,11 +2003,11 @@ function tetherPayload(){if(!T2)return;if(t2p){T2.root.remove(t2p);t2p=null;}con
 function motorLoop(ts){if(!motors){mraf=0;return;}spin=ts/1000*34;pose();mraf=requestAnimationFrame(motorLoop);}
 function setMotors(on){const E=ensureExtras();motors=!!on&&st.arms<.02&&!!E;if(E)E.discs.forEach(d=>d.visible=motors);if(motors&&!mraf)mraf=requestAnimationFrame(motorLoop);if(!motors){spin=0;pose();}}
 function setCable(on){const E=ensureExtras();if(E){E.cable.visible=on;const S=scn();if(S&&S.queueRender)S.queueRender();}}
-// ---- mouse wheel: the page scrolls; Ctrl + wheel zooms the model ----
-{const tip=$('ztip'),cue=$('scue');let tipT=0,lastTip=0;
- // caught on the way in (capture), before the 3D viewer sees it: a plain wheel never reaches the viewer, so the page scrolls
- mv.addEventListener('wheel',e=>{e.stopPropagation();if(e.ctrlKey||e.metaKey){e.preventDefault();try{const f=mv.getFieldOfView();mv.fieldOfView=Math.max(2,Math.min(40,f*Math.exp(e.deltaY*.0018)))+'deg';}catch(x){}return;}
-  const now=Date.now();if(now-lastTip>6000&&scrollY<innerHeight*.6){lastTip=now;tip.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>tip.hidden=true,1600);}},{passive:false,capture:true});
+// ---- mouse wheel: over the middle of the model it zooms, anywhere else it scrolls the page ----
+{const cue=$('scue');
+ const inZone=e=>{const r=mv.getBoundingClientRect(),h=Math.min(r.height,innerHeight-r.top),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/Math.max(1,h)-.52;return (x/.32)**2+(y/.42)**2<=1;};
+ // caught on the way in (capture), before the 3D viewer sees it: outside the middle it never reaches the viewer, so the page scrolls
+ mv.addEventListener('wheel',e=>{if(!inZone(e))e.stopPropagation();},{passive:true,capture:true});
  const cueUp=()=>cue.classList.toggle('gone',scrollY>60);addEventListener('scroll',cueUp,{passive:true});cueUp();}
 // ---- scroll-driven hero ----
 const SD_ON=false,SEGS={arms:[.2,.45],legs:[.45,.7],contacts:[.7,.95]};
