@@ -161,7 +161,7 @@ const CSS = `
 #defly .dfIntro .cap{position:absolute;left:5vw;bottom:calc(7vh + 28px);font:600 13px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .6s}
 #defly .dfIntro .cap b{display:block;font:700 22px/1.2 system-ui,sans-serif;letter-spacing:.02em}
 #defly .dfIntro .ron{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7dffaa;background:rgba(6,20,12,.72);border:1px solid #7dffaa;padding:10px 18px;opacity:0;transition:opacity .4s}
-#defly .dfIntro .skip{position:absolute;right:20px;bottom:calc(7vh + 20px);pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:8px 16px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#defly .dfIntro .skip{position:absolute;right:20px;bottom:calc(7vh + 20px);pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:8px 16px;font:600 13px system-ui,sans-serif;cursor:pointer;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#defly .dfIntro .skip i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,90,54,.75)}#defly .dfIntro .skip span{position:relative}
 #defly .dfIntro .ron{white-space:nowrap}@media (max-width:600px){#defly .dfIntro .cap{right:5vw;font-size:11px}#defly .dfIntro .cap b{font-size:17px}#defly .dfIntro .ron{font-size:15px;padding:8px 12px}#defly .dfIntro .skip{top:calc(7vh + 14px);bottom:auto;right:auto;left:14px}}
 #defly .dfMsg{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:rgba(10,12,14,.75);padding:8px 14px;font-size:14px;display:none;pointer-events:none}
 #defly.touch .dfBar{padding:5px;gap:5px}
@@ -1248,7 +1248,7 @@ async function open(o = {}) {
   if (HOST) root.classList.add('host');
   // ---- opening shot: HMS Visby, and the tethered radar CX10 climbing to 50 m ----
   const icam = new T3.PerspectiveCamera(40, 1, .1, 12000), ITOT = 21, afterIntro = [];
-  const iEl = document.createElement('div'); iEl.className = 'dfIntro'; iEl.innerHTML = '<div class="bars"></div><div class="cap"></div><div class="ron">RADAR ONLINE</div><button type="button" class="skip">Skip intro ›</button>'; root.appendChild(iEl);
+  const iEl = document.createElement('div'); iEl.className = 'dfIntro'; iEl.innerHTML = '<div class="bars"></div><div class="cap"></div><div class="ron">RADAR ONLINE</div><button type="button" class="skip"><i></i><span>Hold to skip</span></button>'; root.appendChild(iEl);
   const iCap = iEl.querySelector('.cap'), iRon = iEl.querySelector('.ron'); let iT = 0, capK = '';
   const rdAlt = t => { const u = Math.max(0, Math.min(1, (t - 5.5) / 11)); return 50 * u * u * (3 - 2 * u); };
   const setRadar = () => { if (radarOn) return; radarOn = true; radarOnT = tAll; if (introOn) { iRon.style.opacity = 1; setTimeout(() => iRon.style.opacity = 0, 3200); } else msg('RADAR ONLINE', 2500); speak('Radar online'); try { navigator.vibrate && navigator.vibrate(40); } catch (x) { } };
@@ -1270,11 +1270,17 @@ async function open(o = {}) {
     else if (t < 10) { const k2 = (t - 4.5) / 5.5, p = shipPt(2.2 - k2 * .4, RD.base + .45, 22.6 + k2 * .6); icam.fov = 62; icam.position.copy(p); icam.lookAt(d.x, d.y + .2, d.z); }
     else if (t < 15) { const k2 = (t - 10) / 5, side = shipPt(7 - k2 * 2, 0, 19.8 - 4 + k2 * 3); icam.fov = 38; icam.position.set(side.x, d.y - 2.2 + k2 * 1.2, side.z); icam.lookAt(d.x, d.y + .1, d.z); }
     else { const k2 = sm((t - 15) / 5), c = shipPt(0, 0, 0), near = shipPt(8, d.y - 1, 12), far = shipPt(125, 0, -70); far.y = 36; const p = lerp3(near, far, k2); icam.fov = 38 + k2 * 8; icam.position.copy(p); icam.lookAt(lerp3(d, new T3.Vector3(c.x, (d.y + 6) * .5, c.z), k2)); } };
-  root._iT = v => { iT = v; return introOn; }; root._rd = () => RD && [RD.att.y, RD.g.position.y];
+  root._iT = v => { if (v != null) iT = v; return [introOn, iT, skT0]; }; root._rd = () => RD && [RD.att.y, RD.g.position.y];
   const endIntro = () => { if (!introOn) return; introOn = false; root.classList.remove('intro'); if (!MAPV && !HOST) mapEl.hidden = true; if (RD) RD.alt = 50; setRadar(); while (afterIntro.length) afterIntro.shift()(); };
-  iEl.querySelector('.skip').addEventListener('click', e => { e.stopPropagation(); endIntro(); });
-  on(root, 'pointerdown', e => { if (introOn) { e.stopPropagation(); e.preventDefault(); endIntro(); } }, true);
-  on(window, 'keydown', e => { if (introOn) { e.stopImmediatePropagation(); endIntro(); } }, true);
+  // skipping needs a 2 s hold on the button (or on Esc / Space), with a bar filling across it
+  const skB = iEl.querySelector('.skip'), skBar = skB.firstChild; let skT0 = 0, skRaf = 0;
+  const skStop = () => { skT0 = 0; cancelAnimationFrame(skRaf); skBar.style.width = '0'; };
+  const skGo = () => { if (!introOn || skT0) return; skT0 = performance.now(); const f = () => { if (!skT0 || !introOn) return; const k = Math.min(1, (performance.now() - skT0) / 2000); skBar.style.width = (k * 100) + '%'; if (k >= 1) { skStop(); endIntro(); } else skRaf = requestAnimationFrame(f); }; skRaf = requestAnimationFrame(f); };
+  on(root, 'pointerdown', e => { if (!introOn) return; e.stopPropagation(); e.preventDefault(); if (skB.contains(e.target)) { try { skB.setPointerCapture(e.pointerId); } catch (x) { } skGo(); } }, true);
+  for (const ev of ['pointerup', 'pointercancel']) on(window, ev, skStop, true); skB.addEventListener('pointerleave', skStop);
+  on(window, 'keydown', e => { if (!introOn) return; e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat && (e.key === 'Escape' || e.key === ' ')) skGo(); }, true);
+  on(window, 'keyup', e => { if (introOn && (e.key === 'Escape' || e.key === ' ')) skStop(); }, true);
+  on(root, 'click', e => { if (introOn) { e.stopPropagation(); e.preventDefault(); } }, true);
   root._setTime = setTime; root._lv = startLevel;
   root._enemies = enemies; root._ms = () => ms;
   let dtNow = 0;
