@@ -1299,7 +1299,7 @@ async function open(o = {}) {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); st.gy += dx * f; st.gp = clampP(st.gp - dy * f); if (st.track) setTrack(null); }
+    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + dx * f; st.gp = clampP(st.gp - dy * f); }
   });
   const up = e => {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
@@ -1591,7 +1591,7 @@ async function open(o = {}) {
     f = Math.max(-1, Math.min(1, f)); r = Math.max(-1, Math.min(1, r)); u = Math.max(-1, Math.min(1, u)); yw = Math.max(-1, Math.min(1, yw));
     if (NET && peerSeen && now - peerSeen > 4000 && netEl.textContent.indexOf('connected') >= 0) netEl.textContent = CAM ? 'Phone camera · lost the computer' : 'Phone camera · lost the phone';
     if (zi) setZoom(st.zoom * Math.exp(zi * dt * 1.6));
-    if (gyi || gpi) { st.home = false; const sp2 = 1.1 / Math.sqrt(st.zoom); st.gy += gyi * sp2 * dt; st.gp = clampP(st.gp + gpi * sp2 * dt); if (st.track) setTrack(null); }
+    if (gyi || gpi) { st.home = false; const sp2 = 1.1 / Math.sqrt(st.zoom); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + gyi * sp2 * dt; st.gp = clampP(st.gp + gpi * sp2 * dt); }
     if (motion.on && motion.dev) { if (motion.prev && !st.track && !(drag && drag.moved)) { const k2 = 1 / Math.sqrt(st.zoom); const dyw = wrapA(motion.dev[0] - motion.prev[0]), dpt = motion.dev[1] - motion.prev[1]; if (Math.abs(dyw) + Math.abs(dpt) > .004) st.home = false; st.gy -= dyw * k2; st.gp = clampP(st.gp + dpt * k2); } motion.prev = motion.dev.slice(); }
     const userFly = Math.abs(f) + Math.abs(r) + Math.abs(u) + Math.abs(yw) > .05;
     if (userFly) { st.auto = null; if (st.landed && u > .2) st.landed = false; }
@@ -1600,9 +1600,9 @@ async function open(o = {}) {
     if (CAM) {
       const n = netS; if (n) { const k = Math.min(1, dt * 10); st.x += (num(n.x, st.x) - st.x) * k; st.y += (num(n.y, st.y) - st.y) * k; st.z += (num(n.z, st.z) - st.z) * k; st.yaw += wrapA(num(n.yaw) - st.yaw) * k;
         const yawWas = st.yaw;
-        st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz); if (!st.track) st.gy -= wrapA(st.yaw - yawWas);
+        st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz);
         if (Array.isArray(n.s)) targets.forEach((t, i) => { if (!t.route || typeof n.s[i] !== 'number') return; const want = n.s[i] + t.speed * (now - n.at) / 1000; t.s = Math.abs(want - t.s) > 30 ? want : t.s + (want - t.s) * k; }); }
-      flyBtn.textContent = st.landed ? 'Take off' : 'Land';
+      flyBtn.textContent = st.landed ? 'Take off' : 'Land'; if (!st.track && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
     } else {
     const g = groundAt(st.x, st.z);
     let dvx, dvz, dvy;
@@ -1612,7 +1612,7 @@ async function open(o = {}) {
       dvx = Math.max(-15, Math.min(15, (gx - st.x) * .4)); dvz = Math.max(-15, Math.min(15, (gz - st.z) * .4)); dvy = Math.max(-4, Math.min(4, (gyAlt - st.y) * .5));
       const wantYaw = Math.atan2(tp.x - st.x, -(tp.z - st.z)); let dyaw = ((wantYaw - st.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; st.yaw += Math.max(-1, Math.min(1, dyaw)) * dt * 1.2;
     } else {
-      const vf = f * 15, vr = r * 15; dvx = vf * sf + vr * cf; dvz = -vf * cf + vr * sf; dvy = u * 4; st.yaw += yw * dt * 1.25;
+      const vf = f * 15, vr = r * 15; dvx = vf * sf + vr * cf; dvz = -vf * cf + vr * sf; dvy = u * 4; st.yaw += yw * dt * 1.25; if (!HOST && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
       if (st.auto && st.auto.climb != null) { dvy = Math.min(3, (st.auto.climb - st.y) * 1.2); if (Math.abs(st.auto.climb - st.y) < .3) { st.auto = null; msg(touch ? 'Hovering. Fly with the sticks, drag to aim the camera, tap a boat to track it' : 'Hovering. Fly with W A S D, drag to aim the camera, click a boat to track it', 4000); } }
       if (st.auto && st.auto.land) dvy = -Math.min(2, Math.max(.6, (st.y - g) * .5));
     }
@@ -1620,7 +1620,7 @@ async function open(o = {}) {
     ax = (dvx - st.vx); az = (dvz - st.vz); const idle = Math.abs(f) + Math.abs(r) < .03 && !st.auto && !(st.follow && st.track); const kA = Math.min(1, dt * (idle ? 5 : 1.6));
     st.vx += ax * kA; st.vz += az * kA; st.vy += (dvy - st.vy) * Math.min(1, dt * (Math.abs(u) < .03 ? 6 : 3));
     const gust = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wx = WIND_DIR.x * WIND * gust, wz = WIND_DIR.y * WIND * gust;
-    if (!st.track && !st.landed && Math.abs(st.gy) > .002) { const dyw2 = Math.max(-3.5 * dt, Math.min(3.5 * dt, wrapA(st.gy) * Math.min(1, dt * 9))); st.yaw += dyw2; st.gy -= dyw2; }
+    if (!st.track && !st.landed) { const e2 = wrapA((st.ch ?? st.yaw) - st.yaw); if (Math.abs(e2) > .002) st.yaw += Math.max(-1.6 * dt, Math.min(1.6 * dt, e2 * Math.min(1, dt * 3))); }
     st.x += st.vx * dt; st.z += st.vz * dt; st.y += st.vy * dt;
     const lim = S / 2 - 60; if (Math.abs(st.x) > lim || Math.abs(st.z) > lim) { st.x = Math.max(-lim, Math.min(lim, st.x)); st.z = Math.max(-lim, Math.min(lim, st.z)); if (!msg.edge) { msg('Edge of the map'); msg.edge = 1; setTimeout(() => msg.edge = 0, 4000); } }
     const gNow = groundAt(st.x, st.z); if (st.y > 500) { st.y = 500; st.vy = Math.min(0, st.vy); }
@@ -1644,7 +1644,7 @@ async function open(o = {}) {
     gcam.position.set(v3.x + Math.sin(st.yaw) * .25, Math.min(v3.y - .12, st.y - .06), v3.z - Math.cos(st.yaw) * .25);
     if (st.track) { const tc = st.track.g.position.clone().add(new T3.Vector3(0, st.track.kind === 'boat' ? 1 : 1.1, 0)); const d = tc.sub(gcam.position); const wy = Math.atan2(d.x, -d.z), wp = Math.atan2(d.y, Math.hypot(d.x, d.z));
       let dy = ((wy - st.yaw - st.gy + Math.PI * 3) % (Math.PI * 2)) - Math.PI; st.gy += dy * Math.min(1, dt * 6); st.gp = clampP(st.gp + (wp - st.gp) * Math.min(1, dt * 6)); }
-    if (rc) { st.gy += wrapA(num(rc.gy) - st.gy) * Math.min(1, dt * 12); st.gp = clampP(st.gp + (num(rc.gp) - st.gp) * Math.min(1, dt * 12)); if (Math.abs(num(rc.z, 1) - st.zoom) > .01) { setZoom.remote = true; setZoom(num(rc.z, 1)); setZoom.remote = false; }
+    if (rc) { if (typeof rc.ch === 'number' && !st.track) st.ch = (st.ch ?? rc.ch) + wrapA(rc.ch - (st.ch ?? rc.ch)) * Math.min(1, dt * 12); else st.gy += wrapA(num(rc.gy) - st.gy) * Math.min(1, dt * 12); st.gp = clampP(st.gp + (num(rc.gp) - st.gp) * Math.min(1, dt * 12)); if (Math.abs(num(rc.z, 1) - st.zoom) > .01) { setZoom.remote = true; setZoom(num(rc.z, 1)); setZoom.remote = false; }
       const pal = Math.round(num(rc.p, -1)); if (pal !== st.irPal && pal >= -1 && pal <= 2) { st.irPal = pal; if (pal >= 0) U.uPal.value = pal; irBtn.textContent = 'Thermal: ' + (pal < 0 ? 'off' : PALN[pal]); irBtn.setAttribute('aria-pressed', pal >= 0); }
       if (num(rc.sn) > 0) showScore(num(rc.sp), num(rc.sn), num(rc.ss));
       if (Array.isArray(rc.sid)) remoteSeen = new Set(rc.sid.map(i => targets[i]).filter(Boolean));
@@ -1653,10 +1653,11 @@ async function open(o = {}) {
       const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
     if (NET && now - netSent > 66) { netSent = now; try {
       if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: nightOn, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0) });
-      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN });
+      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN });
     } catch (e) { } }
-    if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.gy = wrapA(st.gy) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(st.gy) + Math.abs(st.gp) < .002) { st.gy = 0; st.gp = 0; st.home = false; } }
+    if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.ch = st.yaw + wrapA((st.ch ?? st.yaw) - st.yaw) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(wrapA(st.ch - st.yaw)) + Math.abs(st.gp) < .002) { st.ch = st.yaw; st.gp = 0; st.home = false; } }
     const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
+    if (st.ch === undefined) st.ch = st.yaw + st.gy; if (!st.track) st.gy = wrapA(st.ch - st.yaw); else st.ch = st.yaw + st.gy;
     gcam.rotation.set(st.gp + jit * (Math.sin(tAll * 11.3) + .6 * Math.sin(tAll * 17.9) + .3 * Math.sin(tAll * 31.1)), -(st.yaw + st.gy) + jit * (Math.sin(tAll * 9.7 + 1) + .6 * Math.sin(tAll * 15.1) + .3 * Math.sin(tAll * 27.3)), 0); gcam.fov = 50 / st.zoom;
     // chase camera
     fwd.set(sf, 0, -cf);
