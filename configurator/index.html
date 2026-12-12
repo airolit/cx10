@@ -1519,7 +1519,7 @@ async function open(o = {}) {
     return [k, new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2)]; };
   const renderView = (cam, ir, x, y, w, h, post, big) => {
     cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    if (HQ && !ir && !post) { const [k, uv] = sunAt(cam); post = { sunK: big ? k * .7 : 0, sunUV: uv, expo: big ? (st.cexpo || 1) : 1 }; }
+    if (!ir && !post) { const [k, uv] = HQ ? sunAt(cam) : [0, new T3.Vector2(.5, .5)]; post = { sunK: HQ && big ? k * .7 : 0, sunUV: uv, expo: HQ && big ? (st.cexpo || 1) : 1, noise: [.03, .11, .018][timeMode] }; }   // same sensor grain as the DragonEye on every colour view
     waterU.uRefOn.value = 0; if (HQ && !ir && big && !nightOn) { setMode(false); reflect(cam, w, h); }
     setMode(ir); sky.position.copy(cam.position); waterU.uCam.value.copy(cam.position);
     if (!post && !ir) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam); return; }
