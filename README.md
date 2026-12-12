@@ -1,5 +1,11 @@
-# Airolit CX10
+# Fly the DragonEye · Airolit CX10
 
-Interactive CX10 product page with a 3D drone, payloads, photo mode and the "Fly the DragonEye" flight (computer screen + phone controller, paired by QR code).
+A browser flight game: fly the Airolit CX10 over the Sandhamn archipelago and work the DragonEye 2 camera
+(zoom, thermal, tracking, photos), level by level.
 
-Hosted with GitHub Pages: Settings → Pages → Deploy from branch → main / root.
+* **Best:** open the page on a computer and press *Start flying*, then scan the QR code with a phone.
+  The computer is the big screen, the phone is the controller.
+* **Also works:** open the page on a phone and press *Start flying*.
+
+Everything is in `index.html` and `assets/`. The phone link uses the free PeerJS service (WebRTC).
+Simulated view: simplified 3D, not real DragonEye footage. Coastlines © OpenStreetMap contributors.
