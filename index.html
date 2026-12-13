@@ -375,7 +375,7 @@ async function open(o = {}) {
   // computers get the expensive look: water reflections, sun shadows, glow and light rays. Phones keep the light version.
   const HQ = renderer.capabilities.isWebGL2 && (QSET === 'high' || (QSET === 'auto' && !touch));
   if (HQ) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; }
-  const FOG_EO = new T3.Fog(0xb88158, 380, 6000);
+  const FOG_EO = new T3.Fog(0xc29270, 150, 4300);
   const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
   const ccam = new T3.PerspectiveCamera(55, 1, 0.3, 12000);
   const SUN = new T3.Vector3(-0.94, 0.09, 0.30).normalize();   // low evening sun in the west-south-west
@@ -635,19 +635,32 @@ async function open(o = {}) {
   {
     const WALL = [[.56, .17, .13], [.90, .88, .84], [.85, .70, .36], [.55, .62, .66]], ROOF = [[.18, .18, .2], [.42, .19, .14]];
     const P = [], C = [], Tt = [];
-    const tri = (a, b, c, col, t) => { P.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) { C.push(...col); Tt.push(t); } };
-    const quad = (a, b, c, d, col, t) => { tri(a, b, c, col, t); tri(a, c, d, col, t); };
+    const tri = (a, b, c, col, t, cb, cc) => { P.push(...a, ...b, ...c); C.push(...col, ...(cb || col), ...(cc || col)); for (let k = 0; k < 3; k++) Tt.push(t); };
+    const quad = (a, b, c, d, col, t, ct) => { ct = ct || col; tri(a, b, c, col, t, col, ct); tri(a, c, d, col, t, ct, ct); };   // a, b bottom; c, d top
+    const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k]; let hs = 3; const hr = () => (hs = (hs * 16807) % 2147483647) / 2147483647;
     for (const b of mp.buildings) { b.v0 = P.length / 3;
       const [cx, cz, w, l, ang, , ci, lv] = b; const ca = Math.cos(ang), sa = Math.sin(ang);
       const g0 = heightAt(cx, cz) - .6, H = lv * 2.9 + .6, R = Math.min(w, l) * .38, wc = WALL[ci], rc = ROOF[(ci + (cx > 0 ? 1 : 0)) % 2];
       const W = (lx, y, lz) => [cx + lx * ca - lz * sa, y, cz + lx * sa + lz * ca];
-      const hw = w / 2, hl = l / 2, o3 = .35;
+      const hw = w / 2, hl = l / 2, o3 = .35, tn = .88 + hr() * .24, wct = mul(wc, tn), wcb = mul(wc, tn * .6), trim = ci === 1 ? [.6, .6, .58] : [.93, .91, .87];
       const A = W(-hw, g0, -hl), B = W(hw, g0, -hl), Cc = W(hw, g0, hl), D = W(-hw, g0, hl), A2 = W(-hw, g0 + H, -hl), B2 = W(hw, g0 + H, -hl), C2 = W(hw, g0 + H, hl), D2 = W(-hw, g0 + H, hl);
-      quad(A, B, B2, A2, wc, .56); quad(B, Cc, C2, B2, wc, .56); quad(Cc, D, D2, C2, wc, .56); quad(D, A, A2, D2, wc, .56);
+      // walls darker at the foot (cheap ambient occlusion), a grey plinth, white corner boards and window frames
+      quad(A, B, B2, A2, wcb, .56, wct); quad(B, Cc, C2, B2, wcb, .56, wct); quad(Cc, D, D2, C2, wcb, .56, wct); quad(D, A, A2, D2, wcb, .56, wct);
+      const pl = [.36, .35, .34], o1 = .04;
+      for (const [x0, z0, x1, z1, nx, nz] of [[-hw, -hl, hw, -hl, 0, -1], [hw, -hl, hw, hl, 1, 0], [hw, hl, -hw, hl, 0, 1], [-hw, hl, -hw, -hl, -1, 0]]) {
+        const o = (x, z, y, ex) => W(x + nx * (o1 + (ex || 0)), y, z + nz * (o1 + (ex || 0)));
+        quad(o(x0, z0, g0), o(x1, z1, g0), o(x1, z1, g0 + 1.05), o(x0, z0, g0 + 1.05), mul(pl, .7), .55, pl);
+        const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, cw = .22;
+        quad(o(x0, z0, g0 + 1.05, .01), o(x0 + ux * cw, z0 + uz * cw, g0 + 1.05, .01), o(x0 + ux * cw, z0 + uz * cw, g0 + H, .01), o(x0, z0, g0 + H, .01), mul(trim, .8), .55, trim);
+        quad(o(x1 - ux * cw, z1 - uz * cw, g0 + 1.05, .01), o(x1, z1, g0 + 1.05, .01), o(x1, z1, g0 + H, .01), o(x1 - ux * cw, z1 - uz * cw, g0 + H, .01), mul(trim, .8), .55, trim); }
+      { const n = Math.max(1, Math.floor(l / 3.2)); for (let s2 = 0; s2 < lv; s2++) for (const side of [-1, 1]) for (let k = 0; k < n; k++) { const zc = -l / 2 + (k + .5) * l / n, y0 = g0 + .6 + s2 * 2.9 + 1.0, x = side * (hw + .045);
+        quad(W(x, y0 - .14, zc - .59), W(x, y0 - .14, zc + .59), W(x, y0 + 1.24, zc + .59), W(x, y0 + 1.24, zc - .59), trim, .55); }
+        // a door on one long side
+        const dz = (hr() - .5) * l * .5, dx = (hr() < .5 ? -1 : 1) * (hw + .05); quad(W(dx, g0 + .6, dz - .5), W(dx, g0 + .6, dz + .5), W(dx, g0 + 2.7, dz + .5), W(dx, g0 + 2.7, dz - .5), [.2, .14, .1], .55, [.26, .18, .12]); }
       const r1 = W(0, g0 + H + R, -hl - o3), r2 = W(0, g0 + H + R, hl + o3);
-      tri(A2, B2, W(0, g0 + H + R, -hl), wc, .55); tri(C2, D2, W(0, g0 + H + R, hl), wc, .55);
+      tri(A2, B2, W(0, g0 + H + R, -hl), wct, .55); tri(C2, D2, W(0, g0 + H + R, hl), wct, .55);
       const e1 = W(-hw - o3, g0 + H - .25, -hl - o3), e2 = W(-hw - o3, g0 + H - .25, hl + o3), e3 = W(hw + o3, g0 + H - .25, -hl - o3), e4 = W(hw + o3, g0 + H - .25, hl + o3);
-      quad(e1, r1, r2, e2, rc, .5); quad(e4, r2, r1, e3, rc, .5); b.v1 = P.length / 3; b.g0 = g0;
+      { const rt = mul(rc, .85 + hr() * .3), re = mul(rt, .62); tri(e1, r1, r2, re, .5, rt, rt); tri(e1, r2, e2, re, .5, rt, re); tri(e4, r2, r1, re, .5, rt, rt); tri(e4, r1, e3, re, .5, rt, re); } b.v1 = P.length / 3; b.g0 = g0;
     }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); g.setAttribute('temp', new T3.Float32BufferAttribute(Tt, 1)); g.computeVertexNormals();
     { const WP = [], WC = [], WT = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -658,6 +671,7 @@ async function open(o = {}) {
           const a = W(x, y0, zc - .45), b2 = W(x, y0, zc + .45), c2 = W(x, y0 + 1.1, zc + .45), d2 = W(x, y0 + 1.1, zc - .45);
           WP.push(...a, ...b2, ...c2, ...a, ...c2, ...d2); for (let q = 0; q < 6; q++) { WC.push(...col); WT.push(tp); } } b.w1 = WP.length / 3; }
       const wg = new T3.BufferGeometry(); wg.setAttribute('position', new T3.Float32BufferAttribute(WP, 3)); wg.setAttribute('color', new T3.Float32BufferAttribute(WC, 3)); wg.setAttribute('temp', new T3.Float32BufferAttribute(WT, 1)); wg.computeVertexNormals();
+      wg.userData.lit = Float32Array.from(WC); { const dd = []; let sd = 11; const r2 = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let q = 0; q < WC.length / 18; q++) { const sky = r2(), c = [.07 + sky * .22, .09 + sky * .27, .12 + sky * .32]; for (let v = 0; v < 6; v++) dd.push(...c); } wg.userData.day = Float32Array.from(dd); }
       winG = wg; scene.add(dual(new T3.Mesh(wg), new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide, toneMapped: false }), irMat(0, { attr: true, side: T3.DoubleSide }))); }
     houseG = g; scene.add(dual(new T3.Mesh(g), new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }), irMat(0, { attr: true, side: T3.DoubleSide })));
   }
@@ -2045,11 +2059,12 @@ async function open(o = {}) {
   let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
   const SUN_DUSK = SUN.clone(), SUN_DAY = new T3.Vector3(-.42, .7, .58).normalize(); let timeMode = 0;
   const TOD = [ // dusk, night (moonlight), day
-    { sun: SUN_DUSK, sc: 0xff9440, si: 2.9, hs: 0xd9a882, hg: 0x3a2c20, hi: 1.35, ex: .93, fog: 0xb88158, fn: 380, ff: 6000 },
-    { sun: new T3.Vector3(.35, .45, -.82).normalize(), sc: 0xa9bcff, si: 1.4, hs: 0x8ea6d6, hg: 0x2a3040, hi: 1.25, ex: 1.05, fog: 0x2a3548, fn: 320, ff: 4200 },
-    { sun: SUN_DAY, sc: 0xfff2df, si: 3.1, hs: 0xbcd3ee, hg: 0x5a5444, hi: 1.55, ex: .86, fog: 0xaebccb, fn: 520, ff: 9000 }];
+    { sun: SUN_DUSK, sc: 0xff9440, si: 2.9, hs: 0xd9a882, hg: 0x3a2c20, hi: 1.35, ex: .93, fog: 0xc29270, fn: 150, ff: 4300 },
+    { sun: new T3.Vector3(.35, .45, -.82).normalize(), sc: 0xa9bcff, si: 1.4, hs: 0x8ea6d6, hg: 0x2a3040, hi: 1.25, ex: 1.05, fog: 0x2e3a4e, fn: 150, ff: 3400 },
+    { sun: SUN_DAY, sc: 0xfff2df, si: 3.1, hs: 0xbcd3ee, hg: 0x5a5444, hi: 1.55, ex: .86, fog: 0xb9c8d8, fn: 180, ff: 5600 }];
   const setTime = m => { m = [0, 1, 2].includes(m) ? m : 0; if (m === timeMode) return; timeMode = m; Object.assign(FISHP, [{ expo: 3.2, noise: .045, sat: .8, lift: .035 }, { expo: 7.5, noise: .08, sat: .5, lift: .07 }, { expo: 1.35, noise: .025, sat: 1, lift: .01 }][m]); const T = TOD[m]; nightOn = m === 1; uNight.value = m === 1 ? 1 : 0; uDay.value = m === 2 ? 1 : 0;
     SUN.copy(T.sun); sunL.position.copy(SUN).multiplyScalar(1000); sunL.color.set(T.sc); sunL.intensity = T.si; hemi.color.set(T.hs); hemi.groundColor.set(T.hg); hemi.intensity = T.hi; renderer.toneMappingExposure = T.ex;
+    if (winG) { winG.attributes.color.array.set(m === 2 ? winG.userData.day : winG.userData.lit); winG.attributes.color.needsUpdate = true; }
     FOG_EO.color.set(T.fog); FOG_EO.near = T.fn; FOG_EO.far = T.ff; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
   const setNight = on2 => setTime(on2 ? 1 : 0);
   const allSeen = () => remoteSeen || score.seen;
