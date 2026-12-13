@@ -1401,6 +1401,8 @@ async function open(o = {}) {
     st.pcMain = nv; msg('Computer view: ' + VN[nv].toLowerCase(), 1500); };
   const drawDown = (r, big) => { const [x, y, w, h] = r, d = Math.min(devicePixelRatio || 1, 2); downO.hidden = false; downO.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${big ? 2 : 5}`;
     if (downO.width !== Math.round(w * d) || downO.height !== Math.round(h * d)) { downO.width = Math.round(w * d); downO.height = Math.round(h * d); } const g = dg; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    // project with the same lens and window shape as the picture in this window (the camera may last have drawn a different-sized window)
+    poseDcam(); dcam.aspect = w / h; dcam.fov = FISHP.fish ? 2 * Math.atan(Math.tan(FISH_S) / dcam.aspect) * 180 / Math.PI : (FISHP.fov || dcam.fov); dcam.updateProjectionMatrix();
     const s = big ? 1 : .6, cx = w / 2, cy = h / 2, pj = v3 => { const q = v3.clone().project(dcam); if (q.z >= 1) return null; if (!FISHP.fish) return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; const asp = w / h, qy = q.y / asp, rq = Math.max(1e-5, Math.hypot(q.x, qy)), rp = Math.atan(rq * Math.tan(FISH_S)) / FISH_H, fx = q.x / rq * rp, fy = qy / rq * rp * asp; return [(fx + 1) / 2 * w, (1 - fy) / 2 * h]; };   // the same 120° fisheye bend as the picture
     g.strokeStyle = 'rgba(160,255,190,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - 24 * s, cy); g.lineTo(cx - 8 * s, cy); g.moveTo(cx + 8 * s, cy); g.lineTo(cx + 24 * s, cy); g.moveTo(cx, cy - 24 * s); g.lineTo(cx, cy - 8 * s); g.moveTo(cx, cy + 8 * s); g.lineTo(cx, cy + 24 * s); g.stroke();
     for (const e of enemies) { if (!eShow(e)) continue; const q = pj(new T3.Vector3(e.x, heightAt(e.x, e.z) + 1, e.z)); if (!q) continue; const bs = Math.max(10, 900 / Math.max(10, st.y - heightAt(e.x, e.z))) * s; g.strokeStyle = e.dead ? 'rgba(180,180,180,.8)' : '#ff3b2f'; g.lineWidth = 2; g.strokeRect(q[0] - bs, q[1] - bs, bs * 2, bs * 2);
@@ -2208,7 +2210,7 @@ async function open(o = {}) {
   on(window, 'keydown', e => { if (!introOn) { if (skKey && e.key === skKey) { e.stopImmediatePropagation(); e.preventDefault(); } return; } e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat && (e.key === 'Escape' || e.key === ' ')) { skKey = e.key; skGo(); } }, true);
   on(window, 'keyup', e => { if (e.key === skKey) { skKey = ''; if (introOn) skStop(); e.stopImmediatePropagation(); } }, true);
   on(root, 'click', e => { if (introOn) { e.stopPropagation(); e.preventDefault(); } }, true);
-  root._setTime = setTime; root._lv = startLevel;
+  root._setTime = setTime; root._lv = startLevel; root._enemy = () => { const e = enemies.find(q => !q.dead && eShow(q)) || enemies[0]; return e ? { x: e.x, z: e.z, y0: heightAt(e.x, e.z), shown: eShow(e) } : null; };
   root._enemies = enemies; root._ms = () => ms;
   let dtNow = 0;
   on(window, 'keydown', e => { if (!alive) return; const k = e.key.toLowerCase(); if (k === 'p') takePhoto(); if (k === 'b' && HOST) dropBomb(); });
