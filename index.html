@@ -167,6 +167,7 @@ const CSS = `
 #defly .dfBoot{position:absolute;inset:0;z-index:8;background:rgba(3,6,8,.9);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .6s}
 #defly .dfBoot pre{margin:0;font:600 13px/1.75 ui-monospace,Menlo,monospace;color:#cfe8d6;letter-spacing:.06em;white-space:pre}#defly .dfBoot pre b{color:#7dffaa;font-weight:700}#defly .dfBoot pre i{font-style:normal;color:#ff8a65}
 #defly .dfQ{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;opacity:.9}#defly .dfQ button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;margin:0}#defly .dfQ button[aria-pressed=true]{background:#c14829;border-color:#c14829}
+#defly.clean>*{visibility:hidden!important}#defly.clean>canvas:first-of-type,#defly.clean>.dfGrain,#defly.clean>.dfVig{visibility:visible!important}
 #defly.dir .dfHud,#defly.dir .dfBar,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
 #defly .dfDir{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}#defly.dir .dfDir{display:block}
 #defly .dfDir .bug{position:absolute;left:22px;bottom:22px;display:flex;align-items:stretch;font:700 13px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
@@ -259,6 +260,7 @@ async function open(o = {}) {
     <button data-a="follow" aria-pressed="false" hidden>Follow target</button>
     <button data-a="motion" aria-pressed="false" hidden>Motion look</button>
     <button data-a="centre" hidden>Recentre</button>
+    <button data-a="alt" aria-pressed="false">Altitude</button>
     <button data-a="acro" aria-pressed="false">Acro</button>
     <button data-a="sound" aria-pressed="true">Sound: on</button>
     <button data-a="swap">Swap views</button>
@@ -955,12 +957,15 @@ async function open(o = {}) {
   { const b = targets.find(t => t.kind === 'boat' && t.route); if (b) { let best = 1e9, bp = null; for (const p of b.route) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (d < best) { best = d; bp = p; } } if (bp) st.yaw = Math.atan2(bp[0] - st.x, -(bp[1] - st.z)); } }
   root._st = st;
   // ---- acro: rate mode with no self-levelling, flown through a fixed FPV camera on the nose (20° up) ----
-  st.q = new T3.Quaternion(); st.acro = false; let acroT = 0, rAcT = 0;
+  st.q = new T3.Quaternion(); st.acro = false; st.alt = false; let acroT = 0, rAcT = 0, altT = 0, rAlT = 0;
+  // altitude mode: holds height only. No position hold, so it coasts and drifts with the wind, but it is about twice as fast
+  const setAlt = on2 => { on2 = !!on2; if (on2 === st.alt) return; st.alt = on2; const b = root.querySelector('[data-a=alt]'); if (b) { b.setAttribute('aria-pressed', on2); b.textContent = on2 ? 'Altitude: on' : 'Altitude'; } if (on2) { if (st.acro) setAcro(false); st.follow = false; msg('ALTITUDE MODE: holds height, not position. Up to 115 km/h, it coasts and drifts with the wind', 4500); } else msg('Position mode: holds position', 1800); };
   const fcam = new T3.PerspectiveCamera(100, 1, 0.1, 12000), FPV_TILT = new T3.Quaternion().setFromAxisAngle(new T3.Vector3(1, 0, 0), 20 * Math.PI / 180);
   const acroTag = document.createElement('div'); acroTag.className = 'dfAcro'; acroTag.hidden = true; acroTag.textContent = 'ACRO · FPV CAMERA 20° UP'; root.appendChild(acroTag);
   const _aw = new T3.Vector3(), _aq = new T3.Quaternion(), _au = new T3.Vector3(), _af = new T3.Vector3(), _av = new T3.Vector3();
   const setAcro = on2 => { on2 = !!on2; if (on2 === st.acro) return; st.acro = on2; root.classList.toggle('acro', on2);
     const b = root.querySelector('[data-a=acro]'); if (b) { b.setAttribute('aria-pressed', on2); b.textContent = on2 ? 'Acro: on' : 'Acro'; }
+    if (on2 && st.alt) setAlt(false);
     if (on2) { st.q.setFromEuler(new T3.Euler(0, -st.yaw, 0, 'YXZ')); if (st.track) setTrack(null); st.follow = false; st.auto = null; st.landed = false; msg('ACRO: no self-levelling. Left stick throttle and yaw, right stick pitch and roll', 4500); }
     else { st.tilt[0] = st.tilt[1] = 0; st.ch = st.yaw; st.gy = 0; msg('Normal flight', 1500); } };
   const acroStep = (dt, f, r, u, yw) => { const ex = v => .45 * v + .55 * v * v * v;
@@ -986,7 +991,7 @@ async function open(o = {}) {
     on(zoomEl, 'pointerdown', e => { zid = e.pointerId; zoomEl.setPointerCapture(e.pointerId); zAt(e); e.stopPropagation(); });
     on(zoomEl, 'pointermove', e => { if (zid === e.pointerId) zAt(e); });
     const zEnd = e => { if (zid === e.pointerId) zid = null; }; on(zoomEl, 'pointerup', zEnd); on(zoomEl, 'pointercancel', zEnd); }
-  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre', 'acro'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
+  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre', 'acro', 'alt'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
   const PALN = ['White hot', 'Black hot', 'Colour'];
   const irBtn = bar.querySelector('[data-a=ir]'), trBtn = bar.querySelector('[data-a=track]'), flBtn = bar.querySelector('[data-a=follow]'), flyBtn = bar.querySelector('[data-a=fly]');
   const cycleIR = () => { st.irPal = st.irPal >= 2 ? -1 : st.irPal + 1; if (st.irPal >= 0) U.uPal.value = st.irPal; irBtn.textContent = 'Thermal: ' + (st.irPal < 0 ? 'off' : PALN[st.irPal]); irBtn.setAttribute('aria-pressed', st.irPal >= 0); };
@@ -1064,6 +1069,7 @@ async function open(o = {}) {
     else if (a === 'motion') setMotion(!motion.on);
     else if (a === 'sound') { soundOn = !soundOn; b.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); b.setAttribute('aria-pressed', soundOn); if (snd) snd.master.gain.setTargetAtTime(soundOn ? .55 : 0, AC.currentTime, .05); else if (soundOn) startSound(); }
     else if (a === 'acro') { acroT++; setAcro(!st.acro); }
+    else if (a === 'alt') { altT++; setAlt(!st.alt); }
     else if (a === 'centre') { if (st.track) setTrack(null); st.home = true; msg('Camera recentred', 1200); }
     else if (a === 'track') { if (st.track) setTrack(null); else { const t = nearestToCross(); if (t) setTrack(t); else msg('Point the camera at a boat or a person, or click one'); } }
     else if (a === 'follow') { st.follow = !st.follow; b.setAttribute('aria-pressed', st.follow); msg(st.follow ? 'The drone follows the target' : 'Follow off'); }
@@ -1075,6 +1081,7 @@ async function open(o = {}) {
     if (k === 't') cycleIR(); else if (k === 'v') st.main = st.main === 'gimbal' ? 'chase' : 'gimbal';
     else if (k === 'enter') { const t = nearestToCross(); if (t) setTrack(t); } else if (k === 'x') setTrack(null);
     else if (k === 'h') help.hidden = !help.hidden;
+    else if (k === 'g' && !CMD && !e.repeat) { altT++; setAlt(!st.alt); }
     keys.add(k);
   });
   on(window, 'keyup', e => keys.delete(e.key.toLowerCase()));
@@ -1084,10 +1091,11 @@ async function open(o = {}) {
   let drag = null; const pinch = new Map();
   const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(Math.min(W * .26, 240)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [8, 8, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
   const inPip = (x, y) => { const p = view().pip; return x > p[0] && x < p[0] + p[2] && y > p[1] && y < p[1] + p[3]; };
+  let clean = false; const cleanOff = () => { if (clean) { clean = false; root.classList.remove('clean'); } };
   on(canvas, 'pointerdown', e => {
     if (pinch.size === 0) { const d = drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, moved: false, held: false };
-      // touch and hold (without moving) stops tracking
-      d.timer = setTimeout(() => { if (drag === d && !d.moved && pinch.size < 2 && st.track && !inPip(d.sx, d.sy)) { d.held = true; setTrack(null); msg('Tracking off'); try { navigator.vibrate && navigator.vibrate(30); } catch (x) { } } }, 550); }
+      // touch and hold (without moving): a clean picture, no HUD and no small screens, for as long as the finger stays down
+      d.timer = setTimeout(() => { if (drag === d && !d.moved && pinch.size < 2 && !HOST && !introOn && !inPip(d.sx, d.sy)) { d.held = true; clean = true; root.classList.add('clean'); try { navigator.vibrate && navigator.vibrate(20); } catch (x) { } } }, 500); }
     pinch.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
   });
   on(canvas, 'pointermove', e => {
@@ -1096,14 +1104,14 @@ async function open(o = {}) {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > (st.track ? 22 : 6)) drag.moved = true;   // a pinch starting while tracking doesn't count as a drag
-    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + dx * f; st.gp = clampP(st.gp - dy * f); }
+    if (drag.moved && !clean) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + dx * f; st.gp = clampP(st.gp - dy * f); }
   });
   const up = e => {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
-    if (drag) clearTimeout(drag.timer);
+    if (drag) clearTimeout(drag.timer); if (drag && drag.id === e.pointerId) cleanOff();
     if (drag && drag.id === e.pointerId && !drag.moved && !drag.held) {
       if (inPip(e.clientX, e.clientY)) { if (!MAPV) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal'; }
-      else if (st.main === 'gimbal' && !(SOLOP && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Touch and hold to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
+      else if (st.main === 'gimbal' && !(SOLOP && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Drag the picture or press Centre to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
     }
     drag = null;
   };
@@ -1576,7 +1584,7 @@ async function open(o = {}) {
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
     cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
   if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
-  root._cm = cm; root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
+  root._cm = cm; root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
   // ================= the CX10 pilot's phone in a 2-player game: tasking arrow, commander calls, spotting buttons =================
   const pEl = document.createElement('div'); pEl.className = 'dfPil'; pEl.innerHTML = '<div class="task" hidden><i></i><span></span></div><div class="call" hidden></div><div class="spot" hidden><b>Spot the fall of shot</b><button>Left</button><button>Right</button><button>Over</button><button>Short</button><button>Hit</button></div>'; root.appendChild(pEl);
   const pTask = pEl.querySelector('.task'), pCall = pEl.querySelector('.call'), pSpot = pEl.querySelector('.spot'); let lastEv = 0, callT = -99, spotShow = -99, spotK = 0, spotV = '', pTaskI = -1;
@@ -1868,7 +1876,7 @@ async function open(o = {}) {
     // the cable: from the winch to the drone's belly, sagging downwind
     RD.g.updateMatrixWorld(true); const a = RD.top, b = RD.att.clone().applyMatrix4(RD.g.matrixWorld), L = a.distanceTo(b), pts = [];
     for (let i = 0; i <= 24; i++) { const s = i / 24, sag = Math.sin(Math.PI * s) * Math.min(2.5, L * .05); pts.push(new T3.Vector3(a.x + (b.x - a.x) * s + sag * .7, a.y + (b.y - a.y) * s - sag * .3, a.z + (b.z - a.z) * s + sag * .5)); }
-    if (L > .3) { RD.cab.geometry.dispose(); RD.cab.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 24, .014, 5, false); } };
+    if (L > .3) { RD.cab.geometry.dispose(); RD.cab.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 24, .006, 5, false); } };
   const lerp3 = (a, b, k) => a.clone().lerp(b, k), sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   const shipPt = (lx, y, lz) => { const [x, z] = visWorld(lx, lz); return new T3.Vector3(x, y, z); };
   const introCam = () => { const t = iT, d = RD.g.position, cap = t < 4.5 ? 'HMS VISBY · K31|Swedish Navy corvette, at anchor off Sandhamn' : t < 15 ? 'AIROLIT CX10 · RAYMARINE QUANTUM|Tethered radar drone, climbing to 50 m' : 'RADAR ONLINE|Targets on the map';
@@ -1923,8 +1931,9 @@ async function open(o = {}) {
       zi += b(7) - b(5) * .9 - b(4) * .9; gpi += b(12) - b(13); gyi += b(15) - b(14);
       if (b(3) && !p._y) cycleIR(); p._y = b(3); if (b(0) && !p._x) takePhoto(); p._x = b(0);
       if (b(2) && !p._sq) { if (!HOST || !CMD) { const t = pickAt(VW() / 2, VH() / 2); if (t) setTrack(t); else msg('Nothing to lock on in the middle of the picture', 1500); } } p._sq = b(2);
+      if (b(9) && !p._op) { altT++; setAlt(!st.alt); } p._op = b(9);
       if (b(1) && !p._ci) { if (st.track) setTrack(null); else st.home = true; } p._ci = b(1);
-      if (!padSeen) { padSeen = true; msg('Controller connected · L2 + right stick aims the camera · R2 zoom in · L1/R1 zoom out · ✕ photo · □ lock on · ○ stop tracking · △ thermal', 7000); }
+      if (!padSeen) { padSeen = true; msg('Controller connected · L2 + right stick aims the camera · R2 zoom in · L1/R1 zoom out · ✕ photo · □ lock on · ○ stop tracking · △ thermal · Options: altitude mode', 7000); }
       break; }
     const rc = HOST && netC && now - netC.at < 900 ? netC : null;
     if (rc) { f += num(rc.f); r += num(rc.r); u += num(rc.u); yw += num(rc.yw); if (num(rc.fly) > lastFly) { lastFly = num(rc.fly); doFly(); } }
@@ -1943,6 +1952,7 @@ async function open(o = {}) {
         st.tilt[0] += (num(n.t0) - st.tilt[0]) * k; st.tilt[1] += (num(n.t1) - st.tilt[1]) * k; st.landed = !!n.l; st.bat = num(n.b, st.bat); st.vx = num(n.vx); st.vz = num(n.vz);
         if (Array.isArray(n.s)) targets.forEach((t, i) => { if (!t.route || typeof n.s[i] !== 'number') return; const want = n.s[i] + t.speed * (now - n.at) / 1000; t.s = Math.abs(want - t.s) > 30 ? want : t.s + (want - t.s) * k; }); }
       if (n && num(n.acT) > rAcT) { rAcT = num(n.acT); setAcro(n.ac); }
+      if (n && num(n.alT) > rAlT) { rAlT = num(n.alT); setAlt(n.al); }
       if (n && st.acro && Array.isArray(n.q) && n.q.length === 4) { _aq.set(num(n.q[0]), num(n.q[1]), num(n.q[2]), num(n.q[3], 1)).normalize(); st.q.slerp(_aq, Math.min(1, dt * 15)); }
       flyBtn.textContent = st.landed ? 'Take off' : 'Land'; if (!st.acro && !st.track && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
     } else if (st.acro) { acroStep(dt, f, r, u, yw);
@@ -1955,12 +1965,13 @@ async function open(o = {}) {
       dvx = Math.max(-15, Math.min(15, (gx - st.x) * .4)); dvz = Math.max(-15, Math.min(15, (gz - st.z) * .4)); dvy = Math.max(-4, Math.min(4, (gyAlt - st.y) * .5));
       const wantYaw = Math.atan2(tp.x - st.x, -(tp.z - st.z)); let dyaw = ((wantYaw - st.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; st.yaw += Math.max(-1, Math.min(1, dyaw)) * dt * 1.2;
     } else {
-      const vf = f * 15, vr = r * 15; dvx = vf * sf + vr * cf; dvz = -vf * cf + vr * sf; dvy = u * 4; st.yaw += yw * dt * 1.25; if (!HOST && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
+      const VMAX = st.alt ? 32 : 15, vf = f * VMAX, vr = r * VMAX; dvx = vf * sf + vr * cf; dvz = -vf * cf + vr * sf; dvy = u * 4; st.yaw += yw * dt * 1.25; if (!HOST && !st.landed) st.ch = (st.ch ?? st.yaw + st.gy) + yw * dt * 1.25;
       if (st.auto && st.auto.climb != null) { dvy = Math.min(3, (st.auto.climb - st.y) * 1.2); if (Math.abs(st.auto.climb - st.y) < .3) { st.auto = null; msg(touch ? 'Hovering. Fly with the sticks, drag to aim the camera, tap a boat to track it' : 'Hovering. Fly with W A S D, drag to aim the camera, click a boat to track it', 4000); } }
       if (st.auto && st.auto.land) dvy = -Math.min(2, Math.max(.6, (st.y - g) * .5));
     }
     if (st.landed) { dvx = dvz = dvy = 0; }
-    ax = (dvx - st.vx); az = (dvz - st.vz); const idle = Math.abs(f) + Math.abs(r) < .03 && !st.auto && !(st.follow && st.track); const kA = Math.min(1, dt * (idle ? 5 : 1.6));
+    ax = (dvx - st.vx); az = (dvz - st.vz); const idle = Math.abs(f) + Math.abs(r) < .03 && !st.auto && !(st.follow && st.track); let kA = Math.min(1, dt * (idle ? 5 : 1.6));
+    if (st.alt && !st.landed && !st.auto) { const gu = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1); if (idle) { ax = WIND_DIR.x * WIND * gu * .8 - st.vx; az = WIND_DIR.y * WIND * gu * .8 - st.vz; kA = Math.min(1, dt * .22); } else kA = Math.min(1, dt * 1.1); }
     st.vx += ax * kA; st.vz += az * kA; st.vy += (dvy - st.vy) * Math.min(1, dt * (Math.abs(u) < .03 ? 6 : 3));
     const gust = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wx = WIND_DIR.x * WIND * gust, wz = WIND_DIR.y * WIND * gust;
     if (!st.track && !st.landed) { const e2 = wrapA((st.ch ?? st.yaw) - st.yaw); if (Math.abs(e2) > .002) st.yaw += Math.max(-1.6 * dt, Math.min(1.6 * dt, e2 * Math.min(1, dt * 3))); }
@@ -1997,10 +2008,11 @@ async function open(o = {}) {
       if (num(rc.db) > lastDb) { lastDb = num(rc.db); dropBomb(); }
       { const pv2 = num(rc.pv); if (pv2 < lastPv) lastPv = pv2; for (let k = 0; k < 4 && lastPv < pv2; k++) { lastPv++; cyclePcView(); } lastPv = Math.max(lastPv, pv2); }
       if (num(rc.acT) > rAcT) { rAcT = num(rc.acT); setAcro(rc.ac); }
+      if (num(rc.alT) > rAlT) { rAlT = num(rc.alT); setAlt(rc.al); }
       const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
     if (NET && now - netSent > 66) { netSent = now; try {
-      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ac: st.acro ? 1 : 0, acT: acroT, q: st.acro ? st.q.toArray().map(v => +v.toFixed(4)) : null, ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: timeMode, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0), cm: CMD ? cmState() : null });
-      else NET.send('c', { spot: { k: spotK, v: spotV }, n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN, pv: pvN, ac: st.acro ? 1 : 0, acT: acroT });
+      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ac: st.acro ? 1 : 0, alT: altT, al: st.alt ? 1 : 0, acT: acroT, q: st.acro ? st.q.toArray().map(v => +v.toFixed(4)) : null, ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: timeMode, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0), cm: CMD ? cmState() : null });
+      else NET.send('c', { spot: { k: spotK, v: spotV }, n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN, pv: pvN, ac: st.acro ? 1 : 0, alT: altT, al: st.alt ? 1 : 0, acT: acroT });
     } catch (e) { } }
     if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.ch = st.yaw + wrapA((st.ch ?? st.yaw) - st.yaw) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(wrapA(st.ch - st.yaw)) + Math.abs(st.gp) < .002) { st.ch = st.yaw; st.gp = 0; st.home = false; } }
     const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
@@ -2048,19 +2060,20 @@ async function open(o = {}) {
       if (radarOn) { const mw = Math.round(Math.min(W * .3, 300)), mh = Math.round(mw * .72); drawMap([W - mw - 20, Math.round(H * .07) + 20, mw, mh], true); } }
     else {
     if (HOST) { hostViews(W, H, now); freezeNow = false; if (!root.classList.contains('dir') && !root.classList.contains('cmdr')) drawOsd(false, now); }
+    else if (clean) { const cc = (MAPV && st.mapMain) ? gcam : mainCam; if (SOLOP) poseDcam(); renderView(cc, ir && (cc === gcam || cc === dcam), 0, 0, W, H, cc === gcam ? post : null, true); freezeNow = freeze && cc === gcam; }
     else if (MAPV && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
     else { if (SOLOP) poseDcam(); renderView(mainCam, ir && (mainCam === gcam || mainCam === dcam), 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
     if (!HOST) downO.hidden = true;
-    if (SOLOP && !st.acro) { const R2 = [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)], other = st.phMain === 'down' ? gcam : dcam;
+    if (SOLOP && !st.acro && !clean) { const R2 = [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)], other = st.phMain === 'down' ? gcam : dcam;
       renderView(other, ir, R2[0], H - R2[1] - R2[3], R2[2], R2[3], other === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null, false);
       if (st.phMain === 'down' && !(MAPV && st.mapMain)) drawDown([0, 0, W, H], true); else drawDown(R2, false);
       dwin.hidden = false; dwin.style.cssText = `left:${R2[0]}px;top:${R2[1]}px;width:${R2[2]}px;height:${R2[3]}px`; dwin.firstChild.textContent = st.phMain === 'down' ? 'DRAGONEYE · tap to swap' : 'DOWN CAMERA · tap to swap'; }
     else dwin.hidden = true;
-    if (!MAPV && !HOST) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
+    if (!MAPV && !HOST && !clean) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
     if (MAPV || HOST) radar.style.display = 'none'; else { radar.style.display = ''; if (touch) drawRadar(VW() - 64 - 96, 58, 96); else { const rs = Math.round(Math.min(170, Math.max(120, H * .17))); drawRadar(vw.pip[0], Math.max(150, vw.pip[1] - rs - 12), rs); } }
     pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px` + (HOST ? ';display:none' : '');
     pipT.textContent = MAPV ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
-    if (MAPV) { if (st.mapMain) drawMap([0, 0, W, H], true, SOLOP && !st.acro ? [vw.pip, [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)]] : vw.pip); else drawMap(vw.pip); }
+    if (MAPV && !clean) { if (st.mapMain) drawMap([0, 0, W, H], true, SOLOP && !st.acro ? [vw.pip, [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)]] : vw.pip); else drawMap(vw.pip); }
     }
     $('.dfVig').style.display = $('.dfGrain').style.display = MAPV && st.mapMain ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
     $('.dfCross').style.display = (HOST ? st.pcMain === 'gimbal' : mainCam === gcam) && !st.acro && !(MAPV && st.mapMain) ? '' : 'none';
