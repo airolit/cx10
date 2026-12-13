@@ -769,6 +769,7 @@ async function open(o = {}) {
       if (spots.some(s => Math.hypot(s[0] - cx, s[1] - cz) < 600)) continue; spots.push([cx, cz, R]); }
     spots.forEach(([cx, cz, R], i) => { const loop = []; for (let j = 0; j < 36; j++) { const b = j / 36 * Math.PI * 2 * (i % 2 ? -1 : 1); loop.push([cx + Math.cos(b) * R * 1.4, cz + Math.sin(b) * R]); }
       const tg = addTarget(fishingBoat(cols[i % 3]), 'Fishing boat', loop, 2.2 + i * .5, i * 150, 'boat'); tg.fish = true; }); }
+  const INSP = [];   // places to inspect from three sides (1-player missions)
   // harbour life: jetties with moored boats and red boathouses along the shore, and a lighthouse on a skerry
   const HD = { nb: 0, near: 0, shal: 0 }; root._hd = HD;
   { const C0 = VIS ? [VIS.x, VIS.z] : mp.start, done = [];
@@ -782,7 +783,7 @@ async function open(o = {}) {
       const J = new T3.Group(); J.position.set(best.x, 0, best.z); J.rotation.y = yaw; scene.add(J);
       part(new T3.BoxGeometry(1.8, .18, 16), '#6e5a44', .3, [0, .75, 7], J);
       for (let zz = 0; zz <= 14; zz += 3.5) for (const xx of [-.8, .8]) part(new T3.CylinderGeometry(.1, .1, 2.4, 6), '#4a3c2e', .28, [xx, -.3, zz + .5], J);
-      const bx = best.x - best.dx * 6, bz = best.z - best.dz * 6, bh = new T3.Group(); bh.position.set(bx, heightAt(bx, bz) - .2, bz); bh.rotation.y = yaw; scene.add(bh);
+      const bx = best.x - best.dx * 6, bz = best.z - best.dz * 6, bh = new T3.Group(); bh.position.set(bx, heightAt(bx, bz) - .2, bz); bh.rotation.y = yaw; scene.add(bh); INSP.push({ n: 'red boathouse', x: bx, z: bz, y: heightAt(bx, bz) + 2, r: 45 });
       part(new T3.BoxGeometry(4.2, 3, 6), '#9e2a1e', .33, [0, 1.5, 0], bh);
       { const rf = new T3.CylinderGeometry(.01, 3.1, 1.7, 4, 1); rf.rotateY(Math.PI / 4); rf.scale(1, 1, 1.45); part(rf, '#2b2b2e', .3, [0, 3.85, 0], bh); }
       part(new T3.BoxGeometry(2.4, 2.2, .1), '#f1ede4', .33, [0, 1.2, 3.02], bh);
@@ -794,7 +795,7 @@ async function open(o = {}) {
     let lh = null, lw = 4; for (let k = 0; k < 1500; k++) { const a = k * 2.399, r = 380 + (k % 40) * 45, x = C0[0] + Math.cos(a) * r, z = C0[1] + Math.sin(a) * r, h0 = heightAt(x, z);
       if (h0 < 1.5 || h0 > 22 || Math.abs(x) > mp.size / 2 - 200 || Math.abs(z) > mp.size / 2 - 200) continue; let wet = 0;
       for (let i = 0; i < 12; i++) { const b2 = i / 12 * Math.PI * 2; if (heightAt(x + Math.cos(b2) * 30, z + Math.sin(b2) * 30) < 0) wet++; } if (wet > lw || (wet === lw && lh && h0 > lh[2])) { lw = wet; lh = [x, z, h0]; } }   // the most sea-girt rock we can find
-    if (lh) { const L = new T3.Group(); L.position.set(lh[0], lh[2] - .3, lh[1]); L.scale.setScalar(1.5); scene.add(L); root._lh = lh;
+    if (lh) { const L = new T3.Group(); L.position.set(lh[0], lh[2] - .3, lh[1]); L.scale.setScalar(1.5); scene.add(L); root._lh = lh; INSP.unshift({ n: 'lighthouse', x: lh[0], z: lh[1], y: lh[2] + 10, r: 70 });
       part(new T3.CylinderGeometry(1.1, 1.6, 11, 14), '#f3f1ea', .34, [0, 5.5, 0], L); part(new T3.CylinderGeometry(1.16, 1.24, 1.6, 14), '#b3261e', .34, [0, 8.4, 0], L);
       part(new T3.CylinderGeometry(.85, .85, 1.3, 12), '#2a2d30', .5, [0, 11.65, 0], L); part(new T3.ConeGeometry(1.1, 1, 12), '#b3261e', .36, [0, 12.8, 0], L);
       LHL = lamp(L, 0xfff1c4, [0, 11.7, 0], 5, true); } }
@@ -855,13 +856,18 @@ async function open(o = {}) {
   const GN = 12, gullG = new T3.BufferGeometry(), gullP = new Float32Array(GN * 6 * 3);
   gullG.setAttribute('position', new T3.BufferAttribute(gullP, 3)); gullG.setAttribute('normal', new T3.BufferAttribute(new Float32Array(GN * 6 * 3).map((v, i) => i % 3 === 1 ? 1 : 0), 3)); gullG.setAttribute('uv', new T3.BufferAttribute(new Float32Array(GN * 6 * 2), 2));
   // real-looking gulls: white body and head, grey wings with black tips, yellow beak; wings flap and bend at the wrist, then glide
-  const gullBirds = []; { const mW = new T3.MeshLambertMaterial({ color: 0xf1f1ec }), mG = new T3.MeshLambertMaterial({ color: 0x9da6ab }), mK = new T3.MeshLambertMaterial({ color: 0x1b1b1d }), mY = new T3.MeshLambertMaterial({ color: 0xe3b93e }), ir = irMat(.55);
-    const bodyG = new T3.SphereGeometry(1, 10, 8).scale(.085, .075, .26), headG = new T3.SphereGeometry(.055, 8, 6), beakG = new T3.ConeGeometry(.016, .07, 6).rotateX(-Math.PI / 2), tailG = new T3.BoxGeometry(.11, .012, .1);
-    const inG = new T3.BoxGeometry(.34, .012, .15).translate(.17, 0, 0), outG = new T3.BoxGeometry(.28, .01, .12).translate(.14, 0, .01), tipG = new T3.BoxGeometry(.1, .011, .1).translate(.23, 0, .02);
-    const part = (geo, mat, par) => { const m = dual(new T3.Mesh(geo, mat), mat, ir); par.add(m); return m; };
-    for (let i = 0; i < GN; i++) { const g = new T3.Group(); g.rotation.order = 'YXZ'; part(bodyG, mW, g); const hd = part(headG, mW, g); hd.position.set(0, .05, -.24); const bk = part(beakG, mY, g); bk.position.set(0, .04, -.31); const tl = part(tailG, mW, g); tl.position.set(0, .01, .27);
-      const wings = []; for (const sd of [1, -1]) { const sh = new T3.Group(); sh.position.set(.06 * sd, .03, -.02); sh.rotation.y = sd > 0 ? 0 : Math.PI; g.add(sh); part(inG, mG, sh); const wr = new T3.Group(); wr.position.x = .33; sh.add(wr); part(outG, mG, wr); part(tipG, mK, wr); wings.push([sh, wr]); }
-      g.userData.w = wings; g.scale.setScalar(1.25); scene.add(g); gullBirds.push(g); } }
+  // each body part is one instanced mesh for all the gulls: 7 draw calls in total instead of about ten per bird
+  const gullIM = (() => { const mW = new T3.MeshLambertMaterial({ color: 0xf1f1ec }), mG = new T3.MeshLambertMaterial({ color: 0x9da6ab }), mK = new T3.MeshLambertMaterial({ color: 0x1b1b1d }), mY = new T3.MeshLambertMaterial({ color: 0xe3b93e }), ir = irMat(.55);
+    const mk = (geo, mat, n) => { const m = dual(new T3.InstancedMesh(geo, mat, n), mat, ir); m.frustumCulled = false; m.instanceMatrix.setUsage(T3.DynamicDrawUsage); scene.add(m); return m; };
+    return { body: mk(new T3.SphereGeometry(1, 10, 8).scale(.085, .075, .26), mW, GN), head: mk(new T3.SphereGeometry(.055, 8, 6).translate(0, .05, -.24), mW, GN), beak: mk(new T3.ConeGeometry(.016, .07, 6).rotateX(-Math.PI / 2).translate(0, .04, -.31), mY, GN),
+      tail: mk(new T3.BoxGeometry(.11, .012, .1).translate(0, .01, .27), mW, GN), inner: mk(new T3.BoxGeometry(.34, .012, .15).translate(.17, 0, 0), mG, GN * 2), outer: mk(new T3.BoxGeometry(.28, .01, .12).translate(.14, 0, .01), mG, GN * 2), tip: mk(new T3.BoxGeometry(.1, .011, .1).translate(.23, 0, .02), mK, GN * 2) }; })();
+  const gc2 = [mp.start[0] + 260, mp.start[1] - 220];
+  const gullBirds = []; for (let i = 0; i < GN; i++) gullBirds.push({ position: new T3.Vector3() });
+  const _gB = new T3.Matrix4(), _gS = new T3.Matrix4(), _gW = new T3.Matrix4(), _gT = new T3.Matrix4(), _gR = new T3.Matrix4(), _gE = new T3.Euler(0, 0, 0, 'YXZ'), _gQ = new T3.Quaternion(), _gV = new T3.Vector3(), _gO = new T3.Vector3(1.25, 1.25, 1.25);
+  const gullSet = (i, x, y, z, yaw, bank, flap, bend) => { gullBirds[i].position.set(x, y, z); _gQ.setFromEuler(_gE.set(0, yaw, bank)); _gB.compose(_gV.set(x, y, z), _gQ, _gO);
+    for (const k of ['body', 'head', 'beak', 'tail']) gullIM[k].setMatrixAt(i, _gB);
+    [1, -1].forEach((sd, w) => { _gS.copy(_gB).multiply(_gT.makeTranslation(.06 * sd, .03, -.02)); if (sd < 0) _gS.multiply(_gR.makeRotationY(Math.PI)); _gS.multiply(_gR.makeRotationZ(flap)); gullIM.inner.setMatrixAt(i * 2 + w, _gS);
+      _gW.copy(_gS).multiply(_gT.makeTranslation(.33, 0, 0)).multiply(_gR.makeRotationZ(bend)); gullIM.outer.setMatrixAt(i * 2 + w, _gW); gullIM.tip.setMatrixAt(i * 2 + w, _gW); }); };
   const gullS = []; for (let i = 0; i < GN; i++) gullS.push({ f: i < 6 ? 0 : i < 9 ? 1 : 2, r: 18 + (i * 37) % 40, h: 14 + (i * 23) % 26, w: (.18 + (i % 3) * .05) * (i % 2 ? 1 : -1), a: i * 1.7, fl: 3 + (i % 4) * .4, ph: i * 2.1 });
   // footprints: warm marks where people walked, only visible in thermal, cooling over about a minute
   const FPN = 80, fpTemp = new Float32Array(FPN).fill(0), fpAge = new Float32Array(FPN).fill(999);
@@ -878,11 +884,12 @@ async function open(o = {}) {
         const ag = i === 0 ? 0 : Math.min(1, (tAll - q.t) / TRAGE), hw = Math.min(8, tr.w * .5 + (tAll - q.t) * sp * .22), x = i === 0 ? p.x : q.x, z = i === 0 ? p.z : q.z;
         P.set([x + q.nx * hw, .12, z + q.nz * hw, x - q.nx * hw, .12, z - q.nz * hw], i * 6); A.set([1, i >= tr.pts.length ? 1 : ag, -1, i >= tr.pts.length ? 1 : ag], i * 4); }
       tr.m.geometry.attributes.position.needsUpdate = true; tr.m.geometry.attributes.sa.needsUpdate = true; }
-    const pb = targets.find(x => x.name === 'USV'), C = [VIS ? [VIS.x + 6, VIS.z - 4] : [mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], [st.x + 260, st.z - 220]];
-    gullS.forEach((s, i) => { s.a += s.w * dt; const c = C[s.f], x = c[0] + Math.cos(s.a) * s.r, z = c[1] + Math.sin(s.a) * s.r, y = Math.max(groundAt(x, z), 0) + s.h + Math.sin(tAll * .4 + s.ph) * 2;
+    const pb = targets.find(x => x.name === 'USV'), C = [VIS ? [VIS.x + 6, VIS.z - 4] : [mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], gc2];
+    { const tx = st.x + 260, tz = st.z - 220; if (Math.hypot(gc2[0] - tx, gc2[1] - tz) > 900) { gc2[0] = tx; gc2[1] = tz; } else { gc2[0] += (tx - gc2[0]) * Math.min(1, dt * .15); gc2[1] += (tz - gc2[1]) * Math.min(1, dt * .15); } }
+    gullS.forEach((s, i) => { s.a += s.w * dt; const c = C[s.f], x = c[0] + Math.cos(s.a) * s.r, z = c[1] + Math.sin(s.a) * s.r, yT = Math.max(heightAt(x, z), 0, VIS && Math.hypot(x - VIS.x, z - VIS.z) < 90 ? 22 : 0) + s.h + Math.sin(tAll * .4 + s.ph) * 2; s.y = s.y === undefined ? yT : s.y + (yT - s.y) * Math.min(1, dt * 1.2); const y = s.y;
       const fx = -Math.sin(s.a) * Math.sign(s.w), fz = Math.cos(s.a) * Math.sign(s.w), rx = -fz, rz = fx, glide = Math.sin(tAll * .23 + s.ph) > .3 ? .15 : 1, wy = Math.sin(tAll * s.fl * 6.28 + s.ph) * .32 * glide, bank = s.w > 0 ? .12 : -.12;
-      const gb = gullBirds[i]; gb.position.set(x, y, z); gb.rotation.set(0, Math.atan2(-fx, -fz), -bank * 2.2); const fl = wy / .32;
-      for (const [sh, wr] of gb.userData.w) { sh.rotation.z = .12 + fl * .55; wr.rotation.z = -.18 - fl * .35; } });
+      const fl = wy / .32; gullSet(i, x, y, z, Math.atan2(-fx, -fz), -bank * 2.2, .12 + fl * .55, -.18 - fl * .35); });
+    for (const k in gullIM) gullIM[k].instanceMatrix.needsUpdate = true;
     fpAcc += dt; if (fpAcc > .5) { const step2 = fpAcc; fpAcc = 0; let ch = false;
       for (const tg of targets) { if (tg.kind !== 'person' || !tg.route || tg.speed < .5) continue; tg._fp = (tg._fp || 0) + step2; if (tg._fp < 1.4) continue; tg._fp = 0;
         const p = tg.g.position; if (Math.hypot(p.x - st.x, p.z - st.z) > 900) continue; _m4.makeTranslation(p.x, groundAt(p.x, p.z) + .04, p.z); fpM.setMatrixAt(fpI, _m4); fpAge[fpI] = 0; fpI = (fpI + 1) % FPN; ch = true; }
@@ -990,8 +997,35 @@ async function open(o = {}) {
     for (const e of enemies) if (e.dead) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > .6 && e.burnT < 40) { e.burnT -= .6; const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(e.x + (Math.random() - .5) * 2, heightAt(e.x, e.z) + 3, e.z + (Math.random() - .5) * 2); scene.add(sm); fx.push({ o: sm, t: 0, life: 6, k: 'smoke', vy: 3 }); } } };
   const bombG = new T3.CylinderGeometry(.09, .12, .7, 8).rotateX(Math.PI / 2), bombM = new T3.MeshLambertMaterial({ color: 0x3b3f34 });
   const bombs = []; let dropAt = -9, exK = 0, exList = [];
-  const dropBomb = () => { if (st.landed || tAll - dropAt < 1.2) return false; dropAt = tAll; const m = new T3.Mesh(bombG, bombM); m.position.set(st.x, st.y - .6, st.z); scene.add(m);
+  const dropBomb = () => { if (pkg.st === 'carry') return pkgDrop(); if (st.landed || tAll - dropAt < 1.2) return false; dropAt = tAll; const m = new T3.Mesh(bombG, bombM); m.position.set(st.x, st.y - .6, st.z); scene.add(m);
     bombs.push({ m, v: new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz) }); msg('Dropped', 1200); return true; };
+  // ---- package delivery (1 player): pick up the box on HMS Visby's deck, fly it out, drop it to the person ----
+  const pkgM = (() => { const g = new T3.Group(); const box = new T3.Mesh(new T3.BoxGeometry(.5, .38, .5), new T3.MeshLambertMaterial({ color: 0xa8814f })); g.add(box);
+    for (const [w, d] of [[.52, .08], [.08, .52]]) { const t = new T3.Mesh(new T3.BoxGeometry(w, .39, d), new T3.MeshLambertMaterial({ color: 0xe8732c })); g.add(t); } g.visible = false; scene.add(g); return g; })();
+  const pkgRope = (() => { const gg = new T3.BufferGeometry(); gg.setAttribute('position', new T3.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3)); const l = new T3.Line(gg, new T3.LineBasicMaterial({ color: 0x222222 })); l.frustumCulled = false; l.visible = false; scene.add(l); return l; })();
+  const pkg = { st: 'none', p: new T3.Vector3(), v: new T3.Vector3() };
+  const pkgDeck = () => { const [x, z] = VIS ? visWorld(0, 13) : [sx + 10, sz]; return [x, z]; };
+  const pkgPlace = () => { const [x, z] = pkgDeck(); pkg.st = 'deck'; pkg.p.set(x, groundAt(x, z) + .19, z); pkgM.visible = true; pkgRope.visible = false; };
+  const pkgClear = () => { pkg.st = 'none'; pkgM.visible = false; pkgRope.visible = false; };
+  const pkgDrop = () => { if (pkg.st !== 'carry') return false; pkg.st = 'fall'; pkg.v.set(st.vx, Math.min(0, st.vy), st.vz); pkgRope.visible = false; msg('Package released', 1400); return true; };
+  const pkgTick = dt => { if (pkg.st === 'none') return;
+    if (pkg.st === 'deck') { const [x, z] = pkgDeck(); pkg.p.set(x, groundAt(x, z) + .19, z); const top = groundAt(st.x, st.z), agl = st.y - top;
+      if (Math.hypot(st.x - x, st.z - z) < 5 && agl < 5) { pkg.st = 'carry'; sfx('id'); msg('Package hooked on · fly it to the person and press DROP over them', 3200); if (ms.kind === 'deliver') { ms.stage = 'carry'; ms.k = ++sayK; ms.s = `Package on board. Now fly it to the ${targets[ms.ti].desc}. Press drop when you are right above them.`; speak(ms.s); } } }
+    else if (pkg.st === 'carry') { pkg.p.set(st.x, st.y - 2.6 + Math.sin(tAll * 2.1) * .1, st.z); const pa = pkgRope.geometry.attributes.position; pa.setXYZ(0, st.x, st.y - .3, st.z); pa.setXYZ(1, pkg.p.x, pkg.p.y + .2, pkg.p.z); pa.needsUpdate = true; pkgRope.visible = true; }
+    else if (pkg.st === 'fall') { pkg.v.y -= 9.81 * dt; pkg.v.multiplyScalar(1 - .12 * dt); pkg.p.addScaledVector(pkg.v, dt); const gh = groundAt(pkg.p.x, pkg.p.z);
+      if (pkg.p.y <= gh + .19) { pkg.p.y = gh + .19; const tg = targets[ms.ti], wet = heightAt(pkg.p.x, pkg.p.z) < 0 && gh < .3;
+        const d = tg ? Math.hypot(tg.g.position.x - pkg.p.x, tg.g.position.z - pkg.p.z) : 1e9;
+        if (ms.kind === 'deliver' && ms.p === 'run' && d < 15 && !wet) { pkg.st = 'done'; const pts = Math.round(150 + 150 * (1 - d / 15)); score.pts += pts; showScore(score.pts, score.n, score.seen.size); msg(`✓ PACKAGE DELIVERED · ${Math.round(d)} m from the person · +${pts}`, 3600); sfx('id'); ms.stage = 'done'; }
+        else { pkg.st = 'lost'; sfx('hostile'); msg(wet ? '✗ The package fell in the sea · a new one is waiting on the Visby' : `✗ Missed by ${Math.round(d)} m · a new package is waiting on the Visby`, 3600); setTimeout(() => { if (alive && ms.kind === 'deliver' && ms.p === 'run') { pkgPlace(); ms.stage = 'pick'; } }, 2500); } } }
+    pkgM.position.copy(pkg.p); pkgM.rotation.y = pkg.st === 'carry' ? st.yaw : pkgM.rotation.y; };
+  // ---- inspection (1 player): photograph a building from three marked sides ----
+  const inspSpots = q => { const s0 = INSP[q.si]; if (!s0) return []; return [0, 1, 2].map(i => { const a = q.a0 + i * Math.PI * 2 / 3; return [s0.x + Math.cos(a) * s0.r, s0.z + Math.sin(a) * s0.r]; }); };
+  const inspPhoto = () => { if (!(AUTH && ms.p === 'run' && ms.kind === 'inspect')) return false; const s0 = INSP[ms.si], sp = inspSpots(ms), i = ms.done.findIndex(v => !v); if (i < 0) return false;
+    const [mx, mz] = sp[i], dSpot = Math.hypot(st.x - mx, st.z - mz); gcam.updateMatrixWorld(); const v = new T3.Vector3(s0.x, s0.y, s0.z).project(gcam), inFrame = v.z < 1 && Math.abs(v.x) < .45 && Math.abs(v.y) < .45, dist = Math.hypot(st.x - s0.x, st.z - s0.z);
+    if (dSpot > 30) { msg(`Fly to marker ${i + 1} first (${Math.round(dSpot)} m away)`, 2600); return true; }
+    if (!inFrame) { msg(`Point the camera at the ${s0.n} · keep it in the middle of the picture`, 2600); return true; }
+    ms.done[i] = 1; const n = ms.done.filter(Boolean).length, pts = 60 + Math.round(Math.max(0, 1 - dist / 150) * 40); score.pts += pts; score.n++; showScore(score.pts, score.n, score.seen.size);
+    if (n >= 3) { ms.stage = 'done'; msg(`✓ INSPECTION COMPLETE · ${s0.n} photographed from all three sides · +${pts}`, 3600); } else { msg(`✓ Side ${n}/3 photographed · +${pts} · fly to marker ${n + 1}`, 3000); ms.k = ++sayK; ms.s = `Good. Now fly to marker ${n + 1}.`; speak(ms.s); } return true; };
   // where a drop released now would land (same physics as the real fall)
   const impactNow = () => { const p2 = new T3.Vector3(st.x, st.y - .6, st.z), v = new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz); for (let i = 0; i < 600; i++) { v.y -= 9.81 * .05; v.multiplyScalar(1 - .02 * .05); p2.addScaledVector(v, .05); if (p2.y <= Math.max(0, heightAt(p2.x, p2.z))) break; } return p2; };
   const bombTick = dt => { for (let i = bombs.length - 1; i >= 0; i--) { const b2 = bombs[i]; b2.v.y -= 9.81 * dt; b2.v.multiplyScalar(1 - .02 * dt); b2.m.position.addScaledVector(b2.v, dt); b2.m.lookAt(b2.m.position.clone().add(b2.v));
@@ -1322,6 +1356,9 @@ async function open(o = {}) {
     if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); } if (shk) cam.position.copy(shk);
   };
 
+  // the small window's last picture, shown again on the frames it is not redrawn
+  const pipC = { tex: null, n: 0, key: 0, ir: false, m: new T3.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;varying vec2 vU;void main(){gl_FragColor=texture2D(t,vU);}', depthTest: false, depthWrite: false }), s: new T3.Scene(), c: new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  { const q = new T3.Mesh(new T3.PlaneGeometry(2, 2), pipC.m); q.frustumCulled = false; pipC.s.add(q); }
   // ---------- main loop ----------
   const fmt = (v, n = 0) => v.toFixed(n);
   const deg = r => ((r * 180 / Math.PI) % 360 + 360) % 360;
@@ -1480,6 +1517,10 @@ async function open(o = {}) {
     for (const [id, m] of ghostU) if (!seen.has(id)) { scene.remove(m); ghostU.delete(id); } };
   // ---- commander's missions (2 players): unknown radar contacts on land, marked "?" ----
   // the commander sends the CX10 to look, accepts the photo, then decides: strike it or leave it
+  // 1 player: delta wings attack HMS Visby too, and the ship defends herself (missiles reload slowly)
+  const soloDef = dt => { if (CMD || CAM || introOn || !VIS || cm.dmg >= VHP) return; uavTick(dt); samTick(dt);
+    cm.samR = (cm.samR || 0) + dt; if (cm.samR > 25 && cm.sam < 10) { cm.samR = 0; cm.sam++; }
+    if (st.started === false) return; cm.nextUav -= dt; if (cm.nextUav <= 0) { cm.nextUav = 120 + Math.random() * 120; uavSpawn(); msg('⚠ DRONES INBOUND · HMS VISBY IS DEFENDING HERSELF', 4000); } };
   cm.unk = []; cm.unkN = 0; cm.nextUnk = 10; cm.utask = 0;
   const unkPos = u => u.e ? [u.e.x, u.e.z] : [u.t.g.position.x, u.t.g.position.z];
   const unkShown = u => { const p = unkPos(u); return u.st === 'unk' || u.st === 'task' ? [p[0] + u.ox, p[1] + u.oz] : p; };
@@ -1788,7 +1829,7 @@ async function open(o = {}) {
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
     cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  MISSILES ${cm.sam}/10  ·  VISBY HITS ${cm.dmg}/${VHP}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
   if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
-  root._cm = cm; root._tg = () => targets; root._unkSpawn = () => unkSpawn(); root._explode = (x, z, w) => explode(x, Math.max(0, heightAt(x, z)), z, !!w); root._houses = () => mp.buildings; root._gulls = () => gullBirds.map(g => [g.position.x, g.position.y, g.position.z]); root._fires = () => fires.length; root._hit = n => { cm.dmg += n; }; root._proj = (x, z) => { gcam.updateMatrixWorld(); const v = new T3.Vector3(x, heightAt(x, z) + 3, z).project(gcam); return [v.x, v.y, v.z]; }; root._step = (dt, n) => { for (let i = 0; i < n; i++) { tAll += dt; uavTick(dt); samTick(dt); } }; root._w2s = (x, z) => w2s(x, z); root._unkS = u => unkShown(u); root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
+  root._cm = cm; root._tg = () => targets; root._unkSpawn = () => unkSpawn(); root._lv = n => startLevel(n); root._ms = () => ms; root._pkg = () => pkg.st; root._pipn = () => [pipC.n, !!pipC.tex]; root._pkgP = () => [pkg.p.x, pkg.p.z, pkg.p.y]; root._explode = (x, z, w) => explode(x, Math.max(0, heightAt(x, z)), z, !!w); root._houses = () => mp.buildings; root._gulls = () => gullBirds.map(g => [g.position.x, g.position.y, g.position.z]); root._fires = () => fires.length; root._hit = n => { cm.dmg += n; }; root._proj = (x, z) => { gcam.updateMatrixWorld(); const v = new T3.Vector3(x, heightAt(x, z) + 3, z).project(gcam); return [v.x, v.y, v.z]; }; root._step = (dt, n) => { for (let i = 0; i < n; i++) { tAll += dt; uavTick(dt); samTick(dt); } }; root._w2s = (x, z) => w2s(x, z); root._unkS = u => unkShown(u); root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
   // ================= the CX10 pilot's phone in a 2-player game: tasking arrow, commander calls, spotting buttons =================
   const pEl = document.createElement('div'); pEl.className = 'dfPil'; pEl.innerHTML = '<div class="task" hidden><i></i><span></span></div><div class="call" hidden></div><div class="spot" hidden><b>Spot the fall of shot</b><button>Left</button><button>Right</button><button>Over</button><button>Short</button><button>Hit</button></div>'; root.appendChild(pEl);
   const pTask = pEl.querySelector('.task'), pCall = pEl.querySelector('.call'), pSpot = pEl.querySelector('.spot'); let lastEv = 0, callT = -99, spotShow = -99, spotK = 0, spotV = '', pTaskI = -1;
@@ -1930,6 +1971,7 @@ async function open(o = {}) {
   let phK = 0, phLast = null;
   const takePhoto = () => { sfx('shutter'); if (CAM && netS && netS.cm) phLast = { k: ++phK, ti: -1, p: 0 };
     flash.style.transition = 'none'; flash.style.opacity = .8; requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = 'opacity .4s'; flash.style.opacity = 0; }));
+    if (inspPhoto()) return;
     gcam.updateMatrixWorld(); let best = null, far = null; const w = new T3.Vector3();
     for (const tg of targets) { if (!tg.route) continue; const b = tg.box, g2 = tg.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
       for (let i = 0; i < 8; i++) { w.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(g2.matrixWorld).project(gcam); if (w.z > 1) { ok = false; break; } x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); }
@@ -1979,8 +2021,8 @@ async function open(o = {}) {
   // run by the computer (or by the phone when it flies alone); the phone mirrors it
   const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB'); misEl.hidden = endEl.hidden = true;
   const AUTH = !CAM;
-  const LV = [{ n: 'USV', area: 0 }, { n: 'Forest person', area: 160 }, { n: 'Hidden person', area: 140 }, { n: 'Vehicle', area: 180 }, { n: 'Forest person', area: 200 }, { n: 'Fast USV', area: 0 },
-    { n: 'Forest person', area: 220 }, { n: 'Drifting USV', area: 180 }, { n: 'Vehicle', area: 220 }, { n: 'Forest person', area: 240 }, { n: 'Slow USV', area: 220 }, { n: 'Person', area: 200 }, { n: 'Forest person', area: 260 }];
+  const LV = [{ n: 'USV', area: 0 }, { n: 'Forest person', area: 160 }, { n: 'Forest person', area: 160, dl: 1 }, { ins: 0 }, { n: 'Hidden person', area: 140 }, { n: 'Vehicle', area: 180 }, { n: 'Forest person', area: 220 },
+    { n: 'Forest person', area: 200, dl: 1 }, { n: 'Fast USV', area: 0 }, { ins: 1 }, { n: 'Drifting USV', area: 180 }, { n: 'Vehicle', area: 220 }, { n: 'Forest person', area: 240 }, { n: 'Slow USV', area: 220 }, { n: 'Person', area: 200 }, { n: 'Forest person', area: 260 }];
   const SAYN = { 'Forest person': 'a person in the forest', 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting USV': 'a U S V drifting with its engine off', 'Vehicle': 'the car', 'Slow USV': 'the slow U S V', 'Person': 'the person walking near the village' };
   let pvN = 0, lastPv = 0, dropN = 0, lastDb = 0, seenEx = 0, ghostB = [];
   let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
@@ -2005,22 +2047,28 @@ async function open(o = {}) {
     if ((HOST || SOLOP) && enemies.length && lv % 2 === 0) { const ei = (lv / 2 - 1) % enemies.length, e = enemies[ei]; reviveEnemy(e); const stm = lvTm; setTime(stm);
       ms = { p: 'run', kind: 'strike', lv, ti: -1, ei, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: `Level ${lv}. Enemy vehicle spotted. It is marked on the map. ${HOST ? 'Switch the computer to the down camera' : 'Tap the down camera window'} and drop on it.` + (stm === 1 ? ' It is dark. Use thermal to find it.' : '') };
       speak(ms.s); return; }
-    const pl = HOST ? Math.ceil(lv / 2) : lv;
+    const pl = HOST || (SOLOP && enemies.length) ? Math.ceil(lv / 2) : lv;
     const L = LV[(pl - 1) % LV.length], loop = Math.floor((pl - 1) / LV.length);
+    if (!L.dl) pkgClear();
+    if (L.ins !== undefined) { const si = Math.min(L.ins, INSP.length - 1); if (si >= 0) { setTime(lvTm === 1 ? 0 : lvTm); ms = { p: 'run', kind: 'inspect', lv, si, a0: Math.random() * 6.28, done: [0, 0, 0], stage: 'run', ti: -1, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: '' };
+      ms.s = `Level ${lv}. Inspection. Photograph the ${INSP[si].n} from the three markers on the radar. Fly to each marker and keep the ${INSP[si].n} in the middle of the picture.`; speak(ms.s); return; } }
     const pool = targets.filter(x => x.name === L.n && x.route); const tg = pool[(lv * 7 + loop * 3) % Math.max(1, pool.length)] || targets.find(x => x.route);
     const ar = L.area ? Math.min(380, L.area + loop * 60) : (loop ? 160 : 0), ang = lv * 2.4, off = ar * .55;
-    ms = { p: 'run', kind: 'photo', lv, ti: targets.indexOf(tg), t0: tAll, c0: cntOf(tg), ax: Math.cos(ang) * off, az: Math.sin(ang) * off, ar, k: ++sayK, s: '' };
+    ms = { p: 'run', kind: L.dl ? 'deliver' : 'photo', stage: 'pick', lv, ti: targets.indexOf(tg), t0: tAll, c0: cntOf(tg), ax: Math.cos(ang) * off, az: Math.sin(ang) * off, ar, k: ++sayK, s: '' };
+    if (L.dl) { setTime(lvTm === 1 ? 0 : lvTm); pkgPlace(); ms.s = `Level ${lv}. Delivery. Pick up the package on the Visby's deck: hover low over it. Then take it to the ${tg.desc} in the forest and press drop above them.`; speak(ms.s); return; }
     setTime(lvTm);
     ms.s = `${lv === 1 ? 'Find this target.' : 'Find more targets.'} Level ${lv}. Find ${tg && tg.desc ? 'the ' + tg.desc + (L.n === 'Forest person' ? ' in the forest' : '') : SAYN[L.n] || 'the target'} and take a photo from less than 200 metres.` + (lvTm === 1 ? ' It is dark. Use thermal.' : '') + (ar ? ' It is somewhere in the circle on the radar.' : ' It is marked on the radar.');
     speak(ms.s); if (lvTm === 1 && st.irPal < 0) msg('Tip: press Thermal', 3500); };
-  const lvTick = () => { if (ms.p === 'run') { const tg = targets[ms.ti], e = enemies[ms.ei], ok = ms.kind === 'strike' ? e && e.dead : tg && cntOf(tg) > ms.c0;
-      if (ok) { ms.p = 'done'; ms.dt = Math.round(tAll - ms.t0); ms.t1 = performance.now(); ms.k = ++sayK; ms.s = ms.kind === 'strike' ? `Target destroyed in ${ms.dt} seconds. Good drop.` : `Target photographed in ${ms.dt} seconds. Well done.`; speak(ms.s); } }
+  const lvTick = () => { if (ms.p === 'run') { const tg = targets[ms.ti], e = enemies[ms.ei], ok = ms.kind === 'deliver' || ms.kind === 'inspect' ? ms.stage === 'done' : ms.kind === 'strike' ? e && e.dead : tg && cntOf(tg) > ms.c0;
+      if (ok) { ms.p = 'done'; ms.dt = Math.round(tAll - ms.t0); ms.t1 = performance.now(); ms.k = ++sayK; ms.s = ms.kind === 'deliver' ? `Package delivered in ${ms.dt} seconds. Well done.` : ms.kind === 'inspect' ? `Inspection done in ${ms.dt} seconds. Good photos.` : ms.kind === 'strike' ? `Target destroyed in ${ms.dt} seconds. Good drop.` : `Target photographed in ${ms.dt} seconds. Well done.`; speak(ms.s); } }
     else if (ms.p === 'done' && performance.now() - ms.t1 > 4500) startLevel(ms.lv + 1); };
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const lvLine = () => { if (CMD) { const u = cm.unk.find(x => x.id === cm.utask); if (!u) return peerSeen ? 'VISBY-ACTUAL · STAND BY FOR TASKING' : ''; const p = unkShown(u), d = Math.hypot(p[0] - st.x, p[1] - st.z); return u.st === 'strike' ? `TASK · DESTROY ?-${u.id} ${unkName(u)} · DROP ON IT · ${Math.round(d)} m` : `TASK · INVESTIGATE ?-${u.id} · PHOTO IT · ${Math.round(d)} m`; }
-    const tg = targets[ms.ti]; if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.desc || tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
+    const tg = targets[ms.ti]; if (ms.p === 'run' && ms.kind === 'deliver') return ms.stage === 'pick' ? `LEVEL ${ms.lv} · PICK UP THE PACKAGE ON THE VISBY · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · DELIVER IT TO THE ${(tg.desc || 'person').toUpperCase()} · ${clock(tAll - ms.t0)}`;
+    if (ms.p === 'run' && ms.kind === 'inspect') { const n = ms.done.filter(Boolean).length; return `LEVEL ${ms.lv} · INSPECT THE ${INSP[ms.si].n.toUpperCase()} · MARKER ${Math.min(3, n + 1)}/3 · ${clock(tAll - ms.t0)}`; }
+    if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.desc || tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
   // the objective for the radar: an exact target, or a search circle that moves with it
-  const objective = () => { const q = AUTH ? ms : netS && netS.ms; if (!q || q.p !== 'run') return null; if (q.kind === 'unk') return { x: num(q.ax), z: num(q.az), r: num(q.ar) }; if (q.kind === 'strike') { const e = enemies[num(q.ei, -1)]; return e ? { x: e.x, z: e.z, r: 0, enemy: true } : null; }
+  const objective = () => { const q = AUTH ? ms : netS && netS.ms; if (!q || q.p !== 'run') return null; if (q.kind === 'unk') return { x: num(q.ax), z: num(q.az), r: num(q.ar) }; if (q.kind === 'inspect' && q.done) { const i = q.done.findIndex(v => !v), sp = inspSpots(q)[i]; return sp ? { x: sp[0], z: sp[1], r: 0 } : null; } if (q.kind === 'deliver' && q.stage === 'pick') { const [x, z] = pkgDeck(); return { x, z, r: 0 }; } if (q.kind === 'strike') { const e = enemies[num(q.ei, -1)]; return e ? { x: e.x, z: e.z, r: 0, enemy: true } : null; }
     const tg = targets[num(q.ti, -1)]; if (!tg) return null; const p2 = tg.g.position;
     return num(q.ar) > 0 ? { x: p2.x + num(q.ax), z: p2.z + num(q.az), r: num(q.ar) } : { x: p2.x, z: p2.z, r: 0 }; };
   // radar (computer screens and a phone flying alone; a paired phone shows it on its map)
@@ -2267,7 +2315,7 @@ async function open(o = {}) {
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
-    lifeTick(dt); if (AUTH) bombTick(dt); fireTick(dt); fxTick(dt); rdTick(dt); cmTick(dt); pilotTick(); idTick(); tutTick(performance.now()); demoTick(dt, performance.now());
+    lifeTick(dt); if (AUTH) { bombTick(dt); pkgTick(dt); } fireTick(dt); fxTick(dt); rdTick(dt); cmTick(dt); soloDef(dt); pilotTick(); idTick(); tutTick(performance.now()); demoTick(dt, performance.now());
     // camera finishing: autofocus, heat shimmer, sun glare and exposure, thermal quirks
     const nowS = now / 1000; let blur = 0;
     if (st.zoom > 1.3) { const za = nowS - st.zoomT, fa = nowS - st.focT, x = Math.min(za, fa); blur = za < .08 ? 1 : Math.exp(-x * 4) * (.5 + .5 * Math.abs(Math.cos(x * 11))); blur *= .006 * Math.min(1, (st.zoom - 1.3) / 3.5); }   // autofocus hunts after a zoom or a new lock
@@ -2301,8 +2349,11 @@ async function open(o = {}) {
     else if (MAPV && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
     else { if (DWN) poseDcam(); renderView(mainCam, ir && (mainCam === gcam || mainCam === dcam), 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
     if (!HOST) downO.hidden = true;
-    if (DWN && !st.acro && !clean) { const R2 = vw.pip, other = st.phMain === 'down' ? gcam : dcam;
-      renderView(other, ir, R2[0], H - R2[1] - R2[3], R2[2], R2[3], other === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null, false);
+    if (DWN && !st.acro && !clean) { const R2 = vw.pip, other = st.phMain === 'down' ? gcam : dcam, pr = renderer.getPixelRatio(), bx = Math.round(R2[0] * pr), by = Math.round((H - R2[1] - R2[3]) * pr), bw = Math.round(R2[2] * pr), bh = Math.round(R2[3] * pr);
+      const key = other === gcam ? 1 : 2, fresh = pipC.tex && pipC.tex.image.width === bw && pipC.tex.image.height === bh && pipC.key === key && pipC.ir === ir;
+      if (fresh && (pipC.n++ & 1)) { renderer.setViewport(R2[0], H - R2[1] - R2[3], R2[2], R2[3]); renderer.setScissor(R2[0], H - R2[1] - R2[3], R2[2], R2[3]); renderer.setScissorTest(true); renderer.render(pipC.s, pipC.c); }
+      else { renderView(other, ir, R2[0], H - R2[1] - R2[3], R2[2], R2[3], other === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null, false);
+        try { if (!fresh) { if (pipC.tex) pipC.tex.dispose(); pipC.tex = new T3.FramebufferTexture(bw, bh); pipC.key = key; pipC.ir = ir; pipC.m.uniforms.t.value = pipC.tex; } renderer.copyFramebufferToTexture(pipC.tex, new T3.Vector2(bx, by)); } catch (e) { pipC.tex = null; } }
       if (st.phMain === 'down' && !(MAPV && st.mapMain)) drawDown([0, 0, W, H], true); else drawDown(R2, false);
       dwin.hidden = false; dwin.style.cssText = `left:${R2[0]}px;top:${R2[1]}px;width:${R2[2]}px;height:${R2[3]}px`; dwin.firstChild.textContent = st.phMain === 'down' ? 'DRAGONEYE · tap to swap' : 'DOWN CAMERA · tap to swap'; }
     else dwin.hidden = true;
