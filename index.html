@@ -688,10 +688,28 @@ async function open(o = {}) {
   const targets = [];
   const part = (geo, color, temp, pos, parent, side) => { const eo = new T3.MeshLambertMaterial({ color, side: side || T3.FrontSide }); const m = dual(new T3.Mesh(geo, eo), eo, irMat(temp, { side })); if (pos) m.position.set(...pos); parent.add(m); return m; };
   const hull = (w, h, l, bow) => { const g = new T3.BoxGeometry(w, h, l, 1, 1, 4); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i); if (z < -l / 2 + bow) { const k = (z + l / 2) / bow; p.setX(i, p.getX(i) * (.15 + .85 * k)); if (p.getY(i) < 0) p.setY(i, p.getY(i) * (.4 + .6 * k)); } } g.computeVertexNormals(); return g; };
+  // several simple shapes baked into ONE mesh with per-vertex colour (and heat for thermal): one draw call however many parts
+  const bake = parts => { const P = [], C = [], Tt = [], N = [], col = new T3.Color();
+    for (const [geo, c, t, pos, rot, sc] of parts) { if (sc) geo.scale(...sc); if (rot) geo.rotateX(rot[0]).rotateY(rot[1]).rotateZ(rot[2]); geo.translate(...pos); geo.computeVertexNormals(); const g2 = geo.index ? geo.toNonIndexed() : geo;
+      const pa = g2.attributes.position, na = g2.attributes.normal; col.set(c); for (let i = 0; i < pa.count; i++) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); N.push(na.getX(i), na.getY(i), na.getZ(i)); C.push(col.r, col.g, col.b); Tt.push(t); } }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); g.setAttribute('temp', new T3.Float32BufferAttribute(Tt, 1)); return g; };
+  const personEO = new T3.MeshLambertMaterial({ vertexColors: true }), personGeo = new Map(), HAIR = ['#2b1d14', '#6b4a2b', '#1a1a1a', '#a88a5a', '#4a3a30'], SKIN = ['#e0bfa4', '#c99b7a', '#8d5f42', '#f0cdb4'];
   const person = (parent, x, y, z, coat) => {
     const g = new T3.Group(); g.position.set(x, y, z); parent.add(g);
-    part(new T3.CylinderGeometry(.2, .17, .8, 7), coat, .8, [0, 1.15, 0], g); part(new T3.CylinderGeometry(.16, .12, .8, 6), '#2a2d33', .74, [0, .4, 0], g);
-    part(new T3.SphereGeometry(.13, 8, 6), '#d9b9a0', .97, [0, 1.7, 0], g); return g;
+    const key = coat + (personGeo.size % 5); let geo = personGeo.get(key);
+    if (!geo) { const n = personGeo.size, sk = SKIN[n % SKIN.length], hr = HAIR[(n * 3) % HAIR.length], tr = ['#2a2d33', '#3b3f2e', '#2e3442', '#4a4038'][n % 4], sh = '#1c1a18', Cy = (a, b, h, r = 7) => new T3.CylinderGeometry(a, b, h, r);
+      geo = bake([
+        [new T3.BoxGeometry(.11, .08, .26), sh, .6, [-.1, .04, -.04]], [new T3.BoxGeometry(.11, .08, .26), sh, .6, [.1, .04, -.04]],            // shoes
+        [Cy(.075, .06, .82, 6), tr, .72, [-.1, .49, 0]], [Cy(.075, .06, .82, 6), tr, .72, [.1, .49, 0]],                                        // legs
+        [Cy(.17, .16, .2, 8), tr, .74, [0, .96, 0], null, [1, 1, .7]],                                                                             // hips
+        [Cy(.2, .17, .58, 8), coat, .8, [0, 1.33, 0], null, [1, 1, .68]],                                                                     // jacket
+        [Cy(.065, .055, .64, 6), coat, .8, [-.265, 1.27, 0], [0, 0, -.1]], [Cy(.065, .055, .64, 6), coat, .8, [.265, 1.27, 0], [0, 0, .1]],      // arms
+        [new T3.SphereGeometry(.05, 6, 4), sk, .95, [-.3, .92, 0]], [new T3.SphereGeometry(.05, 6, 4), sk, .95, [.3, .92, 0]],                  // hands
+        [Cy(.055, .06, .1, 6), sk, .97, [0, 1.65, 0]],                                                                                       // neck
+        [new T3.SphereGeometry(.11, 10, 8), sk, .97, [0, 1.79, 0], null, [1, 1.15, 1.05]],                                                     // head
+        [new T3.SphereGeometry(.118, 10, 6, 0, Math.PI * 2, 0, Math.PI * .55), hr, .9, [0, 1.81, .012], null, [1, 1.12, 1.06]]]);            // hair
+      personGeo.set(key, geo); }
+    const m = dual(new T3.Mesh(geo, personEO), personEO, irMat(0, { attr: true })); g.add(m); return g;
   };
   const wakeEO = new T3.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { uTime: U.uTime, uFogC: waterU.uFogC },
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -1014,8 +1032,13 @@ async function open(o = {}) {
   const dropBomb = () => { if (pkg.st === 'carry') return pkgDrop(); if (st.landed || tAll - dropAt < 1.2) return false; dropAt = tAll; const m = new T3.Mesh(bombG, bombM); m.position.set(st.x, st.y - .6, st.z); scene.add(m);
     bombs.push({ m, v: new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz) }); msg('Dropped', 1200); return true; };
   // ---- package delivery (1 player): pick up the box on HMS Visby's deck, fly it out, drop it to the person ----
-  const pkgM = (() => { const g = new T3.Group(); const box = new T3.Mesh(new T3.BoxGeometry(.5, .38, .5), new T3.MeshLambertMaterial({ color: 0xa8814f })); g.add(box);
-    for (const [w, d] of [[.52, .08], [.08, .52]]) { const t = new T3.Mesh(new T3.BoxGeometry(w, .39, d), new T3.MeshLambertMaterial({ color: 0xe8732c })); g.add(t); } g.visible = false; scene.add(g); return g; })();
+  // the package: a green ammunition box (one mesh, one draw call)
+  const pkgM = (() => { const g = new T3.Group(), od = '#4b5228', dk = '#3a4020';
+    g.add(new T3.Mesh(bake([[new T3.BoxGeometry(.56, .3, .28), od, .5, [0, -.04, 0]], [new T3.BoxGeometry(.6, .05, .31), dk, .5, [0, .135, 0]],   // can and lid
+      [new T3.BoxGeometry(.2, .025, .05), '#2c2f22', .5, [0, .175, 0]], [new T3.BoxGeometry(.025, .04, .05), '#2c2f22', .5, [-.09, .158, 0]], [new T3.BoxGeometry(.025, .04, .05), '#2c2f22', .5, [.09, .158, 0]],   // handle
+      [new T3.BoxGeometry(.04, .22, .12), dk, .5, [.3, .0, 0]],                                                                    // latch end
+      [new T3.BoxGeometry(.26, .05, .005), '#d8c34a', .5, [-.05, .03, .142]], [new T3.BoxGeometry(.18, .035, .005), '#d8c34a', .5, [-.09, -.04, .142]]]),   // yellow stencil
+      new T3.MeshLambertMaterial({ vertexColors: true }))); g.visible = false; scene.add(g); return g; })();
   const pkgRope = (() => { const gg = new T3.BufferGeometry(); gg.setAttribute('position', new T3.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3)); const l = new T3.Line(gg, new T3.LineBasicMaterial({ color: 0x222222 })); l.frustumCulled = false; l.visible = false; scene.add(l); return l; })();
   const pkg = { st: 'none', p: new T3.Vector3(), v: new T3.Vector3() };
   const pkgDeck = () => { const [x, z] = VIS ? visWorld(0, 13) : [sx + 10, sz]; return [x, z]; };
@@ -1362,16 +1385,17 @@ async function open(o = {}) {
     cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; if (post && post.fish) cam.fov = 2 * Math.atan(Math.tan(FISH_S) / cam.aspect) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (!ir && !post) { const [k, uv] = HQ ? sunAt(cam) : [0, new T3.Vector2(.5, .5)]; post = { sunK: HQ && big ? k * .7 : 0, sunUV: uv, expo: HQ && big ? (st.cexpo || 1) : 1, noise: [.03, .11, .018][timeMode] }; }   // same sensor grain as the DragonEye on every colour view
     waterU.uRefOn.value = 0; if (HQ && !ir && big && !nightOn) { setMode(false); reflect(cam, w, h); }
-    let shk = null; if (big && shake > .02) { shk = cam.position.clone(); cam.position.x += (Math.random() - .5) * shake * 1.4; cam.position.y += (Math.random() - .5) * shake * 1.4; cam.position.z += (Math.random() - .5) * shake * 1.4; cam.updateMatrixWorld(); }
+    // blast shake turns the camera a little instead of moving it, so a camera inside or under the drone never jumps out and shows the drone itself
+    let shk = null; if (big && shake > .02) { shk = cam.quaternion.clone(); const k = shake * .018; cam.rotateX((Math.random() - .5) * k); cam.rotateY((Math.random() - .5) * k); cam.rotateZ((Math.random() - .5) * k * .5); cam.updateMatrixWorld(); }
     setMode(ir); sky.position.copy(cam.position); waterU.uCam.value.copy(cam.position);
-    if (!post && !ir) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam); if (shk) cam.position.copy(shk); return; }
+    if (!post && !ir) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam); if (shk) { cam.quaternion.copy(shk); cam.updateMatrixWorld(); }; return; }
     let rt; if (ir) { const rh = 480, rw = Math.round(480 * w / h); if (rtIR.width !== rw) rtIR.setSize(rw, rh); rt = rtIR; } else { const pr = renderer.getPixelRatio(), bw = Math.round(w * pr), bh = Math.round(h * pr); if (rtEO.width !== bw || rtEO.height !== bh) rtEO.setSize(bw, bh); rt = rtEO; }
     const p = post || {};
     if (!(ir && p.freeze)) { renderer.setScissorTest(false); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); }
     quad.material = ir ? postIR : postEO; PU.t.value = rt.texture; PU.uRes.value.set(rt.width, rt.height);
     PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uSat.value = p.sat || 1; PU.uLift.value = p.lift || 0; PU.uCrop.value = p.crop || 1; PU.uFish.value = p.fish ? FISH_H : 0; PU.uFishT.value = Math.tan(FISH_S); PU.uHQ.value = HQ && big && !ir ? 1 : 0; PU.uNoise.value = ir ? .085 : (p.noise || 0); PU.uBreath.value = p.breath || 1; if (p.mb) PU.uMB.value.copy(p.mb); else PU.uMB.value.set(0, 0);
     renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(quadS, quadC);
-    if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); } if (shk) cam.position.copy(shk);
+    if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); } if (shk) { cam.quaternion.copy(shk); cam.updateMatrixWorld(); };
   };
 
   // the small window's last picture, shown again on the frames it is not redrawn
