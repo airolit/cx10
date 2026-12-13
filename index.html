@@ -167,6 +167,7 @@ const CSS = `
 #defly .dfBoot{position:absolute;inset:0;z-index:8;background:rgba(3,6,8,.9);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .6s}
 #defly .dfBoot pre{margin:0;font:600 13px/1.75 ui-monospace,Menlo,monospace;color:#cfe8d6;letter-spacing:.06em;white-space:pre}#defly .dfBoot pre b{color:#7dffaa;font-weight:700}#defly .dfBoot pre i{font-style:normal;color:#ff8a65}
 #defly .dfQ{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;opacity:.9}#defly .dfQ button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;margin:0}#defly .dfQ button[aria-pressed=true]{background:#c14829;border-color:#c14829}
+#defly .dfPadSt{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;background:rgba(8,10,12,.85);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 14px;border-radius:8px;font:600 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 #defly.clean .dfHud,#defly.clean .dfPip,#defly.clean canvas.dfOsd,#defly.clean canvas.dfRadar,#defly.clean canvas.dfMap,#defly.clean .dfMB,#defly.clean .dfScore,#defly.clean .dfSlot,#defly.clean .dfTut,#defly.clean .dfTop,#defly.clean .dfDownO,#defly.clean .dfCred{display:none!important}#defly .dfBar button[data-a=clean][aria-pressed=true]{background:#c14829;border-color:#c14829;color:#fff}
 #defly.dir .dfHud,#defly.dir .dfBar,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
 #defly .dfDir{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}#defly.dir .dfDir{display:block}
@@ -260,7 +261,7 @@ async function open(o = {}) {
     <button data-a="follow" aria-pressed="false" hidden>Follow target</button>
     <button data-a="motion" aria-pressed="false" hidden>Motion look</button>
     <button data-a="centre" hidden>Recentre</button>
-    <button data-a="clean" aria-pressed="false">Clean view</button>
+    <button data-a="clean" aria-pressed="false" title="Hide or show the HUD (I)">HUD</button>
     <button data-a="alt" aria-pressed="false">Altitude</button>
     <button data-a="acro" aria-pressed="false">Acro</button>
     <button data-a="sound" aria-pressed="true">Sound: on</button>
@@ -883,11 +884,14 @@ async function open(o = {}) {
     if (onWater) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 4, z); scene.add(sp); fx.push({ o: sp, t: 0, life: 1.6, k: 'splash' }); }
     if (AC) { try { const n = AC.createBufferSource(), b2 = AC.createBuffer(1, AC.sampleRate * 1.6, AC.sampleRate), dd = b2.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 3);
       n.buffer = b2; const lp2 = AC.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 300; const g2 = AC.createGain(); const dist = Math.hypot(x - st.x, z - st.z, y - st.y); g2.gain.value = Math.min(1.2, 60 / (dist + 20)); n.connect(lp2); lp2.connect(g2); g2.connect(AC.destination); n.start(AC.currentTime + Math.min(1.5, dist / 340)); } catch (e) { } } };
+  const _trV = new T3.Vector3();
   const fxTick = dt => { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t < 0) { f.o.visible = false; continue; } f.o.visible = !modeIR || f.k === 'fire' || f.k === 'spark' || f.k === 'tracer'; const k = f.t / f.life;
-      if (k >= 1) { scene.remove(f.o); f.o.material.dispose(); fx.splice(i, 1); continue; }
+      if (k >= 1) { scene.remove(f.o); f.o.material.dispose(); if (f.ln) { scene.remove(f.ln); f.ln.geometry.dispose(); } fx.splice(i, 1); continue; }
       if (f.k === 'fire') { f.o.scale.setScalar(f.big ? 14 + 16 * k : 4 + 26 * Math.sqrt(k)); f.o.material.opacity = 1 - k; }
       else if (f.k === 'spark') { f.v.y -= 9.8 * dt; f.o.position.addScaledVector(f.v, dt); f.o.scale.setScalar(.25 + 1.1 * (1 - k)); f.o.material.opacity = 1 - k; if (f.o.position.y < groundAt(f.o.position.x, f.o.position.z)) f.t = f.life; }
-      else if (f.k === 'tracer') { f.o.position.lerpVectors(f.a, f.b, k); if (f.h) f.o.position.y += Math.sin(Math.PI * k) * f.h; f.o.material.opacity = 1; if (f.sc57) { const dc = f.o.position.distanceTo(f.a); f.o.scale.setScalar(Math.max(2.2, dc * .004)); } }
+      else if (f.k === 'tracer') { const at = (kk, v) => { v.lerpVectors(f.a, f.b, kk); if (f.h) v.y += Math.sin(Math.PI * kk) * f.h; return v; }; at(k, f.o.position); f.o.material.opacity = 1;
+        const dc = f.o.position.distanceTo(f.a); f.o.scale.setScalar(f.big ? Math.max(2.4, dc * .011) : Math.max(1, dc * .0075));
+        if (f.ln) { const tl = at(Math.max(0, k - (f.big ? .05 : .09)), _trV), pa = f.ln.geometry.attributes.position; pa.setXYZ(0, tl.x, tl.y, tl.z); pa.setXYZ(1, f.o.position.x, f.o.position.y, f.o.position.z); pa.needsUpdate = true; f.ln.visible = f.o.visible; } }
       else if (f.k === 'mgspl') { f.o.scale.set(.6 + k * 1.2, .6 + k * 3.4, 1); f.o.position.y = .4 + k * 1.6; f.o.material.opacity = .8 * (1 - k); }
       else if (f.k === 'ring') { const r = 1 + 26 * Math.sqrt(k); f.o.scale.set(r, 1, r); f.o.material.opacity = .7 * (1 - k); }
       else if (f.k === 'smoke') { f.o.position.y += f.vy * dt * (1 - k * .6); f.o.position.x += WIND_DIR.x * WIND * .7 * dt * k * 2; f.o.position.z += WIND_DIR.y * WIND * .7 * dt * k * 2; f.o.scale.setScalar(5 + 26 * k); f.o.material.opacity = .75 * (1 - k); }
@@ -1035,7 +1039,8 @@ async function open(o = {}) {
   on(window, 'deviceorientation', onOri);
   if (CAM) { root.querySelector('[data-a=centre]').hidden = false; root.querySelector('[data-a=swap]').hidden = true; }
   // ---- link between the computer and the phone ----
-  let padSeen = false;
+  const padEl = document.createElement('div'); padEl.className = 'dfPadSt'; padEl.hidden = true; root.appendChild(padEl); let padChg = -1e9;
+  let padSeen = false, padErr = false, padName = '', padLast = 0, padUi = 0; const padPrev = {};
   const netEl = $('.dfNet'); let netS = null, netC = null, netSent = 0, peerSeen = 0;
   const pairEl = $('.dfPair');
   if (HOST && o.qr) { pairEl.innerHTML = '<div class="qr"></div><div><h3>Use this QR code with your phone</h3><p>Point your phone camera at it, open the link, then press <b>Connect</b> on the phone.</p><p style="margin-top:8px">Pairing code</p><b class="code"></b><p>Your phone is the controller. Hold it sideways.</p>' + (o.invite ? '<p style="margin-top:10px"><b>Friend in another place?</b> Send them this link to open on their phone:</p><div class="inv"><input readonly><button type="button">Copy link</button></div>' : '') + '</div>';
@@ -1094,7 +1099,7 @@ async function open(o = {}) {
   let drag = null; const pinch = new Map();
   const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(Math.min(W * .26, 240)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [8, 8, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
   const inPip = (x, y) => { const p = view().pip; return x > p[0] && x < p[0] + p[2] && y > p[1] && y < p[1] + p[3]; };
-  let clean = false; const setClean = v => { clean = !!v; root.classList.toggle('clean', clean); const b = root.querySelector('[data-a=clean]'); if (b) { b.setAttribute('aria-pressed', clean); b.textContent = clean ? 'Clean view: on' : 'Clean view'; } };
+  let clean = false; const setClean = v => { clean = !!v; root.classList.toggle('clean', clean); const b = root.querySelector('[data-a=clean]'); if (b) { b.setAttribute('aria-pressed', clean); b.textContent = 'HUD'; } };
   on(canvas, 'pointerdown', e => {
     if (pinch.size === 0) { const d = drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, moved: false, held: false };
       // touch and hold (without moving) stops tracking
@@ -1284,33 +1289,42 @@ async function open(o = {}) {
   // 12.7 mm: fires while the button is held, tracers every third round, small splashes, light damage
   const mgShot = () => { const w = WMG, g = gunPos(), a = cm.gb * Math.PI / 180, sd = .6 + cm.gr * .004, gx = () => (Math.random() + Math.random() - 1) * sd;
     const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(), tof = cm.gr / w.v; cm.mgN = (cm.mgN || 0) + 1; if (cm.air) { airShot(WMG, 0, .25); return; } airShot(WMG, 0, .25, tof, true);
-    if (cm.mgN % 3 === 0) tracer(g.x, g.y, g.z, ix, iz, tof);
+    if (cm.mgN % 2 === 0) tracer(g.x, g.y, g.z, ix, iz, tof);
     cm.shells.push({ t: tAll + tof, f: tAll, x: ix, z: iz, gx: g.x, gz: g.z, mg: 1 }); };
-  const shellTr = (g, x1, z1, tof, dl) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(0xffe2a0); s.position.copy(g); s.visible = false; scene.add(s); fx.push({ o: s, t: -dl, life: Math.max(.2, tof), k: 'tracer', sc57: 1, h: 1.2 * tof * tof + (cm.gup ? Math.tan(cm.gup * Math.PI / 180) * cm.gr * .5 : 0), a: g.clone(), b: new T3.Vector3(x1, .5, z1) }); };
-  const tracer = (x0, y0, z0, x1, z1, tof) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(0xffb070); s.scale.setScalar(.9); s.position.set(x0, y0, z0); scene.add(s); fx.push({ o: s, t: 0, life: Math.max(.1, tof), k: 'tracer', a: new T3.Vector3(x0, y0, z0), b: new T3.Vector3(x1, .3, z1) }); };
+  const trLineM = new T3.LineBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .9, toneMapped: false, depthWrite: false });
+  const mkTr = (a, b, life, big, dl, h) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(big ? 0xffc070 : 0xff7a30); s.position.copy(a); s.visible = false; scene.add(s);
+    const c = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xffffff, blending: T3.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); c.scale.setScalar(.45); s.add(c);
+    const lg = new T3.BufferGeometry(); lg.setAttribute('position', new T3.Float32BufferAttribute([a.x, a.y, a.z, a.x, a.y, a.z], 3)); const ln = new T3.Line(lg, trLineM); ln.frustumCulled = false; ln.visible = false; scene.add(ln);
+    fx.push({ o: s, ln, t: -(dl || 0), life: Math.max(.12, life), k: 'tracer', big: big ? 1 : 0, h: h || 0, a: a.clone(), b: b.clone() }); };
+  const shellTr = (g, x1, z1, tof, dl) => mkTr(g, new T3.Vector3(x1, .5, z1), Math.max(.2, tof), true, dl, 1.2 * tof * tof);
+  const tracer = (x0, y0, z0, x1, z1, tof) => mkTr(new T3.Vector3(x0, y0, z0), new T3.Vector3(x1, .3, z1), tof, false, 0, .35 * tof * tof);
   const mgTick = dt => { cm.firing = cm.wpn === 'mg' && !cm.watch && (cm.fireHeld || cm.fbHeld || tAll < (cm.burst || 0)); if (!cm.firing) { cm.mgT = 0; return; }
     const b = gunBlocked(); if (b) { cm.firing = false; msg(b, 1500); return; } cm.mgT -= dt; while (cm.mgT <= 0) { cm.mgT += 1 / 12; mgShot(); }
     if (tAll - cm.mgSnd > .08 && AC && snd) { cm.mgSnd = tAll; const t0 = AC.currentTime, s = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain(); s.buffer = snd.nb; lp.type = 'bandpass'; lp.frequency.value = 900; gn.gain.setValueAtTime(.7, t0); gn.gain.exponentialRampToValueAtTime(.001, t0 + .07); s.connect(lp); lp.connect(gn); gn.connect(snd.master); s.start(t0, Math.random()); s.stop(t0 + .08); }
     if (cm.mgBuf.length && tAll - (cm.mgBufT || 0) > .3) { evPush({ k: 'mg', p: cm.mgBuf.splice(0, 8), g: [Math.round(gunPos().x), Math.round(gunPos().z)] }); cm.mgBufT = tAll; } };
-  const mgSmall = (x, z, hit) => { if (hit) { for (let i = 0; i < 4; i++) { const s = new T3.Sprite(fireMat.clone()); s.position.set(x, 1, z); scene.add(s); const a = Math.random() * 6.3; fx.push({ o: s, t: 0, life: .5, k: 'spark', v: new T3.Vector3(Math.cos(a) * 4, 3 + Math.random() * 3, Math.sin(a) * 4) }); } }
-    else { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 1.2, z); sp.scale.setScalar(.2); scene.add(sp); fx.push({ o: sp, t: 0, life: .6, k: 'mgspl' }); } };
+  const mgSmall = (x, z, hit) => { const gp0 = gunPos(), ds = Math.max(1, Math.hypot(x - gp0.x, z - gp0.z) / 220); if (hit) { { const fl = new T3.Sprite(fireMat.clone()); fl.material.color.set(0xfff0c0); fl.position.set(x, 1.5, z); scene.add(fl); fx.push({ o: fl, t: 0, life: .12, k: 'fire', sc: .12 * ds }); } for (let i = 0; i < 5; i++) { const s = new T3.Sprite(fireMat.clone()); s.position.set(x, 1, z); scene.add(s); const a = Math.random() * 6.3; fx.push({ o: s, t: 0, life: .5, k: 'spark', sc: ds, v: new T3.Vector3(Math.cos(a) * 4 * ds, (3 + Math.random() * 3) * ds, Math.sin(a) * 4 * ds) }); } }
+    else { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 1.2, z); sp.scale.setScalar(.2); scene.add(sp); fx.push({ o: sp, t: 0, life: .7, k: 'mgspl', sc: ds }); } };
   const fire = () => { if (cm.wpn === 'mg') { cm.burst = tAll + .4; return; } if (!VIS) return; syncAim(); const b = gunBlocked(); if (b) { msg(b, 1800); sfx('hostile'); return; }
     const g = gunPos(), n = 3; if (cm.air) { for (let i = 0; i < n; i++) airShot(W57, i * .22, .12); evPush({ k: 'muz' }); muzzle(); return; } for (let i = 0; i < n; i++) { airShot(W57, i * .22, .12, TOF(cm.gr)); const a = cm.gb * Math.PI / 180, sd = 2 + cm.gr * .002, gx = () => (Math.random() + Math.random() + Math.random() - 1.5) * sd;
       const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(); cm.shells.push({ t: tAll + i * .22 + TOF(cm.gr), f: tAll + i * .22, x: ix, z: iz, gx: g.x, gz: g.z }); shellTr(g, ix, iz, TOF(cm.gr), i * .22); }
      evPush({ k: 'muz' }); muzzle(); };
   const muzzle = () => { const g = gunPos(), fl = new T3.Sprite(fireMat.clone()); fl.position.copy(g).add(new T3.Vector3(Math.sin(cm.gb * Math.PI / 180) * 3, .5, -Math.cos(cm.gb * Math.PI / 180) * 3)); scene.add(fl); fx.push({ o: fl, t: 0, life: .18, k: 'fire', big: 1 });
     if (AC && snd) { const t0 = AC.currentTime, s = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain(); s.buffer = snd.nb; lp.type = 'lowpass'; lp.frequency.value = 500; gn.gain.setValueAtTime(1.2, t0); gn.gain.exponentialRampToValueAtTime(.001, t0 + .5); s.connect(lp); lp.connect(gn); gn.connect(snd.master); s.start(t0, Math.random()); s.stop(t0 + .55); } };
-  const gunSplash = (x, z) => { const rm = new T3.MeshBasicMaterial({ color: 0xeef3f4, transparent: true, depthWrite: false, opacity: .6, side: T3.DoubleSide }), ring = new T3.Mesh(new T3.RingGeometry(.85, 1, 40).rotateX(-Math.PI / 2), rm); ring.position.set(x, .2, z); scene.add(ring); fx.push({ o: ring, t: 0, life: 2, k: 'ring' });
-    for (let i = 0; i < 3; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x + (Math.random() - .5) * 3, 3 + i * 2, z + (Math.random() - .5) * 3); scene.add(sp); fx.push({ o: sp, t: -i * .05, life: 1.3, k: 'splash' }); } };
+  const gunSplash = (x, z) => { const rm = new T3.MeshBasicMaterial({ color: 0xeef3f4, transparent: true, depthWrite: false, opacity: .6, side: T3.DoubleSide }), ring = new T3.Mesh(new T3.RingGeometry(.85, 1, 40).rotateX(-Math.PI / 2), rm); ring.position.set(x, .2, z); scene.add(ring); fx.push({ o: ring, t: 0, life: 2, k: 'ring' }); const gp0 = gunPos(), ds = Math.max(1, Math.hypot(x - gp0.x, z - gp0.z) / 1200);
+    for (let i = 0; i < 3; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x + (Math.random() - .5) * 3, 3 + i * 2, z + (Math.random() - .5) * 3); scene.add(sp); fx.push({ o: sp, t: -i * .05, life: 1.6, k: 'splash', sc: ds }); } };
+  const fishHit = (t, dmg) => { if (t.ovr && (t.ovr.m === 'dead' || t.ovr.m === 'gone')) return; t.hp = (t.hp ?? 2) - dmg;
+    if (t.hp <= 0) { const p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'dead', t: tAll }; cm.pts -= 500; cm.civ = (cm.civ || 0) + 1; explode(p.x, .4, p.z, true); evPush({ k: 'hit', x: p.x, z: p.z }); sfx('hostile'); warn('FISHING BOAT SUNK · CIVILIAN VESSEL · −500', 6); evPush({ k: 'call', t: 'VISBY-ACTUAL: Cease fire! A fishing boat has been sunk.' }); }
+    else if (!t._fw || tAll - t._fw > 3) { t._fw = tAll; cm.pts -= 100; sfx('hostile'); warn('CHECK FIRE · YOU ARE HITTING A FISHING BOAT · −100', 4); evPush({ k: 'call', t: 'VISBY-ACTUAL: Check fire, that is a fishing boat!' }); } };
+  const warn = (tx, sec) => { cm.warnT = tAll + sec; cm.warnX = tx; };
   const shellTick = () => { for (let i = cm.shells.length - 1; i >= 0; i--) { const s = cm.shells[i]; if (tAll < s.t) continue; cm.shells.splice(i, 1);
       if (s.mg) { let hit = null; for (const t of targets) { if (t.kind !== 'boat' || !t.g.visible) continue; const p = t.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < (t.fish ? 5 : 3.5)) { hit = t; break; } }
         mgSmall(s.x, s.z, !!hit); if (cm.mgBuf.length < 30 && (hit || Math.random() < .4)) cm.mgBuf.push([Math.round(s.x * 10) / 10, Math.round(s.z * 10) / 10, hit ? 1 : 0]);
-        if (hit) { if (hit.fish) { if (!hit._mgw || tAll - hit._mgw > 4) { hit._mgw = tAll; cm.pts -= 50; speak('Check fire. You are hitting a fishing boat.'); } }
+        if (hit) { if (hit.fish) fishHit(hit, .4);
           else if (!(hit.ovr && (hit.ovr.m === 'dead' || hit.ovr.m === 'gone'))) { hit.hp = (hit.hp ?? 2) - .4; cm.pts += 2; if (hit.hp <= 0) { const p = hit.g.position; hit.ovr = { x: p.x, z: p.z, h: -hit.g.rotation.y, m: 'dead', t: tAll }; cm.pts += 80; evPush({ k: 'boom', x: p.x, z: p.z }); bigBoom(p.x, p.z); speak('Hostile U S V destroyed. Secondary explosion.'); evPush({ k: 'kill', ti: tIdx(hit) }); } } }
         else if (Math.random() < .25) cm.fall.push([s.x, s.z, tAll]); continue; }
       let hit = null; for (const t of targets) { if (t.kind !== 'boat' || !t.g.visible) continue; const p = t.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < (t.fish ? 8 : 6)) { hit = t; break; } }
       if (hit) { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, .4, s.z, true);
-        if (hit.fish) { cm.pts -= 200; speak('Check fire. You hit a fishing boat.'); evPush({ k: 'call', t: 'Check fire. Fishing boat hit.' }); }
+        if (hit.fish) fishHit(hit, 3);
         else { hit.hp = (hit.hp ?? 2) - 3; cm.pts += 40; if (hit.hp <= 0) { const p = hit.g.position; hit.ovr = { x: p.x, z: p.z, h: -hit.g.rotation.y, m: 'dead', t: tAll }; cm.pts += 80; evPush({ k: 'boom', x: p.x, z: p.z }); bigBoom(p.x, p.z); speak('Hostile U S V destroyed. Secondary explosion.'); evPush({ k: 'kill', ti: tIdx(hit) }); } } }
       else if (heightAt(s.x, s.z) < 0) { evPush({ k: 'spl', x: s.x, z: s.z }); gunSplash(s.x, s.z); cm.fall.push([s.x, s.z, tAll]); } else { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, groundAt(s.x, s.z), s.z, false); } } };
   // ---- delta-wing attack drones (2 players): they come in low at the Visby and must be shot down ----
@@ -1340,7 +1354,7 @@ async function open(o = {}) {
     const v = new T3.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(w.v), lf = life || Math.min(9, 4800 / w.v);
     cm.proj.push({ p: g.clone(), v, t: -dl, life: lf, mg: w === WMG });
     if (!noTr && !life) { if (w === WMG) { if ((cm.mgN || 0) % 2 === 0) tracerTo(g, g.clone().addScaledVector(v, lf), lf, false); } else tracerTo(g, g.clone().addScaledVector(v, lf), lf, true, dl); } };
-  const tracerTo = (a, b, life, big, dl) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(big ? 0xffe2a0 : 0xffb070); s.position.copy(a); s.visible = false; s.scale.setScalar(big ? 2.2 : .9); scene.add(s); fx.push({ o: s, t: -(dl || 0), life, k: 'tracer', sc57: big ? 1 : 0, a: a.clone(), b: b.clone() }); };
+  const tracerTo = (a, b, life, big, dl) => mkTr(a, b, life, big, dl, 0);
   const projTick = dt => { for (let i = cm.proj.length - 1; i >= 0; i--) { const q = cm.proj[i]; q.t += dt; if (q.t < 0) continue; const p0 = q.p.clone(); q.p.addScaledVector(q.v, dt);
       if (q.t >= q.life) { if (!q.mg && q.p.y > 30) { const f = new T3.Sprite(smokeMat.clone()); f.position.copy(q.p); scene.add(f); fx.push({ o: f, t: 0, life: 4, k: 'smoke', vy: .3 }); } cm.proj.splice(i, 1); continue; }
       const R = q.mg ? 4.5 : 16; for (const u of cm.uav) { if (!u.alive || tAll < u.t0) continue; const up = new T3.Vector3(u.x, u.y, u.z), ab = q.p.clone().sub(p0), k = Math.max(0, Math.min(1, up.clone().sub(p0).dot(ab) / Math.max(1e-6, ab.lengthSq()))), dd = p0.clone().addScaledVector(ab, k).distanceTo(up);
@@ -1582,12 +1596,12 @@ async function open(o = {}) {
     const team = num(netC && netC.sp) + cm.pts, nid = targets.filter(t => isContact(t) && (cmV(t) === 'h' || cmV(t) === 'f')).length, nc = targets.filter(isContact).length;
     { const l1 = lvLine() || (peerSeen ? 'Waiting for the next mission' : 'Waiting for the CX10 phone to join'), tg = cm.task >= 0 && targets[cm.task] ? cName(targets[cm.task]) : '', nh = targets.filter(t => isContact(t) && !t.fish && !(t.ovr && (t.ovr.m === 'dead' || t.ovr.m === 'gone'))).length;
       const html = `<b>MISSION</b> · ${l1}<br>Defend HMS Visby: identify every contact, destroy hostile USVs (${nh} left)${tg ? ' · CX10 tasked to ' + tg : ''}`; if (html !== cm.misH) { cm.misH = html; cq('.misn').innerHTML = html; } }
-    { const al = cm.uav.filter(u => u.alive && tAll >= u.t0); const wEl = cq('.uavw'); cEl.classList.toggle('warn', al.length > 0); wEl.hidden = !al.length;
+    { const al = cm.uav.filter(u => u.alive && tAll >= u.t0); const wEl = cq('.uavw'); const fw = !al.length && tAll < (cm.warnT || 0); cEl.classList.toggle('warn', al.length > 0 || fw); wEl.hidden = !al.length && !fw; if (fw && wEl.textContent !== '⚠ ' + cm.warnX) wEl.textContent = '⚠ ' + cm.warnX;
       if (al.length && VIS) { const u = al.reduce((m, q) => Math.hypot(q.x - VIS.x, q.z - VIS.z) < Math.hypot(m.x - VIS.x, m.z - VIS.z) ? q : m), d = Math.hypot(u.x - VIS.x, u.z - VIS.z), tx = `⚠ ${al.length > 1 ? al.length + ' DRONES' : 'DRONE'} INBOUND · BRG ${String(Math.round(brg(VIS.x, VIS.z, u.x, u.z))).padStart(3, '0')}° · ${(d / 1000).toFixed(1)} km · IMPACT ${clock(d / u.sp)}`; if (wEl.textContent !== tx) wEl.textContent = tx; } }
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
     cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
   if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
-  root._cm = cm; root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
+  root._cm = cm; root._tg = () => targets; root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
   // ================= the CX10 pilot's phone in a 2-player game: tasking arrow, commander calls, spotting buttons =================
   const pEl = document.createElement('div'); pEl.className = 'dfPil'; pEl.innerHTML = '<div class="task" hidden><i></i><span></span></div><div class="call" hidden></div><div class="spot" hidden><b>Spot the fall of shot</b><button>Left</button><button>Right</button><button>Over</button><button>Short</button><button>Hit</button></div>'; root.appendChild(pEl);
   const pTask = pEl.querySelector('.task'), pCall = pEl.querySelector('.call'), pSpot = pEl.querySelector('.spot'); let lastEv = 0, callT = -99, spotShow = -99, spotK = 0, spotV = '', pTaskI = -1;
@@ -1927,17 +1941,29 @@ async function open(o = {}) {
     let f = K('w') - K('s'), r = K('d') - K('a'), u = K('r') + K(' ') - K('f') - K('c'), yw = K('e') - K('q');
     let gyi = K('arrowright') - K('arrowleft'), gpi = K('arrowup') - K('arrowdown'), zi = K('+') + K('=') - K('-');
     const EX = v => .5 * v + .5 * v * v * v; const L = sticks[0], R = sticks[1]; if (L) { u += EX(L.y); yw += EX(L.x); } if (R) { f += EX(R.y); r += EX(R.x); }
-    const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) { if (!p || CMD) continue; const a = i => { const v = p.axes[i] || 0; return Math.abs(v) < .1 ? 0 : v; };
-      // gamepad / DualSense (mode 2): left stick climb + turn, right stick fly; hold L2 and the right stick aims the DragonEye instead
-      const b = i => p.buttons[i] ? (p.buttons[i].value || (p.buttons[i].pressed ? 1 : 0)) : 0, aim = b(6) > .3; yw += EX(a(0)); u -= EX(a(1));
-      if (aim) { gyi += EX(a(2)) * 1.4; gpi -= EX(a(3)) * 1.4; } else { r += EX(a(2)); f -= EX(a(3)); }
-      zi += b(7) - b(5) * .9 - b(4) * .9; gpi += b(12) - b(13); gyi += b(15) - b(14);
-      if (b(3) && !p._y) cycleIR(); p._y = b(3); if (b(0) && !p._x) takePhoto(); p._x = b(0);
-      if (b(2) && !p._sq) { if (!HOST || !CMD) { const t = pickAt(VW() / 2, VH() / 2); if (t) setTrack(t); else msg('Nothing to lock on in the middle of the picture', 1500); } } p._sq = b(2);
-      if (b(9) && !p._op) { altT++; setAlt(!st.alt); } p._op = b(9);
-      if (b(1) && !p._ci) { if (st.track) setTrack(null); else st.home = true; } p._ci = b(1);
-      if (!padSeen) { padSeen = true; msg('Controller connected · L2 + right stick aims the camera · R2 zoom in · L1/R1 zoom out · ✕ photo · □ lock on · ○ stop tracking · △ thermal · Options: altitude mode', 7000); }
-      break; }
+    // gamepads: every connected pad counts (a headset or a virtual pad listed first must not hide the DualSense); edges are kept per pad index
+    let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (x) { padErr = true; }
+    for (const p of pads) { if (!p || CMD || !p.connected) continue; const S2 = p.mapping === 'standard', sony = /054c|sony|dualsense|wireless controller/i.test(p.id);
+      const ax = i => { const v = p.axes[i] || 0; return Math.abs(v) < .12 ? 0 : v; }, bt = i => p.buttons[i] ? (p.buttons[i].value || (p.buttons[i].pressed ? 1 : 0)) : 0;
+      // standard layout, or the raw Sony layout some browsers give (right stick Y on axis 5, triggers on axes 3 and 4, d-pad as a hat on axis 9)
+      let LX = ax(0), LY = ax(1), RX = ax(2), RY = ax(3), L2 = bt(6), R2 = bt(7), L1 = bt(4), R1 = bt(5), X = bt(0), O = bt(1), SQ = bt(2), TR = bt(3), OPT = bt(9), du = bt(12), dd = bt(13), dl = bt(14), dr = bt(15);
+      if (!S2 && sony && p.axes.length >= 6) { RY = ax(5); L2 = Math.max(bt(6), (p.axes[3] + 1) / 2 > .05 ? (p.axes[3] + 1) / 2 : 0); R2 = Math.max(bt(7), (p.axes[4] + 1) / 2 > .05 ? (p.axes[4] + 1) / 2 : 0); SQ = bt(0); X = bt(1); O = bt(2); TR = bt(3);
+        const hat = p.axes[9]; if (hat !== undefined && hat >= -1.01 && hat <= 1.01) { const k = Math.round((hat + 1) * 3.5); du = [0, 1, 7].includes(k) ? 1 : 0; dr = [1, 2, 3].includes(k) ? 1 : 0; dd = [3, 4, 5].includes(k) ? 1 : 0; dl = [5, 6, 7].includes(k) ? 1 : 0; } }
+      const any = Math.abs(LX) + Math.abs(LY) + Math.abs(RX) + Math.abs(RY) + L2 + R2 + L1 + R1 + X + O + SQ + TR + OPT + du + dd + dl + dr > 0;
+      const pv = padPrev[p.index] || (padPrev[p.index] = {}), edge = (k, v) => { const e2 = v > .5 && !pv[k]; pv[k] = v > .5; return e2; };
+      if (any) { padName = p.id; padLast = now; }
+      if (!help.hidden) { if (edge('x', X) || edge('op', OPT)) { const hb = [...help.querySelectorAll('button')].filter(q => !q.closest('.dfQ')).pop(); if (hb) hb.click(); } continue; }
+      // mode 2: left stick climb + turn, right stick fly; hold L2 and the right stick aims the DragonEye instead
+      const aim = L2 > .3; yw += EX(LX); u -= EX(LY);
+      if (aim) { gyi += EX(RX) * 1.4; gpi -= EX(RY) * 1.4; } else { r += EX(RX); f -= EX(RY); }
+      zi += R2 - L1 * .9 - R1 * .9; gpi += du - dd; gyi += dr - dl;
+      if (edge('tr', TR)) cycleIR(); if (edge('x', X)) takePhoto();
+      if (edge('sq', SQ)) { const t = pickAt(VW() / 2, VH() / 2); if (t) setTrack(t); else msg('Nothing to lock on in the middle of the picture', 1500); }
+      if (edge('op', OPT)) { altT++; setAlt(!st.alt); }
+      if (edge('o', O)) { if (st.track) setTrack(null); else st.home = true; }
+      if (!padSeen && any) { padSeen = true; msg('Controller working · L2 + right stick aims the camera · R2 zoom in · L1/R1 zoom out · ✕ photo · □ lock on · ○ stop tracking · △ thermal · Options: altitude mode', 7000); } }
+    if (!CMD && (now - (padUi || 0) > 500)) { padUi = now; let tx2 = ''; if (padErr) tx2 = 'Controllers are blocked in this window. Open the game at airolit.github.io/cx10 to use a DualSense.'; else { const n = pads.filter(Boolean).length; tx2 = n ? (padName ? '🎮 ' + padName.replace(/\s*\(.*$/, '').slice(0, 40) + ' · working' : '🎮 Controller found · move a stick') : '🎮 No controller found · plug it in and press any button on it (PS button too)'; }
+      if (padEl.textContent !== tx2) { padEl.textContent = tx2; padChg = now; } padEl.hidden = touch || introOn || (help.hidden && now - padChg > 6000); }
     const rc = HOST && netC && now - netC.at < 900 ? netC : null;
     if (rc) { f += num(rc.f); r += num(rc.r); u += num(rc.u); yw += num(rc.yw); if (num(rc.fly) > lastFly) { lastFly = num(rc.fly); doFly(); } }
     f = Math.max(-1, Math.min(1, f)); r = Math.max(-1, Math.min(1, r)); u = Math.max(-1, Math.min(1, u)); yw = Math.max(-1, Math.min(1, yw));
