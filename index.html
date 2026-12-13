@@ -167,7 +167,7 @@ const CSS = `
 #defly .dfBoot{position:absolute;inset:0;z-index:8;background:rgba(3,6,8,.9);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .6s}
 #defly .dfBoot pre{margin:0;font:600 13px/1.75 ui-monospace,Menlo,monospace;color:#cfe8d6;letter-spacing:.06em;white-space:pre}#defly .dfBoot pre b{color:#7dffaa;font-weight:700}#defly .dfBoot pre i{font-style:normal;color:#ff8a65}
 #defly .dfQ{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;opacity:.9}#defly .dfQ button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;margin:0}#defly .dfQ button[aria-pressed=true]{background:#c14829;border-color:#c14829}
-#defly.clean>*{visibility:hidden!important}#defly.clean>canvas:first-of-type,#defly.clean>.dfGrain,#defly.clean>.dfVig{visibility:visible!important}
+#defly.clean .dfHud,#defly.clean .dfPip,#defly.clean canvas.dfOsd,#defly.clean canvas.dfRadar,#defly.clean canvas.dfMap,#defly.clean .dfMB,#defly.clean .dfScore,#defly.clean .dfSlot,#defly.clean .dfTut,#defly.clean .dfTop,#defly.clean .dfDownO,#defly.clean .dfCred{display:none!important}#defly .dfBar button[data-a=clean][aria-pressed=true]{background:#c14829;border-color:#c14829;color:#fff}
 #defly.dir .dfHud,#defly.dir .dfBar,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
 #defly .dfDir{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}#defly.dir .dfDir{display:block}
 #defly .dfDir .bug{position:absolute;left:22px;bottom:22px;display:flex;align-items:stretch;font:700 13px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
@@ -260,6 +260,7 @@ async function open(o = {}) {
     <button data-a="follow" aria-pressed="false" hidden>Follow target</button>
     <button data-a="motion" aria-pressed="false" hidden>Motion look</button>
     <button data-a="centre" hidden>Recentre</button>
+    <button data-a="clean" aria-pressed="false">Clean view</button>
     <button data-a="alt" aria-pressed="false">Altitude</button>
     <button data-a="acro" aria-pressed="false">Acro</button>
     <button data-a="sound" aria-pressed="true">Sound: on</button>
@@ -991,7 +992,7 @@ async function open(o = {}) {
     on(zoomEl, 'pointerdown', e => { zid = e.pointerId; zoomEl.setPointerCapture(e.pointerId); zAt(e); e.stopPropagation(); });
     on(zoomEl, 'pointermove', e => { if (zid === e.pointerId) zAt(e); });
     const zEnd = e => { if (zid === e.pointerId) zid = null; }; on(zoomEl, 'pointerup', zEnd); on(zoomEl, 'pointercancel', zEnd); }
-  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre', 'acro', 'alt'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
+  $('.dfOpt').hidden = true; bar.hidden = false; bar.querySelectorAll('button').forEach(b => { if (!['ir', 'centre', 'acro', 'alt', 'clean'].includes(b.dataset.a)) b.hidden = true; }); bar.querySelector('[data-a=centre]').hidden = false;
   const PALN = ['White hot', 'Black hot', 'Colour'];
   const irBtn = bar.querySelector('[data-a=ir]'), trBtn = bar.querySelector('[data-a=track]'), flBtn = bar.querySelector('[data-a=follow]'), flyBtn = bar.querySelector('[data-a=fly]');
   const cycleIR = () => { st.irPal = st.irPal >= 2 ? -1 : st.irPal + 1; if (st.irPal >= 0) U.uPal.value = st.irPal; irBtn.textContent = 'Thermal: ' + (st.irPal < 0 ? 'off' : PALN[st.irPal]); irBtn.setAttribute('aria-pressed', st.irPal >= 0); };
@@ -1070,6 +1071,7 @@ async function open(o = {}) {
     else if (a === 'sound') { soundOn = !soundOn; b.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); b.setAttribute('aria-pressed', soundOn); if (snd) snd.master.gain.setTargetAtTime(soundOn ? .55 : 0, AC.currentTime, .05); else if (soundOn) startSound(); }
     else if (a === 'acro') { acroT++; setAcro(!st.acro); }
     else if (a === 'alt') { altT++; setAlt(!st.alt); }
+    else if (a === 'clean') setClean(!clean);
     else if (a === 'centre') { if (st.track) setTrack(null); st.home = true; msg('Camera recentred', 1200); }
     else if (a === 'track') { if (st.track) setTrack(null); else { const t = nearestToCross(); if (t) setTrack(t); else msg('Point the camera at a boat or a person, or click one'); } }
     else if (a === 'follow') { st.follow = !st.follow; b.setAttribute('aria-pressed', st.follow); msg(st.follow ? 'The drone follows the target' : 'Follow off'); }
@@ -1082,6 +1084,7 @@ async function open(o = {}) {
     else if (k === 'enter') { const t = nearestToCross(); if (t) setTrack(t); } else if (k === 'x') setTrack(null);
     else if (k === 'h') help.hidden = !help.hidden;
     else if (k === 'g' && !CMD && !e.repeat) { altT++; setAlt(!st.alt); }
+    else if (k === 'i' && !HOST && !e.repeat) setClean(!clean);
     keys.add(k);
   });
   on(window, 'keyup', e => keys.delete(e.key.toLowerCase()));
@@ -1091,11 +1094,11 @@ async function open(o = {}) {
   let drag = null; const pinch = new Map();
   const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(Math.min(W * .26, 240)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [8, 8, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
   const inPip = (x, y) => { const p = view().pip; return x > p[0] && x < p[0] + p[2] && y > p[1] && y < p[1] + p[3]; };
-  let clean = false; const cleanOff = () => { if (clean) { clean = false; root.classList.remove('clean'); } };
+  let clean = false; const setClean = v => { clean = !!v; root.classList.toggle('clean', clean); const b = root.querySelector('[data-a=clean]'); if (b) { b.setAttribute('aria-pressed', clean); b.textContent = clean ? 'Clean view: on' : 'Clean view'; } };
   on(canvas, 'pointerdown', e => {
     if (pinch.size === 0) { const d = drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, moved: false, held: false };
-      // touch and hold (without moving): a clean picture, no HUD and no small screens, for as long as the finger stays down
-      d.timer = setTimeout(() => { if (drag === d && !d.moved && pinch.size < 2 && !HOST && !introOn && !inPip(d.sx, d.sy)) { d.held = true; clean = true; root.classList.add('clean'); try { navigator.vibrate && navigator.vibrate(20); } catch (x) { } } }, 500); }
+      // touch and hold (without moving) stops tracking
+      d.timer = setTimeout(() => { if (drag === d && !d.moved && pinch.size < 2 && st.track && !inPip(d.sx, d.sy)) { d.held = true; setTrack(null); msg('Tracking off'); try { navigator.vibrate && navigator.vibrate(30); } catch (x) { } } }, 550); }
     pinch.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
   });
   on(canvas, 'pointermove', e => {
@@ -1104,14 +1107,14 @@ async function open(o = {}) {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > (st.track ? 22 : 6)) drag.moved = true;   // a pinch starting while tracking doesn't count as a drag
-    if (drag.moved && !clean) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + dx * f; st.gp = clampP(st.gp - dy * f); }
+    if (drag.moved) { st.home = false; const f = gcam.fov * Math.PI / 180 / VH(); if (st.track) setTrack(null); st.ch = (st.ch ?? st.yaw + st.gy) + dx * f; st.gp = clampP(st.gp - dy * f); }
   });
   const up = e => {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
-    if (drag) clearTimeout(drag.timer); if (drag && drag.id === e.pointerId) cleanOff();
+    if (drag) clearTimeout(drag.timer); 
     if (drag && drag.id === e.pointerId && !drag.moved && !drag.held) {
       if (inPip(e.clientX, e.clientY)) { if (!MAPV) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal'; }
-      else if (st.main === 'gimbal' && !(SOLOP && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Drag the picture or press Centre to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
+      else if (st.main === 'gimbal' && !(SOLOP && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Touch and hold to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
     }
     drag = null;
   };
