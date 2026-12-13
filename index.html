@@ -175,7 +175,7 @@ const CSS = `
 #defly.cmPh .dfCmd .calls{right:56px;top:6px;max-height:calc(100% - 12px);overflow-y:auto;padding:5px}#defly.cmPh .dfCmd .calls button{padding:6px 8px;font-size:11px}
 #defly.cmPh .dfCmd .fireb{left:auto;right:62px;transform:none;bottom:14px;padding:16px 18px;font-size:14px;border-radius:50px}
 #defly.cmPh .dfCmd .wsel{left:auto;right:58px;transform:none;bottom:74px;flex-direction:column;align-items:flex-end;gap:4px}#defly.cmPh .dfCmd .wsel button{font-size:11px;padding:6px 10px}
-#defly.cmPh .dfCmd .zb{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:14;display:flex;flex-direction:column;gap:8px}#defly.cmPh .dfCmd .zb button{width:44px;height:44px;border-radius:50%;background:rgba(10,18,24,.85);border:1px solid rgba(207,224,234,.5);color:#fff;font:700 22px system-ui,sans-serif}
+#defly.cmPh.cover .dfCmd .zb{display:none}#defly.cmPh .dfCmd .zb{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:14;display:flex;flex-direction:column;gap:8px}#defly.cmPh .dfCmd .zb button{width:44px;height:44px;border-radius:50%;background:rgba(10,18,24,.85);border:1px solid rgba(207,224,234,.5);color:#fff;font:700 22px system-ui,sans-serif}
 #defly.cmPh .dfCmd .card{width:min(92vw,520px);max-height:92%;overflow:auto;padding:8px}#defly.cmPh .dfCmd .card img{max-height:52vh;object-fit:contain}
 #defly.cmPh .dfHelp{max-height:92%;overflow-y:auto}#defly.cmPh .dfPair{transform:translate(-50%,-50%) scale(.8)}
 #defly.cmPh .dfCmd .win i.rz{display:none}#defly.cmPh .dfCmd .win span{font-size:8px}
@@ -298,7 +298,7 @@ async function open(o = {}) {
     g.putImageData(d, 0, 0); root.querySelector('.dfGrain').style.backgroundImage = `url(${c.toDataURL()})`; }
   const touch = CAM || (!HOST && matchMedia('(pointer: coarse)').matches); if (touch) root.classList.add('touch');
   // phones show the map in the small window (paired or alone); only the computer has the outside view
-  const MAPV = CAM || (touch && !NET), SOLOP = touch && !NET;
+  const MAPV = CAM || (touch && !NET), SOLOP = touch && !NET, DWN = SOLOP || CAM;
   let alive = true, raf = 0; const off = [];
   const on = (t, e, f, opt) => { t.addEventListener(e, f, opt); off.push(() => t.removeEventListener(e, f, opt)); };
   const close = () => {
@@ -875,6 +875,8 @@ async function open(o = {}) {
       part(new T3.BoxGeometry(2.2, .5, .9), '#1c2018', .5, [0, 2.3, -3.05], g);
       const W3 = new T3.CylinderGeometry(.55, .55, .4, 10).rotateZ(Math.PI / 2); for (const zz of [-2.2, .8, 2.3]) for (const xx of [-1.25, 1.25]) part(W3, '#111', .62, [xx, .55, zz], g);
       g.position.set(x, heightAt(x, z), z); g.rotation.y = rnd() * Math.PI; scene.add(g); enemies.push({ g, x, z, dead: false, name: 'Enemy truck' }); } }
+  // with a commander, enemy trucks are only marked once the commander orders a strike on them
+  const eShow = e => { const two = (typeof CMD !== 'undefined' && CMD) || (CAM && netS && netS.cm); if (!two) return true; if (CAM) { const ul = netS && netS.cm && Array.isArray(netS.cm.unk) ? netS.cm.unk : []; return ul.some(a => Array.isArray(a) && num(a[3]) === 2 && Math.hypot(num(a[1]) - e.x, num(a[2]) - e.z) < 20); } return cm.unk.some(u => u.e === e && u.st === 'strike'); };
   const killEnemy = e => { if (e.dead) return; e.dead = true; e.g.traverse(m => { if (m.isMesh && m.material && m.material.color) { m.material = m.material.clone(); m.material.color.multiplyScalar(.25); } }); e.burnT = 0; };
   const reviveEnemy = e => { if (!e.dead) return; e.dead = false; e.g.traverse(m => { if (m.isMesh && m.material && m.material.color) m.material.color.multiplyScalar(4); }); };
   const fireMat = new T3.SpriteMaterial({ map: glowTex, color: 0xff8a3a, blending: T3.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
@@ -1133,7 +1135,7 @@ async function open(o = {}) {
     if (drag) clearTimeout(drag.timer); 
     if (drag && drag.id === e.pointerId && !drag.moved && !drag.held) {
       if (inPip(e.clientX, e.clientY)) { if (!MAPV) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal'; }
-      else if (st.main === 'gimbal' && !(SOLOP && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Touch and hold to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
+      else if (st.main === 'gimbal' && !(DWN && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Touch and hold to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
     }
     drag = null;
   };
@@ -1268,7 +1270,7 @@ async function open(o = {}) {
     if (downO.width !== Math.round(w * d) || downO.height !== Math.round(h * d)) { downO.width = Math.round(w * d); downO.height = Math.round(h * d); } const g = dg; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     const s = big ? 1 : .6, cx = w / 2, cy = h / 2, pj = v3 => { const q = v3.clone().project(dcam); return q.z < 1 ? [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h] : null; };
     g.strokeStyle = 'rgba(160,255,190,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - 24 * s, cy); g.lineTo(cx - 8 * s, cy); g.moveTo(cx + 8 * s, cy); g.lineTo(cx + 24 * s, cy); g.moveTo(cx, cy - 24 * s); g.lineTo(cx, cy - 8 * s); g.moveTo(cx, cy + 8 * s); g.lineTo(cx, cy + 24 * s); g.stroke();
-    for (const e of enemies) { const q = pj(new T3.Vector3(e.x, heightAt(e.x, e.z) + 1, e.z)); if (!q) continue; const bs = Math.max(10, 900 / Math.max(10, st.y - heightAt(e.x, e.z))) * s; g.strokeStyle = e.dead ? 'rgba(180,180,180,.8)' : '#ff3b2f'; g.lineWidth = 2; g.strokeRect(q[0] - bs, q[1] - bs, bs * 2, bs * 2);
+    for (const e of enemies) { if (!eShow(e)) continue; const q = pj(new T3.Vector3(e.x, heightAt(e.x, e.z) + 1, e.z)); if (!q) continue; const bs = Math.max(10, 900 / Math.max(10, st.y - heightAt(e.x, e.z))) * s; g.strokeStyle = e.dead ? 'rgba(180,180,180,.8)' : '#ff3b2f'; g.lineWidth = 2; g.strokeRect(q[0] - bs, q[1] - bs, bs * 2, bs * 2);
       g.fillStyle = g.strokeStyle; g.font = `600 ${Math.round(11 * (big ? 1 : .85))}px ui-monospace,Menlo,monospace`; g.textAlign = 'left'; g.fillText(e.dead ? 'DESTROYED' : `ENEMY ${Math.round(Math.hypot(e.x - st.x, e.z - st.z))} m`, q[0] - bs, q[1] - bs - 5); }
     if (!st.landed) { const ip = impactNow(), q = pj(ip); if (q) { const R2 = 9 * s; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(q[0], q[1] - R2); g.lineTo(q[0] + R2, q[1]); g.lineTo(q[0], q[1] + R2); g.lineTo(q[0] - R2, q[1]); g.closePath(); g.stroke();
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]); if (big) { g.fillStyle = '#ffd54f'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillText('IMPACT', q[0] + 12, q[1] + 4); } } }
@@ -1350,12 +1352,12 @@ async function open(o = {}) {
     const pr = new T3.Mesh(new T3.BoxGeometry(.9, .05, .08), new T3.MeshBasicMaterial({ color: 0x222222 })); pr.position.set(0, .05, 1.3); g.add(pr); g.userData.prop = pr;
     const lt = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xff3020, depthWrite: false, transparent: true, blending: T3.AdditiveBlending })); lt.position.set(0, .1, 1.2); lt.scale.setScalar(1.6); g.add(lt); g.userData.lt = lt;
     g.scale.setScalar(1.6); scene.add(g); return g; };
-  cm.uav = []; cm.uavN = 0; cm.nextUav = 50; cm.proj = [];
-  const uavSpawn = () => { if (!VIS) return; const n = Math.random() < .4 ? 2 : 1, a0 = Math.random() * Math.PI * 2, L = mp.size / 2 - 150;
-    for (let i = 0; i < n; i++) { const a = a0 + i * .25, R = Math.min(5200, mp.size * .45); let x = VIS.x + Math.sin(a) * R, z = VIS.z - Math.cos(a) * R; x = Math.max(-L, Math.min(L, x)); z = Math.max(-L, Math.min(L, z));
+  cm.uav = []; cm.uavN = 0; cm.nextUav = 120 + Math.random() * 120; cm.proj = [];
+  const uavSpawn = () => { if (!VIS) return; const n = 3, a0 = Math.random() * Math.PI * 2, L = mp.size / 2 - 150;
+    for (let i = 0; i < n; i++) { const a = a0 + (i - 1) * .05, R = Math.min(5200, mp.size * .45); let x = VIS.x + Math.sin(a) * R, z = VIS.z - Math.cos(a) * R; x = Math.max(-L, Math.min(L, x)); z = Math.max(-L, Math.min(L, z));
       const u = { id: ++cm.uavN, x, z, y: 80 + Math.random() * 70, y0: 0, h: 0, sp: 42 + Math.random() * 10, hp: 2, alive: true, vy: 0, t0: tAll + i * 3, m: uavMesh() }; u.y0 = u.y; cm.uav.push(u); }
     const b = Math.round(brg(VIS.x, VIS.z, cm.uav[cm.uav.length - 1].x, cm.uav[cm.uav.length - 1].z)); sfx('hostile'); evPush({ k: 'call', t: `VISBY-ACTUAL: Drone${n > 1 ? 's' : ''} inbound, bearing ${String(b).padStart(3, '0')}. Keep clear.` }); };
-  const uavKill = (u, how) => { if (!u.alive) return; u.alive = false; u.vy = 4; u.kt = tAll; cm.pts += 120; bigBoom(u.x, u.z, u.y); evPush({ k: 'aboom', x: Math.round(u.x), y: Math.round(u.y), z: Math.round(u.z) }); msg(how === 'mg' ? 'Drone shot down · 12.7 mm' : 'Drone destroyed · 57 mm', 1800); };
+  const uavKill = (u, how) => { if (!u.alive) return; u.alive = false; u.vy = 4; u.kt = tAll; cm.pts += 120; bigBoom(u.x, u.z, u.y); evPush({ k: 'aboom', x: Math.round(u.x), y: Math.round(u.y), z: Math.round(u.z) }); msg(how === 'mg' ? 'Drone shot down · 12.7 mm' : how === 'sam' ? 'Drone destroyed · missile' : 'Drone destroyed · 57 mm', 1800); };
   const uavTick = dt => { for (let i = cm.uav.length - 1; i >= 0; i--) { const u = cm.uav[i];
       if (u.alive) { if (tAll < u.t0) { u.m.visible = false; continue; } u.m.visible = true; const d = Math.hypot(VIS.x - u.x, VIS.z - u.z), hb = brg(u.x, u.z, VIS.x, VIS.z) * Math.PI / 180 + (d > 900 ? Math.sin(tAll * .45 + u.id) * .22 : 0);
         u.h = hb; u.x += Math.sin(hb) * u.sp * dt; u.z -= Math.cos(hb) * u.sp * dt; u.y = 11 + (u.y0 - 11) * Math.max(0, Math.min(1, (d - 60) / 900)); u.y = Math.max(u.y, heightAt(u.x, u.z) + 15 * Math.max(0, Math.min(1, (d - 200) / 400)));
@@ -1374,6 +1376,27 @@ async function open(o = {}) {
       const R = q.mg ? 4.5 : 16; for (const u of cm.uav) { if (!u.alive || tAll < u.t0) continue; const up = new T3.Vector3(u.x, u.y, u.z), ab = q.p.clone().sub(p0), k = Math.max(0, Math.min(1, up.clone().sub(p0).dot(ab) / Math.max(1e-6, ab.lengthSq()))), dd = p0.clone().addScaledVector(ab, k).distanceTo(up);
         if (dd < R) { if (q.mg) { u.hp -= 1; mgSmall(u.x, u.z, true); if (u.hp <= 0) uavKill(u, 'mg'); } else uavKill(u, '57'); cm.proj.splice(i, 1); break; } } } };
   cm.uavState = () => cm.uav.filter(u => tAll >= u.t0).map(u => [u.id, Math.round(u.x * 10) / 10, Math.round(u.y * 10) / 10, Math.round(u.z * 10) / 10, +u.h.toFixed(3), u.alive ? 1 : 0]);
+  // ---- Visby's 10 missiles: they launch by themselves and home on the delta-wing drones ----
+  cm.sam = 10; cm.mis = []; cm.samT = -9; cm.misN = 0;
+  const misMesh = () => { const g = new T3.Group(), b = new T3.Mesh(new T3.CylinderGeometry(.12, .12, 2.4, 8).rotateX(Math.PI / 2), new T3.MeshLambertMaterial({ color: 0xd8dcd8 })); g.add(b);
+    const f = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xffd080, blending: T3.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); f.position.z = 1.5; f.scale.setScalar(3.2); g.add(f); scene.add(g); return g; };
+  const misTrail = (p, k) => { if (Math.random() > k) return; const sm = new T3.Sprite(smokeMat.clone()); sm.position.copy(p); sm.scale.setScalar(1.6); scene.add(sm); fx.push({ o: sm, t: 0, life: 3.5, k: 'smoke', vy: .4, sc: .45 }); };
+  const samTick = dt => { if (!VIS) return;
+    // launch: one missile per drone inside 4.5 km, one every 1.5 s, while there are missiles left
+    if (cm.sam > 0 && tAll - cm.samT > 1.5 && !cm.watch) { const tg = cm.uav.filter(u => u.alive && tAll >= u.t0 && !cm.mis.some(m => m.u === u) && Math.hypot(u.x - VIS.x, u.z - VIS.z) < 4500).sort((a, b) => Math.hypot(a.x - VIS.x, a.z - VIS.z) - Math.hypot(b.x - VIS.x, b.z - VIS.z))[0];
+      if (tg) { cm.sam--; cm.samT = tAll; const g0 = gunPos(), p = new T3.Vector3(g0.x, g0.y - 2, g0.z + 6); cm.mis.push({ id: ++cm.misN, p, v: new T3.Vector3(0, 70, 0), u: tg, t: 0, m: misMesh() }); muzzle(); evPush({ k: 'call', t: `Missile away · ${cm.sam} left` }); msg(`MISSILE AWAY · ${cm.sam} LEFT`, 1600); } }
+    for (let i = cm.mis.length - 1; i >= 0; i--) { const m = cm.mis[i]; m.t += dt;
+      if (!m.u || !m.u.alive) { m.u = cm.uav.filter(u => u.alive && tAll >= u.t0 && !cm.mis.some(q => q !== m && q.u === u))[0] || null; }
+      if (m.u && m.t > .6) { const tp = new T3.Vector3(m.u.x, m.u.y, m.u.z), d = tp.clone().sub(m.p), dist = d.length(), sp = Math.min(320, 70 + m.t * 160), lead = tp.add(new T3.Vector3(Math.sin(m.u.h), 0, -Math.cos(m.u.h)).multiplyScalar(m.u.sp * Math.min(3, dist / sp)));
+        m.v.lerp(lead.sub(m.p).normalize().multiplyScalar(sp), Math.min(1, dt * 3.2)); if (dist < 12) { uavKill(m.u, 'sam'); scene.remove(m.m); cm.mis.splice(i, 1); continue; } }
+      else if (m.t > .6) m.v.y -= 2 * dt;
+      m.p.addScaledVector(m.v, dt); m.m.position.copy(m.p); m.m.lookAt(m.p.clone().sub(m.v)); misTrail(m.p, .8);
+      if (m.t > 18 || m.p.y < groundAt(m.p.x, m.p.z)) { bigBoom(m.p.x, m.p.z, Math.max(2, m.p.y)); scene.remove(m.m); cm.mis.splice(i, 1); } } };
+  cm.misState = () => cm.mis.map(m => [m.id, Math.round(m.p.x * 10) / 10, Math.round(m.p.y * 10) / 10, Math.round(m.p.z * 10) / 10, +m.v.x.toFixed(1), +m.v.y.toFixed(1), +m.v.z.toFixed(1)]);
+  const ghostM = new Map();
+  const misGhosts = list => { const seen = new Set(); for (const a of (Array.isArray(list) ? list : [])) { if (!Array.isArray(a)) continue; const id = num(a[0]); seen.add(id); let g = ghostM.get(id); if (!g) { g = misMesh(); ghostM.set(id, g); }
+      const p = new T3.Vector3(num(a[1]), num(a[2]), num(a[3])), v = new T3.Vector3(num(a[4]), num(a[5]), num(a[6])); g.position.copy(p); if (v.lengthSq() > 1) g.lookAt(p.clone().sub(v)); misTrail(p, .5); }
+    for (const [id, g] of ghostM) if (!seen.has(id)) { scene.remove(g); ghostM.delete(id); } };
   // the phone draws the same drones from the commander's state
   const ghostU = new Map();
   const uavGhosts = list => { const seen = new Set(); for (const a of (Array.isArray(list) ? list : [])) { if (!Array.isArray(a)) continue; const id = num(a[0]); seen.add(id); let m = ghostU.get(id); if (!m) { m = uavMesh(); ghostU.set(id, m); }
@@ -1405,10 +1428,10 @@ async function open(o = {}) {
   const unkBomb = p2 => { if (!CMD) return; for (const u of cm.unk) { if (u.e || u.st === 'done') continue; const [x, z] = unkPos(u); if (Math.hypot(x - p2.x, z - p2.z) < 9) { u.st = 'done'; u.tE = tAll; u.t.g.visible = false; setTimeout(() => { u.t.g.visible = true; }, 60000); cm.pts -= 300; sfx('hostile'); warn('CIVILIAN HIT · −300', 6); evPush({ k: 'call', t: `Cease fire! ?-${u.id} was a civilian.` }); } } };
   const unkDecide = (u, strike) => { if (strike) { u.st = 'strike'; unkTask(u, `Commander: destroy contact ${u.id}. Drop on it.`); evPush({ k: 'call', t: `Destroy ?-${u.id}. Drop on it.` }); speak('Strike approved.'); }
     else { u.st = 'left'; u.tE = tAll; if (u.e) { cm.pts -= 100; warn('ENEMY TRUCK LEFT ALONE · −100', 4); } else { cm.pts += 40; } evPush({ k: 'call', t: `?-${u.id}: leave it. Carry on.` }); if (cm.utask === u.id) { cm.utask = 0; ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: ms.k, s: '' }; } } };
-  cm.unkState = () => cm.unk.filter(u => u.st !== 'done' && u.st !== 'left').map(u => { const p = unkShown(u); return [u.id, Math.round(p[0]), Math.round(p[1]), u.st === 'strike' ? 2 : u.st === 'seen' ? 1 : 0]; });
+  cm.unkState = () => cm.unk.map(u => { const p = unkShown(u); return [u.id, Math.round(p[0]), Math.round(p[1]), u.st === 'strike' ? 2 : u.st === 'seen' ? 1 : u.st === 'done' || u.st === 'left' ? 3 : 0]; });
   // ---- threats and random events ----
   const hostiles = () => targets.filter(t => isContact(t) && !t.fish);
-  const cmTick = dt => { if (!CMD) return; unkTick(dt); cm.heat = Math.max(0, cm.heat - 4 * dt); cm.mgh = Math.max(0, cm.mgh - 10 * dt); mgTick(dt); uavTick(dt); projTick(dt); cm.fall = cm.fall.filter(f => tAll - f[2] < 14); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
+  const cmTick = dt => { if (!CMD) return; unkTick(dt); cm.heat = Math.max(0, cm.heat - 4 * dt); cm.mgh = Math.max(0, cm.mgh - 10 * dt); mgTick(dt); uavTick(dt); samTick(dt); projTick(dt); cm.fall = cm.fall.filter(f => tAll - f[2] < 14); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
     for (const t of targets) { if (t.ovr) ovrMove(t, dt); const p = t.g.position, q = cm.prevP.get(t); if (q && dt > 0) cm.vel.set(t, [(p.x - q[0]) / dt, (p.z - q[1]) / dt]); cm.prevP.set(t, [p.x, p.z]); }
     // the photo comes in from the phone: the contact waits for the commander's call
     for (const t of targets) { if (!isContact(t)) continue; const c = cntOf(t), c0 = cm.cnt.get(t) ?? c; cm.cnt.set(t, c); const i = tIdx(t);
@@ -1417,7 +1440,7 @@ async function open(o = {}) {
     if (netC && netC.ph && num(netC.ph.k) > cm.lastPhK && !cm.watch) { cm.lastPhK = num(netC.ph.k); const ti = num(netC.ph.ti, -1), uu = unkInPhoto(), q = { k: cm.lastPhK, ti: targets[ti] ? ti : -1, p: Math.max(0, num(netC.ph.p)), u: uu ? uu.id : 0 }; cm.phQ.push(q); if (cm.phQ.length > 12) cm.phQ.shift(); cm.phSnap.push('p' + q.k); sfx('shutter'); }
     if (snapWant < 0 && cm.phSnap.length) snapFor(cm.phSnap.shift());
     if (!peerSeen || cm.watch) return;
-    cm.nextUav -= dt; if (cm.nextUav <= 0) { cm.nextUav = 55 + Math.random() * 45; uavSpawn(); }
+    cm.nextUav -= dt; if (cm.nextUav <= 0) { cm.nextUav = 120 + Math.random() * 120; uavSpawn(); }
     cm.nextThreat -= dt; cm.nextEvt -= dt; if (cm.jam > 0) { cm.jam -= dt; if (cm.jam <= 0) speak('Radar back online.'); }
     if (cm.nextThreat <= 0) { cm.nextThreat = 80 + Math.random() * 50; const c = hostiles().filter(t => !t.ovr); if (c.length && VIS) { const t = c[(Math.random() * c.length) | 0], p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'att', t: tAll }; speak('Warning. Hostile U S V inbound to Visby.'); evPush({ k: 'thr', ti: tIdx(t) }); } }
     if (cm.nextEvt <= 0) { cm.nextEvt = 70 + Math.random() * 50; const r = Math.random();
@@ -1428,7 +1451,7 @@ async function open(o = {}) {
     // the pilot's spotting calls
     if (netC && netC.spot && num(netC.spot.k) > cm.lastSpotK) { cm.lastSpotK = num(netC.spot.k); cm.spot = String(netC.spot.v || '').slice(0, 12); cm.spotT = tAll; speak('C X 10: ' + cm.spot); } };
   // what the phone needs to know
-  const cmState = () => cm.watch ? null : ({ unk: cm.unkState(), uav: cm.uavState(), v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
+  const cmState = () => cm.watch ? null : ({ sm: cm.misState(), unk: cm.unkState(), uav: cm.uavState(), v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
     ax: targets.map((t, i) => t.ovr ? [i, Math.round(t.ovr.x * 10) / 10, Math.round(t.ovr.z * 10) / 10, +t.ovr.h.toFixed(3), t.ovr.m] : null).filter(Boolean) });
   // ---- snapshot of the DragonEye picture for the ID card ----
   const snapC = document.createElement('canvas'); snapC.width = 480; snapC.height = 270; const snapG = snapC.getContext('2d'); let snapWant = -1;
@@ -1462,7 +1485,7 @@ async function open(o = {}) {
     winsEl.appendChild(b); winEls[k] = b; }
   const setMain = k => { if (PHC && k !== cm.main) { const j = cm.phSl.indexOf(k); if (j >= 0) cm.phSl[j] = cm.main; } cm.main = k; cEl.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); cq('.radial').hidden = true; };
   if (PHC) { cm.calls = false; cq('.calls').hidden = true; const zb = document.createElement('div'); zb.className = 'zb'; zb.innerHTML = '<button type="button" data-z="1">+</button><button type="button" data-z="-1">−</button>'; cEl.appendChild(zb);
-    zb.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); e.preventDefault(); const z = num(b.dataset.z); if (cm.main === 'map') cm.mz = Math.max(.6, Math.min(12, cm.mz * (z > 0 ? 1.4 : 1 / 1.4))); else if (cm.main === 'gun') cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * (z > 0 ? .7 : 1 / .7))); }); }
+    zb.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); e.preventDefault(); const z = Number(b.dataset.z) || 0; if (cm.main === 'map') cm.mz = Math.max(.6, Math.min(12, cm.mz * (z > 0 ? 1.4 : 1 / 1.4))); else if (cm.main === 'gun') cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * (z > 0 ? .7 : 1 / .7))); }); }
   else cq('.tb button[data-k=call]').classList.add('on');
   cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'time') { setTime((timeMode + 1) % 3); b.querySelector('span').textContent = ['Dusk', 'Night', 'Day'][timeMode]; msg(['Sunset', 'Night: thermal helps', 'Daylight'][timeMode], 1800); return; } if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else if (b.dataset.k === 'watch') setWatch(true); else setMain(b.dataset.k); });
   cq('.calls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); evPush({ k: 'call', t: b.textContent }); msg('Sent to CX10: ' + b.textContent, 1800); });
@@ -1542,7 +1565,14 @@ async function open(o = {}) {
     const RR = 2600 * MV.k; g.strokeStyle = 'rgba(125,255,170,.28)'; g.setLineDash([5, 6]); g.beginPath(); g.arc(rx, ry, RR, 0, 7); g.stroke(); g.setLineDash([]);
     if (cm.jam <= 0 && radarOn) { const a = (cm.sweep - 90) * Math.PI / 180; g.fillStyle = 'rgba(125,255,170,.10)'; g.beginPath(); g.moveTo(rx, ry); g.arc(rx, ry, RR, a - .5, a); g.closePath(); g.fill(); g.strokeStyle = 'rgba(125,255,170,.55)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + Math.cos(a) * RR, ry + Math.sin(a) * RR); g.stroke(); }
     // safe arcs and the gun line
-    if (VIS) { const gp = gunPos(), [gx2, gy2] = w2s(gp.x, gp.z), bl = gunBlocked(), a = (cm.gb - 90) * Math.PI / 180; g.strokeStyle = bl ? 'rgba(255,107,107,.8)' : 'rgba(255,138,101,.9)'; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(gx2, gy2); g.lineTo(gx2 + Math.cos(a) * cm.gr * MV.k, gy2 + Math.sin(a) * cm.gr * MV.k); g.stroke(); g.setLineDash([]);
+    if (VIS) { const gp = gunPos(), [gx2, gy2] = w2s(gp.x, gp.z), bl = gunBlocked(), a = (cm.gb - 90) * Math.PI / 180; { // gun line: a bold bearing line from the Visby to where the shells will land, a sight cone, an arrowhead and the bearing
+      const L = Math.max(40, cm.gr * MV.k), ex = gx2 + Math.cos(a) * L, ey = gy2 + Math.sin(a) * L, col = bl ? '#ff6b6b' : '#ff8a3d', half = Math.max(.012, (cm.gfov / 2) * Math.PI / 180);
+      g.fillStyle = bl ? 'rgba(255,107,107,.13)' : 'rgba(255,138,61,.16)'; g.beginPath(); g.moveTo(gx2, gy2); g.arc(gx2, gy2, L, a - half, a + half); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 5; g.beginPath(); g.moveTo(gx2, gy2); g.lineTo(ex, ey); g.stroke(); g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(gx2, gy2); g.lineTo(ex, ey); g.stroke();
+      g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -7); g.lineTo(-6, 7); g.closePath(); g.fill(); g.restore();
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey, 8, 0, 7); g.stroke(); g.beginPath(); g.moveTo(ex - 12, ey); g.lineTo(ex + 12, ey); g.moveTo(ex, ey - 12); g.lineTo(ex, ey + 12); g.stroke();
+      if (!small) { const lx = gx2 + Math.cos(a) * Math.min(L * .5, 90), ly = gy2 + Math.sin(a) * Math.min(L * .5, 90), tx = `${cm.wpn === 'mg' ? '12.7' : '57'} · ${String(Math.round(cm.gb)).padStart(3, '0')}° · ${cm.air ? 'AIR' : (cm.gr / 1000).toFixed(1) + ' km'}`;
+        g.font = '800 12px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(tx).width + 10; g.fillStyle = 'rgba(10,14,18,.85)'; g.fillRect(lx - tw / 2, ly - 9, tw, 18); g.fillStyle = col; g.fillText(tx, lx, ly); g.textBaseline = 'alphabetic'; } }
       g.beginPath(); g.arc(gx2 + Math.cos(a) * cm.gr * MV.k, gy2 + Math.sin(a) * cm.gr * MV.k, Math.max(3, 10 * MV.k), 0, 7); g.stroke();
       if (!small) { const ah = -VIS.yaw + Math.PI - Math.PI / 2; g.fillStyle = 'rgba(255,107,107,.08)'; g.beginPath(); g.moveTo(gx2, gy2); g.arc(gx2, gy2, 4000 * MV.k, ah - .69, ah + .69); g.closePath(); g.fill(); } }
     for (const sh of cm.shells) { const k = Math.min(1, (tAll - sh.f) / (sh.t - sh.f)); if (k < 0) continue; const [p1, p2] = w2s(sh.gx + (sh.x - sh.gx) * k, sh.gz + (sh.z - sh.gz) * k); g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(p1, p2, 2.2, 0, 7); g.fill(); }
@@ -1569,17 +1599,18 @@ async function open(o = {}) {
       g.fillStyle = '#ffffff'; g.font = '700 12px ui-monospace,Menlo,monospace'; g.fillText(`${String(Math.round(brg(VIS.x, VIS.z, p.x, p.z))).padStart(3, '0')}° · ${Math.round(Math.hypot(p.x - VIS.x, p.z - VIS.z))} m`, (a1 + a2) / 2 + 6, (b1 + b2) / 2 - 6); }
     if (cm.jam > 0) { g.fillStyle = 'rgba(200,220,230,.05)'; for (let n2 = 0; n2 < (small ? 120 : 700); n2++) g.fillRect(Math.random() * w, Math.random() * h, 2, 2); if (!small) { g.fillStyle = '#ffb74d'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(`RADAR JAMMED · ${Math.ceil(cm.jam)} s`, w / 2, 70); g.textAlign = 'left'; } }
     if (!small && cm.holes) for (const hr of cm.holes) g.clearRect(hr[0] - x0 - 1, hr[1] - y0 - 1, hr[2] + 2, hr[3] + 2);   // let the camera windows show through
-    for (const u of cm.unk) { const [px2, py2] = unkShown(u), [ux, uy] = w2s(px2, py2), sz2 = small ? 7 : 11, on2 = u.st !== 'left' && u.st !== 'done';
-      g.globalAlpha = on2 ? 1 : .4; g.lineWidth = 2; g.font = `800 ${small ? 9 : 13}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      if (u.st === 'unk' || u.st === 'task') { const pul = .5 + .5 * Math.sin(tAll * 4 + u.id); g.fillStyle = 'rgba(255,210,60,.18)'; g.beginPath(); g.arc(ux, uy, Math.max(sz2 + 4, 70 * MV.k), 0, 7); g.fill(); g.strokeStyle = `rgba(255,210,60,${.5 + .5 * pul})`; g.stroke(); g.fillStyle = '#ffd23c'; g.beginPath(); g.arc(ux, uy, sz2, 0, 7); g.fill(); g.fillStyle = '#1a1300'; g.fillText('?', ux, uy + 1); }
-      else { const hos = !!u.e; g.fillStyle = u.st === 'strike' ? '#ff3b2f' : hos ? '#ff6b5f' : '#7ce38b'; g.beginPath(); g.rect(ux - sz2, uy - sz2, sz2 * 2, sz2 * 2); g.fill(); g.fillStyle = '#111'; g.fillText(hos ? 'T' : u.t.kind === 'vehicle' ? 'C' : 'P', ux, uy + 1); if (u.st === 'strike') { g.strokeStyle = '#ff3b2f'; g.beginPath(); g.arc(ux, uy, sz2 + 6 + 3 * Math.sin(tAll * 6), 0, 7); g.stroke(); } }
-      if (!small) { g.textAlign = 'left'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.fillStyle = '#ffe9a8'; g.fillText(`?-${u.id}${u.st === 'task' ? ' · CX10 TASKED' : u.st === 'seen' ? ' · ' + unkName(u) + ' · DECIDE' : u.st === 'strike' ? ' · STRIKE' : u.st === 'left' ? ' · LEFT' : u.st === 'done' ? ' · DONE' : ''}`, ux + sz2 + 6, uy); }
+    for (const u of cm.unk) { const [px2, py2] = unkShown(u), [ux, uy] = w2s(px2, py2), sz2 = small ? 7 : 11;
+      g.globalAlpha = 1; g.lineWidth = 2; g.font = `800 ${small ? 9 : 13}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (u.st === 'unk' || u.st === 'task') { const pul = .5 + .5 * Math.sin(tAll * 4 + u.id); g.fillStyle = 'rgba(255,59,47,.16)'; g.beginPath(); g.arc(ux, uy, Math.max(sz2 + 4, 70 * MV.k), 0, 7); g.fill(); g.strokeStyle = `rgba(255,59,47,${.5 + .5 * pul})`; g.stroke(); g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(ux, uy, sz2, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillText('?', ux, uy + 1); }
+      else { const hos = !!u.e; g.fillStyle = u.st === 'done' || u.st === 'left' ? '#3fd47a' : u.st === 'strike' ? '#ff3b2f' : '#ff9a3d'; g.beginPath(); g.rect(ux - sz2, uy - sz2, sz2 * 2, sz2 * 2); g.fill(); g.fillStyle = '#111'; g.fillText(hos ? 'T' : u.t.kind === 'vehicle' ? 'C' : 'P', ux, uy + 1); if (u.st === 'strike') { g.strokeStyle = '#ff3b2f'; g.beginPath(); g.arc(ux, uy, sz2 + 6 + 3 * Math.sin(tAll * 6), 0, 7); g.stroke(); } }
+      if (!small) { g.textAlign = 'left'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.fillStyle = '#ffe9a8'; g.fillText(`?-${u.id}${u.st === 'task' ? ' · CX10 TASKED' : u.st === 'seen' ? ' · ' + unkName(u) + ' · DECIDE' : u.st === 'strike' ? ' · STRIKE' : u.st === 'left' ? ' · SAFE' : u.st === 'done' ? ' · SAFE' : ''}`, ux + sz2 + 6, uy); }
       g.globalAlpha = 1; g.textBaseline = 'alphabetic'; }
+    for (const m of cm.mis) { const [mx, my] = w2s(m.p.x, m.p.z); if (m.u) { const [tx, ty] = w2s(m.u.x, m.u.z); g.strokeStyle = 'rgba(255,255,255,.45)'; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]); } g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, small ? 2.5 : 4, 0, 7); g.fill(); }
     for (const u of cm.uav) { if (tAll < u.t0) continue; const [ux, uy] = w2s(u.x, u.z), on = (tAll * 2.5 % 1) < .6 || !u.alive, sz = 9;
       if (u.alive && VIS) { const [vx3, vy3] = w2s(VIS.x, VIS.z); g.strokeStyle = 'rgba(255,80,70,.6)'; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(ux, uy); g.lineTo(vx3, vy3); g.stroke(); g.setLineDash([]); }
-      if (on) { g.save(); g.translate(ux, uy); g.rotate(u.h); g.fillStyle = u.alive ? '#ff3b2f' : '#888'; g.beginPath(); g.moveTo(0, -sz); g.lineTo(sz * .8, sz * .7); g.lineTo(-sz * .8, sz * .7); g.closePath(); g.fill(); g.restore();
+      if (on) { g.save(); g.translate(ux, uy); g.rotate(u.h); g.fillStyle = '#ff3b2f'; g.beginPath(); g.moveTo(0, -sz); g.lineTo(sz * .8, sz * .7); g.lineTo(-sz * .8, sz * .7); g.closePath(); g.fill(); g.restore();
         if (u.alive) { g.strokeStyle = '#ff3b2f'; g.lineWidth = 1.5; g.beginPath(); g.arc(ux, uy, sz + 6, 0, 7); g.stroke(); } }
-      if (!small) { g.fillStyle = u.alive ? '#ff8a80' : '#aaa'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(u.alive && VIS ? `DRONE ${Math.round(u.sp * 3.6)} km/h · ${Math.round(u.y)} m · ${clock(Math.hypot(u.x - VIS.x, u.z - VIS.z) / u.sp)}` : 'DRONE DOWN', ux + 14, uy + 4); } }
+      if (!small) { g.fillStyle = '#ff8a80'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(u.alive && VIS ? `DRONE ${Math.round(u.sp * 3.6)} km/h · ${Math.round(u.y)} m · ${clock(Math.hypot(u.x - VIS.x, u.z - VIS.z) / u.sp)}` : 'DRONE DOWN', ux + 14, uy + 4); } }
     for (const f of cm.fall) { const [fx2, fy2] = w2s(f[0], f[1]); g.strokeStyle = `rgba(255,255,255,${1 - (tAll - f[2]) / 14})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(fx2 - 3, fy2 - 3); g.lineTo(fx2 + 3, fy2 + 3); g.moveTo(fx2 + 3, fy2 - 3); g.lineTo(fx2 - 3, fy2 + 3); g.stroke(); }
     if (!small) { g.save(); g.translate(w - 40, 40); g.fillStyle = '#cfe0ea'; g.beginPath(); g.moveTo(0, -14); g.lineTo(6, 6); g.lineTo(0, 2); g.lineTo(-6, 6); g.closePath(); g.fill(); g.font = '600 11px system-ui'; g.textAlign = 'center'; g.fillText('N', 0, 20); g.restore();
       const m1 = 500 * MV.k; g.strokeStyle = '#cfe0ea'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, h - 26); g.lineTo(16 + m1, h - 26); g.stroke(); g.fillStyle = '#cfe0ea'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText('500 m', 16, h - 32); } };
@@ -1616,7 +1647,7 @@ async function open(o = {}) {
   on(window, 'keyup', e => { const k = e.key.toLowerCase(); cm.aimK.delete(k); if (k === ' ') cm.fireHeld = false; }, true);
   const layLead = () => { const L = leadPt(); if (!L) { msg('No laser: ask the CX10 to lock on the target', 1800); return; } const g = gunPos(); cm.gb = brg(g.x, g.z, L.q[0], L.q[1]); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(L.q[0] - g.x, L.q[1] - g.z))); };
   const setWpn = k => { if (cm.wpn === k) return; const g0 = gunPos(), a = cm.gb * Math.PI / 180, ax = g0.x + Math.sin(a) * cm.gr, az = g0.z - Math.cos(a) * cm.gr; cm.wpn = k; cm.firing = false; const g1 = gunPos();
-    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gup = 0; cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets and drones, up to 2 km' : '57 mm gun · up to 9 km, proximity fuse against drones', 1800); };
+    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gup = 0; if (cm.air) cm._grL = cm.gr; else cm.gel = undefined; cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets and drones, up to 2 km' : '57 mm gun · up to 9 km, proximity fuse against drones', 1800); };
   const cycleWpn = () => setWpn(cm.wpn === 'mg' ? '57' : 'mg');
   // the sight is aimed by bearing and elevation; below the horizon the fall point follows from the gun's height, above it the shells fly in the air
   const syncAim = () => { const w = WP(), H = Math.max(3, gunPos().y); if (cm.gel === undefined || cm.gr !== cm._grL) cm.gel = -Math.atan2(H, Math.max(1, cm.gr)) * 180 / Math.PI;
@@ -1652,10 +1683,10 @@ async function open(o = {}) {
       g.fillStyle = 'rgba(230,255,235,.6)'; g.font = '600 11px ui-monospace,Menlo,monospace'; if (!PHC) g.fillText('Hold the left button and push the mouse: further = faster · arrows/WASD fine aim · wheel zooms · Space fires · L lead · 1/2 gun', cx, h - 8); g.textAlign = 'left'; } };
   // ---- one frame of the commander's screen ----
   const wBack = document.createElement('button'); wBack.type = 'button'; wBack.className = 'dfWBack'; wBack.textContent = 'Back to commander'; wBack.hidden = true; root.appendChild(wBack);
-  const setWatch = on2 => { cm.watch = on2; if (on2) { for (const u of cm.uav) scene.remove(u.m); cm.uav.length = 0; cm.proj.length = 0; } wBack.hidden = !on2; cq('.calls').hidden = on2 || !cm.calls; cq('.misn').hidden = on2; card.hidden = true; cm.phCard = null; cm.dec = null; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
+  const setWatch = on2 => { cm.watch = on2; if (on2) { for (const m of cm.mis) scene.remove(m.m); cm.mis.length = 0; for (const u of cm.uav) scene.remove(u.m); cm.uav.length = 0; cm.proj.length = 0; } wBack.hidden = !on2; cq('.calls').hidden = on2 || !cm.calls; cq('.misn').hidden = on2; card.hidden = true; cm.phCard = null; cm.dec = null; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
     msg(on2 ? 'Watch only: the phone plays alone, the computer shows the TV broadcast' : 'Commander mode', 2500); };
   wBack.addEventListener('click', e => { e.stopPropagation(); setWatch(false); });
-  const cmdView = (W, H, now) => { if (cm.watch) { root.classList.remove('cmdr'); root.classList.add('dir'); mapC.hidden = true; gunC.hidden = true; poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true); dirView(W, H, now); return; } root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
+  const cmdView = (W, H, now) => { if (PHC) root.classList.toggle('cover', !pairEl.hidden || !help.hidden || introOn); if (cm.watch) { root.classList.remove('cmdr'); root.classList.add('dir'); mapC.hidden = true; gunC.hidden = true; poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true); dirView(W, H, now); return; } root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
     doSnap(W, H); showCard();
     const R = lay(W, H), glr = r => [r[0], H - r[1] - r[3], r[2], r[3]]; cm.holes = PHC ? cm.phSl.map(k => R[k]) : ALLW.map(k => R[k]);
     mapC.hidden = true; gunC.hidden = true;
@@ -1677,14 +1708,14 @@ async function open(o = {}) {
     { const al = cm.uav.filter(u => u.alive && tAll >= u.t0); const wEl = cq('.uavw'); const fw = !al.length && tAll < (cm.warnT || 0); cEl.classList.toggle('warn', al.length > 0 || fw); wEl.hidden = !al.length && !fw; if (fw && wEl.textContent !== '⚠ ' + cm.warnX) wEl.textContent = '⚠ ' + cm.warnX;
       if (al.length && VIS) { const u = al.reduce((m, q) => Math.hypot(q.x - VIS.x, q.z - VIS.z) < Math.hypot(m.x - VIS.x, m.z - VIS.z) ? q : m), d = Math.hypot(u.x - VIS.x, u.z - VIS.z), tx = `⚠ ${al.length > 1 ? al.length + ' DRONES' : 'DRONE'} INBOUND · BRG ${String(Math.round(brg(VIS.x, VIS.z, u.x, u.z))).padStart(3, '0')}° · ${(d / 1000).toFixed(1)} km · IMPACT ${clock(d / u.sp)}`; if (wEl.textContent !== tx) wEl.textContent = tx; } }
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
-    cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
+    cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  MISSILES ${cm.sam}/10  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
   if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
-  root._cm = cm; root._tg = () => targets; root._unkSpawn = () => unkSpawn(); root._w2s = (x, z) => w2s(x, z); root._unkS = u => unkShown(u); root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
+  root._cm = cm; root._tg = () => targets; root._unkSpawn = () => unkSpawn(); root._step = (dt, n) => { for (let i = 0; i < n; i++) { tAll += dt; uavTick(dt); samTick(dt); } }; root._w2s = (x, z) => w2s(x, z); root._unkS = u => unkShown(u); root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
   // ================= the CX10 pilot's phone in a 2-player game: tasking arrow, commander calls, spotting buttons =================
   const pEl = document.createElement('div'); pEl.className = 'dfPil'; pEl.innerHTML = '<div class="task" hidden><i></i><span></span></div><div class="call" hidden></div><div class="spot" hidden><b>Spot the fall of shot</b><button>Left</button><button>Right</button><button>Over</button><button>Short</button><button>Hit</button></div>'; root.appendChild(pEl);
   const pTask = pEl.querySelector('.task'), pCall = pEl.querySelector('.call'), pSpot = pEl.querySelector('.spot'); let lastEv = 0, callT = -99, spotShow = -99, spotK = 0, spotV = '', pTaskI = -1;
   pSpot.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); spotK++; spotV = b.textContent; spotShow = -99; pSpot.hidden = true; msg('Sent to VISBY-ACTUAL: ' + spotV, 1500); });
-  const pilotTick = () => { if (!CAM || !netS || !netS.cm) { pTask.hidden = true; if (CAM && ghostU.size) uavGhosts([]); return; } const c = netS.cm; uavGhosts(c.uav); { const pv = root.querySelector('.dfPv'); if (pv) pv.style.display = 'none'; }
+  const pilotTick = () => { if (!CAM || !netS || !netS.cm) { pTask.hidden = true; if (CAM && ghostU.size) uavGhosts([]); if (CAM && ghostM.size) misGhosts([]); return; } const c = netS.cm; uavGhosts(c.uav); misGhosts(c.sm); { const pv = root.querySelector('.dfPv'); if (pv) pv.style.display = 'none'; }
     // positions the commander's side controls (attack runs, engines off, hits)
     const ov = new Map(); if (Array.isArray(c.ax)) for (const a of c.ax) if (Array.isArray(a)) ov.set(num(a[0], -1), a);
     targets.forEach((t, i) => { const a = ov.get(i); if (a) t.ovr = { x: num(a[1]), z: num(a[2]), h: num(a[3]), m: String(a[4]) }; else if (t.ovr) delete t.ovr; });
@@ -1780,7 +1811,7 @@ async function open(o = {}) {
       if (big || pr[2] > 200) { g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillStyle = ctCol(tg); g.fillText(isId(tg) ? (tg.fish ? 'FISHING' : 'USV') : '?', mx + 7, my + 4); }
       if (tg === st.track) { g.strokeStyle = '#ff3b2f'; g.lineWidth = 2; g.strokeRect(mx - 8, my - 8, 16, 16); } }
     { const ul = CAM && netS && netS.cm && Array.isArray(netS.cm.unk) ? netS.cm.unk : []; for (const a of ul) { if (!Array.isArray(a)) continue; let [ux, uy] = P(num(a[1]), num(a[2])); ux = Math.max(10, Math.min(w - 10, ux)); uy = Math.max(10, Math.min(h - 10, uy)); const sc2 = num(a[3]);
-      g.fillStyle = sc2 === 2 ? '#ff3b2f' : sc2 === 1 ? '#ff9a6b' : '#ffd23c'; g.beginPath(); g.arc(ux, uy, big ? 11 : 8, 0, 7); g.fill(); g.fillStyle = '#1a1300'; g.font = `800 ${big ? 13 : 10}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sc2 === 2 ? '×' : '?', ux, uy + 1); g.textBaseline = 'alphabetic'; } }
+      g.fillStyle = sc2 === 3 ? '#3fd47a' : sc2 === 1 ? '#ff9a3d' : '#ff3b2f'; g.beginPath(); g.arc(ux, uy, big ? 11 : 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 ${big ? 13 : 10}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sc2 === 2 ? '×' : sc2 === 3 ? '✓' : '?', ux, uy + 1); g.textBaseline = 'alphabetic'; } }
     { const ob = objective(); if (ob) { let [ox, oy] = P(ob.x, ob.z); const pul = .5 + .5 * Math.sin(tAll * 5); g.lineWidth = 2;
       if (ox < 6 || oy < 6 || ox > w - 6 || oy > h - 6) { const a = Math.atan2(oy - cy, ox - cx), sx2 = Math.abs(Math.cos(a)) > 1e-3 ? (w / 2 - 10) / Math.abs(Math.cos(a)) : 1e9, sy2 = Math.abs(Math.sin(a)) > 1e-3 ? (h / 2 - 10) / Math.abs(Math.sin(a)) : 1e9, L = Math.min(sx2, sy2);
         ox = cx + Math.cos(a) * L; oy = cy + Math.sin(a) * L; g.fillStyle = '#ff5a36'; g.save(); g.translate(ox, oy); g.rotate(a); g.beginPath(); g.moveTo(8, 0); g.lineTo(-6, -6); g.lineTo(-6, 6); g.closePath(); g.fill(); g.restore(); }
@@ -1788,7 +1819,7 @@ async function open(o = {}) {
       else { g.strokeStyle = `rgba(255,90,54,${1 - pul})`; g.beginPath(); g.arc(ox, oy, 6 + pul * 12, 0, 7); g.stroke(); g.strokeStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, 6, 0, 7); g.stroke(); } } }
     g.save(); g.translate(cx, cy); g.rotate(st.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.stroke(); g.fill(); g.restore();
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText('N', w - 14, big ? 40 : 14);
-    for (const e of enemies) { const [ex2, ey2] = P(e.x, e.z); if (ex2 < -6 || ey2 < -6 || ex2 > w + 6 || ey2 > h + 6) continue; g.strokeStyle = e.dead ? '#777' : '#ff3b2f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ex2 - 5, ey2 - 5); g.lineTo(ex2 + 5, ey2 + 5); g.moveTo(ex2 + 5, ey2 - 5); g.lineTo(ex2 - 5, ey2 + 5); g.stroke(); }
+    for (const e of enemies) { if (!eShow(e)) continue; const [ex2, ey2] = P(e.x, e.z); if (ex2 < -6 || ey2 < -6 || ex2 > w + 6 || ey2 > h + 6) continue; g.strokeStyle = e.dead ? '#777' : '#ff3b2f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ex2 - 5, ey2 - 5); g.lineTo(ex2 + 5, ey2 + 5); g.moveTo(ex2 + 5, ey2 - 5); g.lineTo(ex2 - 5, ey2 + 5); g.stroke(); }
     if (big && camRect) for (const cr of (Array.isArray(camRect[0]) ? camRect : [camRect])) { const [a, b2, c, e2] = cr; try { g.drawImage(renderer.domElement, a * renderer.getPixelRatio(), b2 * renderer.getPixelRatio(), c * renderer.getPixelRatio(), e2 * renderer.getPixelRatio(), a, b2, c, e2); } catch (er) { } g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.strokeRect(a + .5, b2 + .5, c - 1, e2 - 1); } };
   const resize = () => { renderer.setSize(VW(), VH(), false); const d = Math.min(devicePixelRatio || 1, 2); osd.width = VW() * d; osd.height = VH() * d; og.setTransform(d, 0, 0, d, 0, 0); };
   const CMP = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -1930,7 +1961,7 @@ async function open(o = {}) {
       g.fillStyle = '#fff'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText(`${Math.round(Math.hypot(ob.x - st.x, ob.z - st.z))} m`, R, s - 12); }
     if (radarOn) { for (const tg of targets) { if (!isContact(tg)) continue; const [bx2, by2] = P(tg.g.position.x, tg.g.position.z); if (Math.hypot(bx2 - R, by2 - R) > R - 6) continue; g.fillStyle = ctCol(tg); g.beginPath(); g.arc(bx2, by2, 2.5, 0, 7); g.fill(); } }
     { const ul = CAM && netS && netS.cm && Array.isArray(netS.cm.unk) ? netS.cm.unk : []; for (const a of ul) { if (!Array.isArray(a)) continue; let [ux, uy] = P(num(a[1]), num(a[2])); const dd = Math.hypot(ux - R, uy - R); if (dd > R - 8) { const an = Math.atan2(uy - R, ux - R); ux = R + Math.cos(an) * (R - 8); uy = R + Math.sin(an) * (R - 8); }
-      const sc2 = num(a[3]); g.fillStyle = sc2 === 2 ? '#ff3b2f' : sc2 === 1 ? '#ff9a6b' : '#ffd23c'; g.beginPath(); g.arc(ux, uy, 6, 0, 7); g.fill(); g.fillStyle = '#1a1300'; g.font = '800 9px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sc2 === 2 ? '×' : '?', ux, uy + .5); } }
+      const sc2 = num(a[3]); g.fillStyle = sc2 === 3 ? '#3fd47a' : sc2 === 1 ? '#ff9a3d' : '#ff3b2f'; g.beginPath(); g.arc(ux, uy, 6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 9px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sc2 === 2 ? '×' : sc2 === 3 ? '✓' : '?', ux, uy + .5); } }
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(R, R - 7); g.lineTo(R - 5, R + 5); g.lineTo(R + 5, R + 5); g.closePath(); g.fill(); };
   if (HOST) root.classList.add('host');
   // ---- trade-show mode (?show): the computer loops the intro and a demo flight until a phone pairs, and resets after a minute with no input ----
@@ -2142,7 +2173,7 @@ async function open(o = {}) {
     // render
     const vw = view(), W = vw.W, H = vw.H, [px, py, pw, ph] = vw.pip;
     const ir = st.irPal >= 0;
-    const mainCam = st.acro ? fcam : (SOLOP && st.phMain === 'down') ? dcam : st.main === 'gimbal' ? gcam : ccam, pipCam = st.acro ? ccam : st.main === 'gimbal' ? ccam : gcam;
+    const mainCam = st.acro ? fcam : (DWN && st.phMain === 'down') ? dcam : st.main === 'gimbal' ? gcam : ccam, pipCam = st.acro ? ccam : st.main === 'gimbal' ? ccam : gcam;
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
@@ -2176,11 +2207,11 @@ async function open(o = {}) {
       if (radarOn) { const mw = Math.round(Math.min(W * .3, 300)), mh = Math.round(mw * .72); drawMap([W - mw - 20, Math.round(H * .07) + 20, mw, mh], true); } }
     else {
     if (HOST) { hostViews(W, H, now); freezeNow = false; if (!root.classList.contains('dir') && !root.classList.contains('cmdr')) drawOsd(false, now); }
-    else if (clean) { const cc = (MAPV && st.mapMain) ? gcam : mainCam; if (SOLOP) poseDcam(); renderView(cc, ir && (cc === gcam || cc === dcam), 0, 0, W, H, cc === gcam ? post : null, true); freezeNow = freeze && cc === gcam; }
+    else if (clean) { const cc = (MAPV && st.mapMain) ? gcam : mainCam; if (DWN) poseDcam(); renderView(cc, ir && (cc === gcam || cc === dcam), 0, 0, W, H, cc === gcam ? post : null, true); freezeNow = freeze && cc === gcam; }
     else if (MAPV && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
-    else { if (SOLOP) poseDcam(); renderView(mainCam, ir && (mainCam === gcam || mainCam === dcam), 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
+    else { if (DWN) poseDcam(); renderView(mainCam, ir && (mainCam === gcam || mainCam === dcam), 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
     if (!HOST) downO.hidden = true;
-    if (SOLOP && !st.acro && !clean) { const R2 = [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)], other = st.phMain === 'down' ? gcam : dcam;
+    if (DWN && !st.acro && !clean) { const R2 = [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)], other = st.phMain === 'down' ? gcam : dcam;
       renderView(other, ir, R2[0], H - R2[1] - R2[3], R2[2], R2[3], other === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null, false);
       if (st.phMain === 'down' && !(MAPV && st.mapMain)) drawDown([0, 0, W, H], true); else drawDown(R2, false);
       dwin.hidden = false; dwin.style.cssText = `left:${R2[0]}px;top:${R2[1]}px;width:${R2[2]}px;height:${R2[3]}px`; dwin.firstChild.textContent = st.phMain === 'down' ? 'DRAGONEYE · tap to swap' : 'DOWN CAMERA · tap to swap'; }
