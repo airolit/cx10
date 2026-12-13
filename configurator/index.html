@@ -629,6 +629,47 @@ const CSS = `
 #defly .dfIntro .ron{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7dffaa;background:rgba(6,20,12,.72);border:1px solid #7dffaa;padding:10px 18px;opacity:0;transition:opacity .4s}
 #defly .dfIntro .skip{position:absolute;right:20px;bottom:calc(7vh + 20px);pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:8px 16px;font:600 13px system-ui,sans-serif;cursor:pointer;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#defly .dfIntro .skip i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,90,54,.75)}#defly .dfIntro .skip span{position:relative}
 #defly .dfIntro .ron{white-space:nowrap}@media (max-width:600px){#defly .dfIntro .cap{right:5vw;font-size:11px}#defly .dfIntro .cap b{font-size:17px}#defly .dfIntro .ron{font-size:15px;padding:8px 12px}#defly .dfIntro .skip{top:calc(7vh + 14px);bottom:auto;right:auto;left:14px}}
+#defly .dfTut{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;background:rgba(8,10,12,.8);border:1px solid rgba(255,255,255,.25);color:#fff;padding:9px 15px;border-radius:10px;font:600 14px/1.35 system-ui,sans-serif;max-width:min(560px,86vw);text-align:center;pointer-events:none;transition:opacity .4s}#defly .dfTut b{color:#ff8a65;margin-right:8px;font-family:ui-monospace,Menlo,monospace}#defly.touch .dfTut{bottom:96px;font-size:13px;max-width:52vw}#defly.host .dfTut{bottom:auto;top:96px}
+#defly .dfBoot{position:absolute;inset:0;z-index:8;background:rgba(3,6,8,.9);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .6s}
+#defly .dfBoot pre{margin:0;font:600 13px/1.75 ui-monospace,Menlo,monospace;color:#cfe8d6;letter-spacing:.06em;white-space:pre}#defly .dfBoot pre b{color:#7dffaa;font-weight:700}#defly .dfBoot pre i{font-style:normal;color:#ff8a65}
+#defly .dfQ{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;opacity:.9}#defly .dfQ button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;margin:0}#defly .dfQ button[aria-pressed=true]{background:#c14829;border-color:#c14829}
+#defly.dir .dfHud,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
+#defly .dfDir{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}#defly.dir .dfDir{display:block}
+#defly .dfDir .bug{position:absolute;left:22px;bottom:22px;display:flex;align-items:stretch;font:700 13px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#defly .dfDir .bug .live{background:#c8102e;padding:9px 12px;display:flex;align-items:center;gap:7px}#defly .dfDir .bug .live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:dfBlink 1.2s infinite}
+#defly .dfDir .bug .t{background:rgba(10,12,14,.82);padding:9px 14px;display:flex;flex-direction:column;gap:5px}#defly .dfDir .bug .t small{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#ff8a65}
+@keyframes dfBlink{50%{opacity:.2}}
+#defly .dfDir .ph{position:absolute;right:22px;top:50%;transform:translate(120%,-50%);transition:transform .5s cubic-bezier(.2,.8,.2,1);background:rgba(10,12,14,.88);padding:8px;width:min(30vw,340px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#defly .dfDir .ph.on{transform:translate(0,-50%)}#defly .dfDir .ph canvas{width:100%;display:block;border:1px solid rgba(255,255,255,.2)}#defly .dfDir .ph div{font:700 13px system-ui,sans-serif;color:#fff;margin-top:7px;letter-spacing:.03em}#defly .dfDir .ph div b{color:#ff8a65}
+#defly .dfDir .lb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,12,14,.9);color:#fff;padding:22px 30px;min-width:320px;font:600 15px system-ui,sans-serif;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#defly .dfDir .lb.on{display:block}#defly .dfDir .lb h3{margin:0 0 4px;font-size:22px}#defly .dfDir .lb p{margin:0 0 14px;color:#ff8a65;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em}
+#defly .dfDir .lb ol{margin:0;padding-left:22px;font:600 15px/1.8 ui-monospace,Menlo,monospace}#defly .dfDir .lb li.me{color:#ffd54f}
+#defly.cmdr .dfHud,#defly.cmdr canvas.dfOsd,#defly.cmdr canvas.dfRadar,#defly.cmdr .dfZoom,#defly.cmdr .dfShot,#defly.cmdr .dfSlot,#defly.cmdr .dfTut,#defly.cmdr .dfBar,#defly.cmdr .dfScore,#defly.cmdr .dfTop,#defly.cmdr .dfVig,#defly.cmdr .dfGrain,#defly.cmdr canvas.dfMap,#defly.cmdr .dfPv,#defly.cmdr .dfCred{display:none!important}
+#defly .dfCmd{display:none}#defly.cmdr .dfCmd{display:block}#defly.cmdr.intro .dfCmd{display:none}
+#defly .dfCmd canvas{position:absolute}#defly .dfCmd canvas.map{cursor:grab}#defly .dfCmd canvas.gun{cursor:crosshair}
+#defly .dfCmd .self{position:absolute;left:12px;top:12px;z-index:7;background:rgba(10,18,24,.86);border:1px solid rgba(160,200,220,.3);padding:8px 12px;font:600 12px/1.6 ui-monospace,Menlo,monospace;color:#cfe0ea;display:flex;flex-direction:column}
+#defly .dfCmd .self b{color:#80e0ff;font-size:13px;letter-spacing:.08em}
+#defly .dfCmd .tb{position:absolute;right:0;top:0;bottom:0;width:74px;z-index:8;background:#0e171d;border-left:1px solid rgba(160,200,220,.18);display:flex;flex-direction:column;gap:8px;padding:10px 8px}
+#defly .dfCmd .tb button{background:rgba(255,255,255,.04);border:1px solid rgba(160,200,220,.3);color:#cfe0ea;padding:7px 2px;font:600 10px system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:6px}
+#defly .dfCmd .tb button i{font:700 16px ui-monospace,Menlo,monospace;font-style:normal}#defly .dfCmd .tb button.on{border-color:#ff8a65;color:#ff8a65;background:rgba(255,138,101,.08)}
+#defly .dfCmd .win{position:absolute;z-index:7;background:transparent;border:1px solid rgba(207,224,234,.55);padding:0;cursor:pointer}#defly .dfCmd .win:hover{border-color:#ff8a65}
+#defly .dfCmd .win span{position:absolute;left:0;top:0;background:rgba(10,18,24,.85);color:#cfe0ea;font:600 10px ui-monospace,Menlo,monospace;padding:3px 6px;letter-spacing:.06em}
+#defly .dfCmd .coord{position:absolute;left:0;right:74px;bottom:0;height:26px;z-index:8;background:#0e171d;border-top:1px solid rgba(160,200,220,.18);color:#cfe0ea;font:600 11px/26px ui-monospace,Menlo,monospace;padding:0 12px;white-space:nowrap;overflow:hidden}
+#defly .dfCmd .calls{position:absolute;right:86px;top:250px;z-index:9;background:rgba(10,18,24,.94);border:1px solid rgba(160,200,220,.3);padding:8px;display:flex;flex-direction:column;gap:6px;width:200px}
+#defly .dfCmd .calls button,#defly .dfCmd .radial button,#defly .dfCmd .card button{background:#1a2a34;color:#e6f1f7;border:1px solid rgba(160,200,220,.35);padding:7px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;text-align:left;border-radius:4px}
+#defly .dfCmd .calls button:hover,#defly .dfCmd .radial button:hover{border-color:#ff8a65}
+#defly .dfCmd .radial{position:absolute;z-index:9;transform:translate(-50%,-50%);width:150px;height:150px;pointer-events:none}
+#defly .dfCmd .radial button{position:absolute;pointer-events:auto;border-radius:16px;text-align:center;width:72px;padding:6px 0}
+#defly .dfCmd .radial button:nth-child(1){left:39px;top:0}#defly .dfCmd .radial button:nth-child(2){right:-20px;top:60px}#defly .dfCmd .radial button:nth-child(3){left:-20px;top:60px}#defly .dfCmd .radial button:nth-child(4){left:39px;bottom:0;background:#6b1d1d;border-color:#ff8a8a}
+#defly .dfCmd .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;background:rgba(10,18,24,.96);border:1px solid #ffb74d;padding:12px;width:min(460px,70vw)}
+#defly .dfCmd .card img{width:100%;display:block;border:1px solid rgba(255,255,255,.2);min-height:60px;background:#000}#defly .dfCmd .card .ct{color:#e6f1f7;font:600 13px/1.5 system-ui,sans-serif;margin:10px 0}
+#defly .dfCmd .card .cb{display:flex;gap:8px}#defly .dfCmd .card button[data-v=h]{background:#6b1d1d;border-color:#ff8a8a}#defly .dfCmd .card button[data-v=f]{background:#1d4d2a;border-color:#9be79b}
+#defly .dfCmd .fireb{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:8;background:#a1241c;color:#fff;border:2px solid #ffb0a8;font:800 16px ui-monospace,Menlo,monospace;letter-spacing:.2em;padding:12px 34px;border-radius:30px;cursor:pointer}
+#defly .dfPil .task{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;background:rgba(8,20,28,.78);border:1px solid #80e0ff;color:#80e0ff;padding:5px 12px 5px 8px;font:700 12px ui-monospace,Menlo,monospace;pointer-events:none}
+#defly .dfPil .task i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid #80e0ff;display:block}
+#defly .dfPil .call{position:absolute;left:50%;top:130px;transform:translateX(-50%);z-index:7;background:rgba(8,20,28,.9);border-left:4px solid #80e0ff;color:#e6f1f7;padding:8px 14px;font:700 13px system-ui,sans-serif;pointer-events:none;max-width:70vw}
+#defly .dfPil .spot{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:7;background:rgba(8,20,28,.88);border:1px solid #ffd54f;padding:8px;display:flex;gap:6px;align-items:center;color:#ffd54f;font:700 12px system-ui,sans-serif}
+#defly .dfPil .spot button{background:#1a2a34;color:#fff;border:1px solid rgba(255,213,79,.6);padding:8px 10px;font:700 12px system-ui,sans-serif;border-radius:6px}
 #defly .dfMsg{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:rgba(10,12,14,.75);padding:8px 14px;font-size:14px;display:none;pointer-events:none}
 #defly.touch .dfBar{padding:5px;gap:5px}
 #defly.touch .dfBar button{padding:6px 9px;min-height:34px;font-size:12px}
@@ -748,14 +789,15 @@ async function open(o = {}) {
       if (Math.abs(x) > mp.size / 2 - 200 || Math.abs(z) > mp.size / 2 - 200) continue;
       if (deep(x, z, 55) && clear(x, z)) { const yaw = Math.atan2(-(x - x0), -(z - z0)) + Math.PI / 2; return { x, z, yaw, c: Math.cos(yaw), s: Math.sin(yaw) }; } }
     return null; })();
-  let introOn = false, radarOn = false, radarOnT = -99;
+  let introOn = false, radarOn = false, radarOnT = -99, OPR = null;
   const VDECK = 4.2, VL = 36;   // deck height above the sea, half length (73 m ship)
   const visHW = lz => 5.2 * Math.min(1, Math.max(0, (lz + VL) / 24) * .85 + .15);   // half beam, narrowing to the bow (bow = -z)
   const visLocal = (x, z) => { const dx = x - VIS.x, dz = z - VIS.z; return [dx * VIS.c - dz * VIS.s, dx * VIS.s + dz * VIS.c]; };
   const visWorld = (lx, lz) => [VIS.x + lx * VIS.c + lz * VIS.s, VIS.z - lx * VIS.s + lz * VIS.c];
-  let VGRID = null;   // 0.5 m grid of the real model's top surface, in ship coordinates
+  let VGRID = null, VG = null, VFOAM = null, LHL = null; const MOOR = []; const VM = { r: 0, p: 0, h: 0 };   // ship motion at anchor: roll, pitch, heave
+  const visOff = (lx, lz) => VM.h - lz * Math.sin(VM.p) + lx * Math.sin(VM.r);   // 0.5 m grid of the real model's top surface, in ship coordinates
   const visTop = (x, z) => { if (!VIS) return -99; const [lx, lz] = visLocal(x, z);
-    if (VGRID) { const c = Math.floor((lx + VGRID.hx) / .5), r = Math.floor((lz + VGRID.hz) / .5); if (c < 0 || r < 0 || c >= VGRID.nx || r >= VGRID.nz) return -99; return VGRID.h[r * VGRID.nx + c]; }
+    if (VGRID) { const c = Math.floor((lx + VGRID.hx) / .5), r = Math.floor((lz + VGRID.hz) / .5); if (c < 0 || r < 0 || c >= VGRID.nx || r >= VGRID.nz) return -99; const hv = VGRID.h[r * VGRID.nx + c]; return hv > -50 ? hv + visOff(lx, lz) : hv; }
     if (lz < -VL || lz > VL || Math.abs(lx) > visHW(lz)) return -99;
     if (lz > -6 && lz < 4 && Math.abs(lx) < 2.6) return 15; if (lz > -14 && lz < 14 && Math.abs(lx) < 4.6) return 9.6; return VDECK; };
   const groundAt = (x, z) => Math.max(0, heightAt(x, z), visTop(x, z));
@@ -768,12 +810,13 @@ async function open(o = {}) {
   // ---------- renderer, scene, cameras ----------
   renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   // resolution adapts to the graphics card: it drops when frames get slow and climbs back when there is headroom
-  const PR_MAX = Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5); let prNow = Math.min(PR_MAX, 1.25), ftAvg = 1 / 60, prT = 0;
+  let QSET = 'auto'; try { QSET = localStorage.getItem('deQ') || 'auto'; } catch (e) { }
+  const PR_MAX = Math.min(devicePixelRatio || 1, QSET === 'low' ? .75 : QSET === 'med' ? 1 : touch ? 1.25 : 1.5); let prNow = Math.min(PR_MAX, 1.25), ftAvg = 1 / 60, prT = 0;
   renderer.setPixelRatio(prNow);
   renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .93;
   const scene = new T3.Scene();
   // computers get the expensive look: water reflections, sun shadows, glow and light rays. Phones keep the light version.
-  const HQ = !touch && renderer.capabilities.isWebGL2;
+  const HQ = renderer.capabilities.isWebGL2 && (QSET === 'high' || (QSET === 'auto' && !touch));
   if (HQ) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; }
   const FOG_EO = new T3.Fog(0xb88158, 380, 6000);
   const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
@@ -843,13 +886,13 @@ async function open(o = {}) {
     fragmentShader: `uniform vec3 uSun;uniform float uNight,uTime,uDay;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
-      float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.004,-t*.004);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}
+      float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.009,-t*.006);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}
       void main(){float h=max(vD.y,0.);float w=pow(max(dot(normalize(vD.xz+1e-4),normalize(uSun.xz)),0.),2.);
       vec3 hz=mix(vec3(.80,.56,.38),vec3(1.,.70,.42),w),zn=vec3(.30,.27,.30);
       vec3 c=mix(hz,zn,pow(h,.42));float s=max(dot(vD,uSun),0.);c+=vec3(1.,.55,.22)*(pow(s,5.)*.45+pow(s,90.)*.7)+vec3(1.,.85,.6)*pow(s,900.)*6.;if(vD.y<0.)c=hz*.8;
       {vec3 d=normalize(vD);float cl=cloud(d,uTime),th=cloud(d+vec3(uSun.x,0.,uSun.z)*.012,uTime);float sd=pow(max(dot(normalize(d.xz+1e-4),normalize(uSun.xz)),0.),2.);
        vec3 lit=mix(vec3(.95,.62,.45),vec3(1.,.72,.42),sd)*(1.15-th*.55)+vec3(1.,.6,.3)*pow(max(dot(d,uSun),0.),6.)*(1.-th)*1.4;vec3 dark=vec3(.42,.32,.32);
-       c=mix(c,mix(dark,lit,.35+.65*(1.-th)),cl*.92);
+       c=mix(c,mix(dark,lit,.35+.65*(1.-th)),cl*.92);c+=vec3(1.,.48,.40)*cl*(1.-cl)*1.7*(.25+.75*sd)*(1.-uDay)*(1.-uNight);
        if(uDay>0.){vec3 dz=mix(vec3(.74,.83,.92),vec3(.28,.46,.76),pow(h,.55))+vec3(1.,.95,.85)*(pow(s,8.)*.22+pow(s,900.)*6.);if(vD.y<0.)dz=vec3(.62,.69,.76);
         dz=mix(dz,mix(vec3(.58,.62,.68),vec3(1.,1.,.97),.35+.65*(1.-th)),cl*.9);c=mix(c,dz,uDay);}}
       c=mix(c,vec3(.06,.085,.14)+vec3(.1,.12,.16)*pow(1.-h,6.),uNight);gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),1.);
@@ -860,19 +903,19 @@ async function open(o = {}) {
     fragmentShader: PAL + `uniform float uTime;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
-      float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.004,-t*.004);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}void main(){float t=mix(.2,.03,pow(max(vD.y,0.),.4));t=mix(t,.17,cloud(normalize(vD),uTime));t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.03;gl_FragColor=vec4(pal(agc(t)),1.);}` });
+      float cloud(vec3 d,float t){if(d.y<.015)return 0.;vec2 u=d.xz/(d.y+.08)*1.1+vec2(t*.009,-t*.006);float n=fbm(u)*.75+fbm(u*3.1+4.)*.25;return smoothstep(.46,.72,n)*smoothstep(.01,.08,d.y);}void main(){float t=mix(.2,.03,pow(max(vD.y,0.),.4));t=mix(t,.17,cloud(normalize(vD),uTime));t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.03;gl_FragColor=vec4(pal(agc(t)),1.);}` });
   const sky = dual(new T3.Mesh(new T3.SphereGeometry(10000, 32, 16), skyEO), skyEO, skyIR); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
   // cloud shadows drifting over the ground, and a thin haze lying low over the sea
   const ATMO = `uniform float uTime,uNight,uDay;uniform vec2 uWind;
     float ah(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float avn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ah(i),ah(i+vec2(1,0)),f.x),mix(ah(i+vec2(0,1)),ah(i+1.),f.x),f.y);}
-    float cshade(vec2 p){vec2 u=p*.0011-uWind*uTime*.0018;float n=avn(u)*.62+avn(u*2.3+5.)*.38;return 1.-.36*smoothstep(.5,.7,n)*(1.-uNight);}
+    float cshade(vec2 p){vec2 u=p*.0011-uWind*uTime*.0042;float n=avn(u)*.62+avn(u*2.3+5.)*.38;return 1.-.36*smoothstep(.5,.7,n)*(1.-uNight);}
     float hazeK(vec3 wp){float d=length(wp-cameraPosition);return (1.-exp(-d*.00042))*exp(-max(wp.y,0.)*.045)*.5;}`;
   const atmoU = sh => { sh.uniforms.uTime = U.uTime; sh.uniforms.uNight = uNight; sh.uniforms.uDay = uDay; sh.uniforms.uWind = uWind; };
   const atmoEnd = `#include <fog_fragment>
       #ifdef USE_FOG
-      gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hazeK(vWp));
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,vec3(.56,.64,.74),uDay*.55),min(1.,hazeK(vWp)*1.3));
       #endif`;
 
   // ---------- terrain ----------
@@ -897,9 +940,9 @@ async function open(o = {}) {
       { vec2 q=vWp.xz;float dC=length(vWp-cameraPosition),fN=smoothstep(900.,250.,dC),fF=smoothstep(260.,70.,dC);float n1=tfb(q*.09),n2=mix(.5,tfb(q*.6),fN),n3=mix(.5,tvn(q*2.7),fF);
         diffuseColor.rgb*=.78+.42*n1*(.7+.6*n2);
         float slope=1.-clamp(vWn.y,0.,1.);
-        float shore=(1.-smoothstep(.4,2.6+2.2*n1,vWp.y))*smoothstep(-.6,.15,vWp.y);
+        float shore=(1.-smoothstep(.4,3.4+3.2*n1,vWp.y))*smoothstep(-.6,.15,vWp.y);
         float rock=clamp(max(shore,smoothstep(.22,.42,slope+n2*.15)),0.,1.);
-        vec3 gran=mix(vec3(.40,.35,.34),vec3(.56,.49,.47),n2)*(.8+.35*n3);
+        vec3 gran=mix(vec3(.43,.41,.41),vec3(.63,.58,.56),n2)*(.8+.35*n3);gran=mix(gran,vec3(.31,.32,.25),smoothstep(.6,.7,tvn(q*1.3+n1*2.))*.45*fN);
         float crack=smoothstep(.035,0.,abs(tvn(q*.35+n2*1.6)-.5))*.55*fN;gran*=1.-crack;
         gran=mix(gran,vec3(.16,.15,.13),smoothstep(.3,-.1,vWp.y)*.8);
         diffuseColor.rgb=mix(diffuseColor.rgb,gran,rock*.85); diffuseColor.rgb*=cshade(vWp.xz); diffuseColor.rgb*=mix(vec3(1.),vec3(.84,.97,1.1),uDay); }`);
@@ -1024,8 +1067,9 @@ async function open(o = {}) {
   const W1 = '#ffffff', W2 = '#e6eadf', W3 = '#d8dccf', W4 = '#f2efe4';
   mkTrees(crossG(.78, 1.04, 0), sp, [W1, W2, W3, W4], .17, spruceT);
   mkTrees(coreG(.16, .7, .22), sp, ['#14241a', '#18291c'], .17);
-  mkTrees(crossG(.84, .98, 0), lf, [W1, W2, W3, W4], .19, leafT);
+  mkTrees(crossG(.84, .98, 0), lf, [W1, W2, W3, W4, '#f4fbdc'], .19, leafT);
   mkTrees(coreG(.2, .45, .4), lf, ['#26361b', '#2c3d20'], .19);
+  { const bt = new T3.CylinderGeometry(.016, .024, .5, 6); bt.translate(0, .25, 0); mkTrees(bt, lf.filter((v, i) => i % 3 === 0), ['#ece9e1', '#dedad0', '#e6e2d8'], .2); }
 
   // ---------- houses (one merged mesh with vertex colours and temperatures) ----------
   {
@@ -1090,21 +1134,19 @@ async function open(o = {}) {
   if (usvM) { const g = new T3.Group(); useModel(usvM, g, .62); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g).visible = true; wake(g, 2.6, 34, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
     if (mp.routes[0]) addTarget(g, 'Fast USV', mp.routes[0], 12, 0, 'boat'); }
   else { const g = new T3.Group(); part(hull(2.5, .9, 7.5, 2.2), '#3a3d42', .42, [0, .2, 0], g); part(new T3.BoxGeometry(.9, 1, .8), '#d8d8d4', .5, [0, 1, .4], g);
-    part(new T3.BoxGeometry(.5, .9, .5), '#151515', .97, [0, .7, 3.7], g); person(g, -.4, .6, 1.2, '#2c3e50'); person(g, .45, .6, 1.4, '#7a2e2e'); wake(g, 3.5, 40, 3.6); navLights(g, 1.15, -1.8, 1.0, 2.3, 2.8);
+    part(new T3.BoxGeometry(.5, .9, .5), '#151515', .97, [0, .7, 3.7], g); wake(g, 3.5, 40, 3.6); navLights(g, 1.15, -1.8, 1.0, 2.3, 2.8);
     if (mp.routes[0]) addTarget(g, 'Fast USV', mp.routes[0], 12, 0, 'boat'); }
   // USV on patrol (SeaBaby, uncrewed)
   if (usvM) { const g = new T3.Group(); useModel(usvM, g, .62); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.6, 30, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
     if (mp.routes[1]) addTarget(g, 'USV', mp.routes[1], 8, 900, 'boat'); }
   else { const g = new T3.Group(); part(hull(4, 1.8, 16, 4.5), '#5d6467', .44, [0, .5, 0], g); part(new T3.BoxGeometry(3.2, 2.2, 5.5), '#6c7477', .5, [0, 2.4, 1], g);
     part(new T3.BoxGeometry(3.25, .7, 1), '#1b2226', .45, [0, 2.9, -1.8], g); part(new T3.CylinderGeometry(.08, .08, 3, 5), '#333', .5, [0, 5, 1.5], g);
-    part(new T3.BoxGeometry(2.6, .8, .6), '#222', .99, [0, .5, 8], g); person(g, 1, 1.4, -4, '#3b4a3a'); person(g, -1.1, 1.4, 5, '#3b4a3a'); wake(g, 6, 70, 7.8); navLights(g, 1.9, -4, 2.2, 6.6, 1.5);
+    part(new T3.BoxGeometry(2.6, .8, .6), '#222', .99, [0, .5, 8], g); wake(g, 6, 70, 7.8); navLights(g, 1.9, -4, 2.2, 6.6, 1.5);
     if (mp.routes[1]) addTarget(g, 'USV', mp.routes[1], 8, 900, 'boat'); }
-  // sailing boat
-  { const g = new T3.Group(); part(hull(3, 1.1, 10, 3.2), '#ecebe7', .38, [0, .3, 0], g); part(new T3.BoxGeometry(2, .7, 3), '#d9d6cf', .4, [0, 1.1, .8], g);
-    part(new T3.CylinderGeometry(.07, .09, 14, 6), '#bbb', .3, [0, 7.5, -1], g);
-    const sail = new T3.BufferGeometry(); sail.setAttribute('position', new T3.Float32BufferAttribute([0, 1.8, -1, 0, 14, -1, 0, 1.8, 3.8], 3)); sail.computeVertexNormals();
-    part(sail, '#f4f2ec', .28, [0, 0, 0], g, T3.DoubleSide); person(g, 0, .9, 3.6, '#c9a227'); person(g, .6, .9, 2.4, '#1f4e79'); navLights(g, 1.35, -3.4, 1.1, 14.6, -1);
-    if (mp.routes[2]) addTarget(g, 'Sailing boat', mp.routes[2], 3.2, 300, 'boat'); }
+  // slow USV (SeaBaby) on the third route
+  { const g = new T3.Group(); if (usvM) useModel(usvM, g, .6); else part(hull(1.84, .9, 5.5, 1.6), '#3a3d42', .6, [0, .2, 0], g);
+    part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.4, 20, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
+    if (mp.routes[2]) addTarget(g, 'Slow USV', mp.routes[2], 3.2, 300, 'boat'); }
   // people walking near the village
   const coats = ['#8e2b20', '#1f4e79', '#c9a227', '#2f4f2f', '#5b5b5b', '#e0e0e0'];
   mp.people.forEach((loop, i) => { const g = new T3.Group(); person(g, 0, 0, 0, coats[i % coats.length]); addTarget(g, 'Person', loop, 1.2 + (i % 3) * .2, i * 7, 'person'); });
@@ -1125,13 +1167,74 @@ async function open(o = {}) {
   // a boat drifting with its engine off (no wake, cold engine)
   if (mp.routes[1]) { const r1 = mp.routes[1]; let bp = r1[0], bd2 = 1e9; for (const q of r1) { const d = Math.hypot(q[0] - mp.start[0], q[1] - mp.start[1]); if (d > 200 && d < bd2) { bd2 = d; bp = q; } }
     const loop = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; loop.push([bp[0] + Math.cos(a) * 22, bp[1] + Math.sin(a) * 22]); }
-    const g = new T3.Group(); part(hull(2.2, .8, 6, 1.8), '#e8e6e1', .36, [0, .15, 0], g); part(new T3.BoxGeometry(1.4, .7, 1.6), '#cfcbc3', .38, [0, .7, .6], g); part(new T3.BoxGeometry(.45, .8, .45), '#222', .42, [0, .5, 2.9], g);
-    person(g, -.3, .5, 1.4, '#8e2b20'); person(g, .4, .5, 2, '#2f4f6f'); navLights(g, 1, -1.5, .9, 1.9, 2.6); addTarget(g, 'Drifting boat', loop, .35, 0, 'boat'); }
+    const g = new T3.Group(); if (usvM) useModel(usvM, g, .42); else part(hull(1.84, .9, 5.5, 1.6), '#3a3d42', .42, [0, .2, 0], g);
+    navLights(g, .8, -2.4, .9, 1.3, 2.7); addTarget(g, 'Drifting USV', loop, .35, 0, 'boat'); }
+  // fishing boats: friendly radar contacts working slow loops in open water
+  const fishingBoat = ([hc, wc]) => { const g = new T3.Group();
+    part(hull(4.2, 2.4, 13, 4), hc, .4, [0, -.2, 0], g);
+    part(new T3.BoxGeometry(4.0, .45, 7.8), '#7a7d80', .4, [0, 1.2, 2.3], g);                                   // working deck bulwark
+    part(new T3.BoxGeometry(2.8, 2.2, 3.2), wc, .45, [0, 2.1, -1.6], g);                                         // wheelhouse
+    part(new T3.BoxGeometry(2.86, .62, 3.26), '#1b2228', .42, [0, 2.65, -1.6], g);                               // windows
+    part(new T3.BoxGeometry(3.1, .16, 3.5), '#d7d7d2', .42, [0, 3.28, -1.6], g);                                 // roof
+    part(new T3.CylinderGeometry(.24, .28, 1.3, 10), '#2a2a2a', .93, [.95, 3.95, -.6], g);                      // funnel, hot in thermal
+    part(new T3.BoxGeometry(1.2, .12, .3), '#e8e8e8', .4, [0, 3.7, -2], g);                                      // radar scanner
+    part(new T3.CylinderGeometry(.09, .11, 7, 8), '#d9d4c8', .36, [0, 4.6, -4.3], g);                            // mast
+    part(new T3.BoxGeometry(2.6, .1, .1), '#d9d4c8', .36, [0, 6.8, -4.3], g);
+    for (const x of [-1.7, 1.7]) part(new T3.CylinderGeometry(.11, .13, 4.4, 8), '#e1a32c', .36, [x, 3.1, 5.7], g);   // stern gantry
+    part(new T3.BoxGeometry(3.6, .2, .2), '#e1a32c', .36, [0, 5.25, 5.7], g);
+    part(new T3.CylinderGeometry(.7, .7, 2.6, 16).rotateZ(Math.PI / 2), '#2e5a3c', .38, [0, 2.0, 3.6], g);    // net drum
+    for (const [x, z] of [[-1.9, 1.2], [1.9, 2.6], [-1.9, 4.2], [1.9, .2]]) part(new T3.SphereGeometry(.28, 10, 8), '#ff7a1a', .37, [x, 1.5, z], g);   // fenders
+    wake(g, 3, 26, 6.4); navLights(g, 1.45, -1.6, 3.4, 7.2, 5.8); return g; };
+  { const deepPt = (x, z, r) => { if (heightAt(x, z) > -3) return false; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (heightAt(x + Math.cos(a) * r, z + Math.sin(a) * r) > -2) return false; } return true; };
+    const C0 = VIS ? [VIS.x, VIS.z] : mp.start, cols = [['#f1f1ec', '#1f4e79'], ['#b8312a', '#f4f1ea'], ['#2c5f8e', '#f1efe8']], spots = [];
+    for (let k = 0; k < 600 && spots.length < 3; k++) { const a = k * 2.399, r = 520 + (k % 11) * 95, cx = C0[0] + Math.cos(a) * r, cz = C0[1] + Math.sin(a) * r, R = 75 + spots.length * 20;
+      if (Math.abs(cx) > mp.size / 2 - 300 || Math.abs(cz) > mp.size / 2 - 300 || !deepPt(cx, cz, R * 1.4 + 30)) continue;
+      if (spots.some(s => Math.hypot(s[0] - cx, s[1] - cz) < 600)) continue; spots.push([cx, cz, R]); }
+    spots.forEach(([cx, cz, R], i) => { const loop = []; for (let j = 0; j < 36; j++) { const b = j / 36 * Math.PI * 2 * (i % 2 ? -1 : 1); loop.push([cx + Math.cos(b) * R * 1.4, cz + Math.sin(b) * R]); }
+      const tg = addTarget(fishingBoat(cols[i % 3]), 'Fishing boat', loop, 2.2 + i * .5, i * 150, 'boat'); tg.fish = true; }); }
+  // harbour life: jetties with moored boats and red boathouses along the shore, and a lighthouse on a skerry
+  const HD = { nb: 0, near: 0, shal: 0 }; root._hd = HD;
+  { const C0 = VIS ? [VIS.x, VIS.z] : mp.start, done = [];
+    const B = (mp.buildings || []).slice().sort((a, b) => Math.hypot(a[0] - C0[0], a[1] - C0[1]) - Math.hypot(b[0] - C0[0], b[1] - C0[1]));
+    for (const b of B) { if (done.length >= 8 || Math.hypot(b[0] - C0[0], b[1] - C0[1]) > 1800) break;
+      let best = null; for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a);
+        for (let s = 6; s < 70; s += 2) { const x = b[0] + dx * s, z = b[1] + dz * s; if (heightAt(x, z) < .2) { if (!best || s < best.s) best = { s, x, z, dx, dz }; break; } } }
+      if (!best) { HD.nb++; continue; } if (done.some(q => Math.hypot(q[0] - best.x, q[1] - best.z) < 140)) { HD.near++; continue; } if (heightAt(best.x + best.dx * 14, best.z + best.dz * 14) > -.3) { HD.shal++; continue; }
+      if (VIS && Math.hypot(best.x - VIS.x, best.z - VIS.z) < 120) continue;
+      done.push([best.x, best.z]); const yaw = Math.atan2(best.dx, best.dz), Y = new T3.Vector3(0, 1, 0);
+      const J = new T3.Group(); J.position.set(best.x, 0, best.z); J.rotation.y = yaw; scene.add(J);
+      part(new T3.BoxGeometry(1.8, .18, 16), '#6e5a44', .3, [0, .75, 7], J);
+      for (let zz = 0; zz <= 14; zz += 3.5) for (const xx of [-.8, .8]) part(new T3.CylinderGeometry(.1, .1, 2.4, 6), '#4a3c2e', .28, [xx, -.3, zz + .5], J);
+      const bx = best.x - best.dx * 6, bz = best.z - best.dz * 6, bh = new T3.Group(); bh.position.set(bx, heightAt(bx, bz) - .2, bz); bh.rotation.y = yaw; scene.add(bh);
+      part(new T3.BoxGeometry(4.2, 3, 6), '#9e2a1e', .33, [0, 1.5, 0], bh);
+      { const rf = new T3.CylinderGeometry(.01, 3.1, 1.7, 4, 1); rf.rotateY(Math.PI / 4); rf.scale(1, 1, 1.45); part(rf, '#2b2b2e', .3, [0, 3.85, 0], bh); }
+      part(new T3.BoxGeometry(2.4, 2.2, .1), '#f1ede4', .33, [0, 1.2, 3.02], bh);
+      const bt = new T3.Group(), side = done.length % 2 ? 1 : -1;
+      part(hull(1.9, .9, 5.6, 1.7), ['#f4f2ec', '#2f5d8c', '#e8e4d8'][done.length % 3], .36, [0, .05, 0], bt);
+      part(new T3.BoxGeometry(1.1, .7, 1.2), '#ddd8cc', .38, [0, .85, .4], bt); part(new T3.BoxGeometry(1.15, .35, .08), '#203040', .38, [0, 1.1, -.2], bt);
+      bt.position.copy(new T3.Vector3(side * 2.1, 0, 11).applyAxisAngle(Y, yaw).add(J.position)); bt.rotation.order = 'YXZ'; bt.rotation.y = yaw + (side > 0 ? 0 : Math.PI); scene.add(bt);
+      MOOR.push({ g: bt, ph: done.length * 1.7 }); }
+    let lh = null, lw = 4; for (let k = 0; k < 1500; k++) { const a = k * 2.399, r = 380 + (k % 40) * 45, x = C0[0] + Math.cos(a) * r, z = C0[1] + Math.sin(a) * r, h0 = heightAt(x, z);
+      if (h0 < 1.5 || h0 > 22 || Math.abs(x) > mp.size / 2 - 200 || Math.abs(z) > mp.size / 2 - 200) continue; let wet = 0;
+      for (let i = 0; i < 12; i++) { const b2 = i / 12 * Math.PI * 2; if (heightAt(x + Math.cos(b2) * 30, z + Math.sin(b2) * 30) < 0) wet++; } if (wet > lw || (wet === lw && lh && h0 > lh[2])) { lw = wet; lh = [x, z, h0]; } }   // the most sea-girt rock we can find
+    if (lh) { const L = new T3.Group(); L.position.set(lh[0], lh[2] - .3, lh[1]); L.scale.setScalar(1.5); scene.add(L); root._lh = lh;
+      part(new T3.CylinderGeometry(1.1, 1.6, 11, 14), '#f3f1ea', .34, [0, 5.5, 0], L); part(new T3.CylinderGeometry(1.16, 1.24, 1.6, 14), '#b3261e', .34, [0, 8.4, 0], L);
+      part(new T3.CylinderGeometry(.85, .85, 1.3, 12), '#2a2d30', .5, [0, 11.65, 0], L); part(new T3.ConeGeometry(1.1, 1, 12), '#b3261e', .36, [0, 12.8, 0], L);
+      LHL = lamp(L, 0xfff1c4, [0, 11.7, 0], 5, true); } }
   // the operator at the take-off spot
   const [sx, sz] = VIS ? visWorld(0, 24) : mp.start;
   if (VIS && visbyM) {   // HMS Visby (K31), the same model as the simulator's ship test
-    const G = new T3.Group(); useModel(visbyM, G, .4); G.position.set(VIS.x, 0, VIS.z); G.rotation.y = VIS.yaw; scene.add(G); root._vis = { x: VIS.x, z: VIS.z, yaw: VIS.yaw };
+    const G = new T3.Group(); useModel(visbyM, G, .4); G.position.set(VIS.x, 0, VIS.z); G.rotation.order = 'YXZ'; G.rotation.y = VIS.yaw; VG = G; scene.add(G); root._vis = { x: VIS.x, z: VIS.z, yaw: VIS.yaw };
     lamp(G, 0xfff4d8, [0, 19, -2], .005); lamp(G, 0xfff4d8, [0, 6.6, 35], .004);   // anchor lights
+    { const fm = new T3.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { uTime: U.uTime, uSlap: { value: 0 }, uNight },
+        vertexShader: `varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader: `uniform float uTime,uSlap,uNight;varying vec2 vP;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+          float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+          void main(){float z=vP.y,hw=6.9*clamp((z+37.)/24.,.12,1.);float dx=abs(vP.x)-hw,dz=max(z-36.4,0.)+max(-37.-z,0.);if(dx<-.3&&dz<=0.)discard;float d=max(dx,0.)+dz;
+          float nn=n(vP*.9+vec2(uTime*.4,-uTime*.3))*.6+n(vP*2.3-uTime*.7)*.4;float f=exp(-d*(1.2-uSlap*.55))*smoothstep(.3,.75,nn+uSlap*.3);
+          gl_FragColor=vec4(vec3(.93,.95,.95)*(1.-.65*uNight),f*.75);}` });
+      const fg = dual(new T3.Mesh(new T3.PlaneGeometry(26, 86).rotateX(-Math.PI / 2), fm), fm, new T3.MeshBasicMaterial({ visible: false })); fg.renderOrder = 2; fg.frustumCulled = false;
+      fg.position.set(VIS.x, .13, VIS.z); fg.rotation.y = VIS.yaw; scene.add(fg); VFOAM = fm.uniforms; }
     // landing surface: highest point of the model in each 0.5 m cell (triangles sampled finely so flat decks are covered)
     { const hx = 8.5, hz = 37, nx = Math.ceil(hx * 4), nz = Math.ceil(hz * 4), h = new Float32Array(nx * nz).fill(-99), A = new T3.Vector3(), B = new T3.Vector3(), C = new T3.Vector3(), P = new T3.Vector3();
       const put = v => { const c = Math.floor((v.x + hx) / .5), r = Math.floor((v.z + hz) / .5); if (c >= 0 && r >= 0 && c < nx && r < nz && v.y > -1) { const i = r * nx + c; if (v.y > h[i]) h[i] = v.y; } };
@@ -1156,23 +1259,26 @@ async function open(o = {}) {
     lamp(G, 0xfff4d8, [0, 16, -1], .005); lamp(G, 0xfff4d8, [0, VDECK + 1, VL - 1], .004);   // anchor lights
     G.position.set(VIS.x, 0, VIS.z); G.rotation.y = VIS.yaw; scene.add(G); root._vis = { x: VIS.x, z: VIS.z, yaw: VIS.yaw };
   }
-  { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); { const [ox, oz] = VIS ? visWorld(3, 27) : [sx + 3, sz + 4]; g.position.set(ox, groundAt(ox, oz), oz); }; scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
+  { const g = new T3.Group(); person(g, 0, 0, 0, '#4a4f3a'); { const [ox, oz] = VIS ? visWorld(3, 27) : [sx + 3, sz + 4]; g.position.set(ox, groundAt(ox, oz), oz); g.userData.y0 = g.position.y; if (VIS) OPR = g; }; scene.add(g); const t = { g, name: 'Operator', route: null, kind: 'person', box: new T3.Box3().setFromObject(g) }; t.box.translate(g.position.clone().negate()); g.userData.target = t; targets.push(t); }
   // ---- life on the water: spreading boat wakes, gulls, warm footprints (thermal) ----
   const TRN = 40, TRAGE = 11, hidden = new T3.MeshBasicMaterial({ visible: false });
   const trailMat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { uNight },
     vertexShader: `attribute vec2 sa;varying vec2 vS;void main(){vS=sa;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `uniform float uNight;varying vec2 vS;void main(){float s=abs(vS.x),e=smoothstep(.86,.96,s)*(1.-smoothstep(.96,1.,s));
       float a=(e*.75+.05*(1.-s)*(1.-vS.y))*pow(1.-vS.y,1.8)*.38;gl_FragColor=vec4(vec3(.86,.88,.88)*(1.-.6*uNight),a);}` });
+  const trailIR = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { ...U },
+    vertexShader: `attribute vec2 sa;varying vec2 vS;void main(){vS=sa;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: PAL + `varying vec2 vS;void main(){float s=abs(vS.x),a=(1.-s*s)*pow(1.-vS.y,1.5)*.75;gl_FragColor=vec4(pal(agc(mix(.24,.40,1.-vS.y))),a);}` });
   const trails = [];
   const mkTrail = (t, w) => { const g = new T3.BufferGeometry(), P = new Float32Array(TRN * 2 * 3), A = new Float32Array(TRN * 2 * 2), I = [];
     for (let i = 0; i < TRN - 1; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     g.setAttribute('position', new T3.BufferAttribute(P, 3)); g.setAttribute('sa', new T3.BufferAttribute(A, 2)); g.setIndex(I);
-    const m = dual(new T3.Mesh(g, trailMat), trailMat, hidden); m.frustumCulled = false; m.renderOrder = 2; scene.add(m); trails.push({ t, w, m, pts: [], acc: 0 }); };
+    const m = dual(new T3.Mesh(g, trailMat), trailMat, trailIR); m.frustumCulled = false; m.renderOrder = 2; scene.add(m); trails.push({ t, w, m, pts: [], acc: 0 }); };
   // gulls: small flocks circling over the water, one follows the patrol boat
-  const GN = 9, gullG = new T3.BufferGeometry(), gullP = new Float32Array(GN * 6 * 3);
+  const GN = 12, gullG = new T3.BufferGeometry(), gullP = new Float32Array(GN * 6 * 3);
   gullG.setAttribute('position', new T3.BufferAttribute(gullP, 3)); gullG.setAttribute('normal', new T3.BufferAttribute(new Float32Array(GN * 6 * 3).map((v, i) => i % 3 === 1 ? 1 : 0), 3)); gullG.setAttribute('uv', new T3.BufferAttribute(new Float32Array(GN * 6 * 2), 2));
   const gullEO = new T3.MeshBasicMaterial({ color: 0x9c968c, side: T3.DoubleSide }), gulls = dual(new T3.Mesh(gullG, gullEO), gullEO, irMat(.5, { side: T3.DoubleSide })); gulls.frustumCulled = false; scene.add(gulls);
-  const gullS = []; for (let i = 0; i < GN; i++) gullS.push({ f: i < 4 ? 0 : i < 7 ? 1 : 2, r: 18 + (i * 37) % 40, h: 14 + (i * 23) % 26, w: (.18 + (i % 3) * .05) * (i % 2 ? 1 : -1), a: i * 1.7, fl: 3 + (i % 4) * .4, ph: i * 2.1 });
+  const gullS = []; for (let i = 0; i < GN; i++) gullS.push({ f: i < 6 ? 0 : i < 9 ? 1 : 2, r: 18 + (i * 37) % 40, h: 14 + (i * 23) % 26, w: (.18 + (i % 3) * .05) * (i % 2 ? 1 : -1), a: i * 1.7, fl: 3 + (i % 4) * .4, ph: i * 2.1 });
   // footprints: warm marks where people walked, only visible in thermal, cooling over about a minute
   const FPN = 80, fpTemp = new Float32Array(FPN).fill(0), fpAge = new Float32Array(FPN).fill(999);
   const fpG = new T3.CircleGeometry(.28, 8).rotateX(-Math.PI / 2); fpG.setAttribute('temp', new T3.InstancedBufferAttribute(fpTemp, 1));
@@ -1188,7 +1294,7 @@ async function open(o = {}) {
         const ag = i === 0 ? 0 : Math.min(1, (tAll - q.t) / TRAGE), hw = Math.min(8, tr.w * .5 + (tAll - q.t) * sp * .22), x = i === 0 ? p.x : q.x, z = i === 0 ? p.z : q.z;
         P.set([x + q.nx * hw, .12, z + q.nz * hw, x - q.nx * hw, .12, z - q.nz * hw], i * 6); A.set([1, i >= tr.pts.length ? 1 : ag, -1, i >= tr.pts.length ? 1 : ag], i * 4); }
       tr.m.geometry.attributes.position.needsUpdate = true; tr.m.geometry.attributes.sa.needsUpdate = true; }
-    const pb = targets.find(x => x.name === 'USV'), C = [[mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], [st.x + 260, st.z - 220]];
+    const pb = targets.find(x => x.name === 'USV'), C = [VIS ? [VIS.x + 6, VIS.z - 4] : [mp.start[0] + 120, mp.start[1] - 160], pb ? [pb.g.position.x, pb.g.position.z] : [mp.start[0], mp.start[1]], [st.x + 260, st.z - 220]];
     gullS.forEach((s, i) => { s.a += s.w * dt; const c = C[s.f], x = c[0] + Math.cos(s.a) * s.r, z = c[1] + Math.sin(s.a) * s.r, y = Math.max(groundAt(x, z), 0) + s.h + Math.sin(tAll * .4 + s.ph) * 2;
       const fx = -Math.sin(s.a) * Math.sign(s.w), fz = Math.cos(s.a) * Math.sign(s.w), rx = -fz, rz = fx, glide = Math.sin(tAll * .23 + s.ph) > .3 ? .15 : 1, wy = Math.sin(tAll * s.fl * 6.28 + s.ph) * .32 * glide, bank = s.w > 0 ? .12 : -.12;
       const b0 = [x + fx * .25, y, z + fz * .25], b1 = [x - fx * .3, y, z - fz * .3];
@@ -1219,14 +1325,20 @@ async function open(o = {}) {
   const smokeMat = new T3.SpriteMaterial({ map: glowTex, color: 0x2a2622, depthWrite: false, transparent: true, opacity: .8 });
   const fx = [];
   const explode = (x, y, z, onWater) => { const fl = new T3.Sprite(fireMat.clone()); fl.position.set(x, y + 2, z); scene.add(fl); fx.push({ o: fl, t: 0, life: .9, k: 'fire' });
-    for (let i = 0; i < 7; i++) { const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(x + (Math.random() - .5) * 6, y + 2 + Math.random() * 3, z + (Math.random() - .5) * 6); scene.add(sm); fx.push({ o: sm, t: -i * .08, life: 7 + Math.random() * 3, k: 'smoke', vy: 1.5 + Math.random() * 2 }); }
+    { const f2 = new T3.Sprite(fireMat.clone()); f2.material.color.set(0xfff0c0); f2.position.set(x, y + 1.5, z); scene.add(f2); fx.push({ o: f2, t: 0, life: .22, k: 'fire', big: 1 }); }
+    for (let i = 0; i < 16; i++) { const s = new T3.Sprite(fireMat.clone()); s.position.set(x, y + 1.5, z); scene.add(s); const a = Math.random() * Math.PI * 2, up = 6 + Math.random() * 14, out = 4 + Math.random() * 10;
+      fx.push({ o: s, t: 0, life: 1 + Math.random() * 1.2, k: 'spark', v: new T3.Vector3(Math.cos(a) * out, up, Math.sin(a) * out) }); }
+    if (onWater) { const rm = new T3.MeshBasicMaterial({ color: 0xeef3f4, transparent: true, depthWrite: false, opacity: .7, side: T3.DoubleSide }), ring = new T3.Mesh(new T3.RingGeometry(.85, 1, 48).rotateX(-Math.PI / 2), rm); ring.position.set(x, .2, z); scene.add(ring); fx.push({ o: ring, t: 0, life: 2.8, k: 'ring' }); }
+    for (let i = 0; i < 7; i++) { const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(x + (Math.random() - .5) * 6, y + 2 + Math.random() * 3, z + (Math.random() - .5) * 6); scene.add(sm); fx.push({ o: sm, t: -i * .08, life: 9 + Math.random() * 4, k: 'smoke', vy: 1.5 + Math.random() * 2 }); }
     if (onWater) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 4, z); scene.add(sp); fx.push({ o: sp, t: 0, life: 1.6, k: 'splash' }); }
     if (AC) { try { const n = AC.createBufferSource(), b2 = AC.createBuffer(1, AC.sampleRate * 1.6, AC.sampleRate), dd = b2.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 3);
       n.buffer = b2; const lp2 = AC.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 300; const g2 = AC.createGain(); const dist = Math.hypot(x - st.x, z - st.z, y - st.y); g2.gain.value = Math.min(1.2, 60 / (dist + 20)); n.connect(lp2); lp2.connect(g2); g2.connect(AC.destination); n.start(AC.currentTime + Math.min(1.5, dist / 340)); } catch (e) { } } };
-  const fxTick = dt => { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t < 0) { f.o.visible = false; continue; } f.o.visible = !modeIR || f.k === 'fire'; const k = f.t / f.life;
+  const fxTick = dt => { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t < 0) { f.o.visible = false; continue; } f.o.visible = !modeIR || f.k === 'fire' || f.k === 'spark'; const k = f.t / f.life;
       if (k >= 1) { scene.remove(f.o); f.o.material.dispose(); fx.splice(i, 1); continue; }
-      if (f.k === 'fire') { f.o.scale.setScalar(4 + 26 * Math.sqrt(k)); f.o.material.opacity = 1 - k; }
-      else if (f.k === 'smoke') { f.o.position.y += f.vy * dt; f.o.scale.setScalar(5 + 22 * k); f.o.material.opacity = .75 * (1 - k); }
+      if (f.k === 'fire') { f.o.scale.setScalar(f.big ? 14 + 16 * k : 4 + 26 * Math.sqrt(k)); f.o.material.opacity = 1 - k; }
+      else if (f.k === 'spark') { f.v.y -= 9.8 * dt; f.o.position.addScaledVector(f.v, dt); f.o.scale.setScalar(.25 + 1.1 * (1 - k)); f.o.material.opacity = 1 - k; if (f.o.position.y < groundAt(f.o.position.x, f.o.position.z)) f.t = f.life; }
+      else if (f.k === 'ring') { const r = 1 + 26 * Math.sqrt(k); f.o.scale.set(r, 1, r); f.o.material.opacity = .7 * (1 - k); }
+      else if (f.k === 'smoke') { f.o.position.y += f.vy * dt * (1 - k * .6); f.o.position.x += WIND_DIR.x * WIND * .7 * dt * k * 2; f.o.position.z += WIND_DIR.y * WIND * .7 * dt * k * 2; f.o.scale.setScalar(5 + 26 * k); f.o.material.opacity = .75 * (1 - k); }
       else { f.o.scale.set(6 + 6 * k, 14 * Math.sin(Math.PI * Math.min(1, k * 1.3)) + 1, 1); f.o.position.y = f.o.scale.y / 2; f.o.material.opacity = .9 * (1 - k); } }
     for (const e of enemies) if (e.dead) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > .6 && e.burnT < 40) { e.burnT -= .6; const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(e.x + (Math.random() - .5) * 2, heightAt(e.x, e.z) + 3, e.z + (Math.random() - .5) * 2); scene.add(sm); fx.push({ o: sm, t: 0, life: 6, k: 'smoke', vy: 3 }); } } };
   const bombG = new T3.CylinderGeometry(.09, .12, .7, 8).rotateX(Math.PI / 2), bombM = new T3.MeshLambertMaterial({ color: 0x3b3f34 });
@@ -1239,7 +1351,7 @@ async function open(o = {}) {
       const p2 = b2.m.position, gh = heightAt(p2.x, p2.z); if (p2.y <= Math.max(0, gh)) { const wet = gh < 0; scene.remove(b2.m); bombs.splice(i, 1); explode(p2.x, Math.max(0, gh), p2.z, wet); exList.push([Math.round(p2.x * 10) / 10, Math.round(Math.max(0, gh) * 10) / 10, Math.round(p2.z * 10) / 10, ++exK, wet ? 1 : 0]); if (exList.length > 6) exList.shift();
         let hit = null; for (const e of enemies) if (!e.dead && Math.hypot(e.x - p2.x, e.z - p2.z) < 7) hit = e;
         if (hit) { killEnemy(hit); score.pts += 500; showScore(score.pts, score.n, score.seen.size); msg('Direct hit! +500', 3000); } else { const nearE = enemies.filter(e => !e.dead).map(e => Math.hypot(e.x - p2.x, e.z - p2.z)).sort((a, c) => a - c)[0]; msg(nearE < 60 ? `Missed by ${Math.round(nearE)} m` : 'Missed', 2200); } } } };
-  for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting boat') mkTrail(tg, tg.name === 'USV' ? 2.2 : tg.name === 'Fast USV' ? 2.4 : 2.2);
+  for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting USV') mkTrail(tg, tg.name === 'USV' ? 2.2 : tg.name === 'Fast USV' ? 2.4 : 2.2);
   const routeLen = r => { if (r._L) return r._L; let L = 0; r._s = [0]; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); r._s.push(L); } return (r._L = L); };
   const routeAt = (r, s) => { const L = routeLen(r); s = ((s % L) + L) % L; let lo = 0, hi = r.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r._s[m] <= s) lo = m; else hi = m; } const a = r[lo], b = r[(lo + 1) % r.length], k = (s - r._s[lo]) / ((r._s[lo + 1] - r._s[lo]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], -(b[1] - a[1]))]; };
 
@@ -1260,7 +1372,11 @@ async function open(o = {}) {
     const mb = new T3.Box3().setFromObject(model), size = mb.getSize(new T3.Vector3()), k = 1.7 / Math.max(size.x, size.z);
     const discMat = new T3.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: .28, depthWrite: false, side: T3.DoubleSide });
     for (const key in q) { const b = q[key], c = b.getCenter(new T3.Vector3()), s = b.getSize(new T3.Vector3()); const d = new T3.Mesh(new T3.CircleGeometry(Math.max(s.x, s.z) / 2, 28).rotateX(-Math.PI / 2), discMat); d.position.copy(c); model.add(d); discs.push(d); }
-    model.position.y = -mb.min.y; inner.scale.setScalar(k); drone.userData.k = k; drone.userData.h = (mb.max.y - mb.min.y) * k;
+    // pivot: the centre of the four motors, so the drone yaws and tilts about its middle, not about a corner of the model
+    const mc = new T3.Vector3(); let mn = 0; for (const key in q) { mc.add(q[key].getCenter(new T3.Vector3())); mn++; } if (mn) mc.divideScalar(mn);
+    model.position.x = -mc.x; model.position.z = -mc.z; drone.userData.piv = [+(mc.x * k).toFixed(3), +(mc.z * k).toFixed(3), +(((mb.min.x + mb.max.x) / 2) * k).toFixed(3), +(((mb.min.z + mb.max.z) / 2) * k).toFixed(3)];
+    // ...and about the height of the arms, where the weight is, not about the feet
+    model.position.y = -mc.y; inner.scale.setScalar(k); drone.userData.k = k; drone.userData.hc = (mc.y - mb.min.y) * k; drone.userData.h = (mb.max.y - mb.min.y) * k;
     // no lights on the CX10: it flies dark
     model.traverse(n => { if (n.isMesh && n.material && !discs.includes(n)) { const eo = n.material; dual(n, eo, irMat(/WEB_De|Label/.test(eo.name || '') ? .5 : .42)); } });
     discs.forEach(d => dual(d, discMat, new T3.MeshBasicMaterial({ visible: false })));
@@ -1271,21 +1387,21 @@ async function open(o = {}) {
       m2.updateMatrixWorld(true); const q2 = {}, blades = [];
       m2.traverse(n => { const m = /^BLADE_(\w\w)_\d/.exec(n.name || ''); if (m) { const b = new T3.Box3().setFromObject(n); (q2[m[1]] = q2[m[1]] || new T3.Box3()).union(b); blades.push(n); } });
       const rdiscs = []; for (const key in q2) { const b = q2[key], c = b.getCenter(new T3.Vector3()), s = b.getSize(new T3.Vector3()); const d = new T3.Mesh(new T3.CircleGeometry(Math.max(s.x, s.z) / 2, 28).rotateX(-Math.PI / 2), discMat); d.position.copy(c); d.visible = false; m2.add(d); rdiscs.push(d); }
-      m2.position.y = -mb.min.y; inn.scale.setScalar(k);
+      m2.position.set(-mc.x, -mc.y, -mc.z); inn.scale.setScalar(k); const HC = (mc.y - mb.min.y) * k;
       m2.traverse(n => { if (n.isMesh && n.material && !rdiscs.includes(n)) { const eo = n.material; dual(n, eo, irMat(/WEB_De|Label/.test(eo.name || '') ? .5 : .44)); } });
       rdiscs.forEach(d => dual(d, discMat, new T3.MeshBasicMaterial({ visible: false })));
-      const [bx, bz] = visWorld(0, 19.8), base0 = groundAt(bx, bz); g.position.set(bx, base0, bz); g.rotation.y = VIS.yaw; scene.add(g);
+      const [bx, bz] = visWorld(0, 19.8), base0 = groundAt(bx, bz) + HC; g.position.set(bx, base0, bz); g.rotation.y = VIS.yaw; scene.add(g);
       // tether station on deck and the cable
       const [tx, tz] = visWorld(-1.7, 19.8), stn = new T3.Group(); stn.position.set(tx, groundAt(tx, tz), tz); stn.rotation.y = VIS.yaw; scene.add(stn);
       part(new T3.BoxGeometry(.7, .55, .6), '#3b3f42', .55, [0, .275, 0], stn); part(new T3.CylinderGeometry(.16, .16, .5, 14).rotateZ(Math.PI / 2), '#202326', .5, [0, .62, 0], stn);
       const cabEO = new T3.MeshLambertMaterial({ color: 0x1a1a1a }), cab = dual(new T3.Mesh(new T3.BufferGeometry(), cabEO), cabEO, irMat(.5)); cab.frustumCulled = false; scene.add(cab);
       // where the cable meets the drone: the underside of the body, straight below its centre
-      g.updateMatrixWorld(true); let belly = .3; { const rc = new T3.Raycaster(new T3.Vector3(bx, base0 - 1, bz), new T3.Vector3(0, 1, 0), 0, 4), ms = []; m2.traverse(n => { if (n.isMesh && n.visible && !rdiscs.includes(n)) ms.push(n); }); const hit = rc.intersectObjects(ms, false)[0]; if (hit) belly = hit.point.y - base0; }
-      RD = { g, blades, rdiscs, base: base0, alt: 0, spin: false, cab, top: new T3.Vector3(tx, stn.position.y + .78, tz), att: new T3.Vector3(0, belly, 0) }; }
+      g.updateMatrixWorld(true); let belly = .3; { const rc = new T3.Raycaster(new T3.Vector3(bx, base0 - HC - 1, bz), new T3.Vector3(0, 1, 0), 0, 4), ms = []; m2.traverse(n => { if (n.isMesh && n.visible && !rdiscs.includes(n)) ms.push(n); }); const hit = rc.intersectObjects(ms, false)[0]; if (hit) belly = hit.point.y - base0; }
+      RD = { g, blades, rdiscs, base: base0, base0, alt: 0, spin: false, cab, stn, stnY: stn.position.y, top: new T3.Vector3(tx, stn.position.y + .78, tz), topY: stn.position.y + .78, att: new T3.Vector3(0, belly, 0) }; }
   } catch (e) { const b = new T3.Mesh(new T3.BoxGeometry(1.2, .3, 1.2), new T3.MeshLambertMaterial({ color: 0x222222 })); drone.add(b); drone.userData.h = .3; }
 
   // ---------- flight state ----------
-  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: (CAM || touch) ? 'gimbal' : 'chase', phMain: 'gimbal', pcMain: 'chase', slotL: 'map', slotR: 'down', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
+  const st = { x: sx, z: sz, y: groundAt(sx, sz), vx: 0, vy: 0, vz: 0, yaw: 0, landed: true, auto: null, gy: 0, gp: 0, zoom: 1, irPal: -1, main: (CAM || touch) ? 'gimbal' : 'chase', phMain: 'gimbal', pcMain: HOST ? 'dir' : 'chase', slotL: 'map', slotR: 'down', track: null, follow: false, bat: (o.flightMin || 88) * 60, tilt: [0, 0], home: false, zoomT: -9, focT: -9, expo: 1, irT: 0, nucNext: 25, nucUntil: -1 };
   { const b = targets.find(t => t.kind === 'boat' && t.route); if (b) { let best = 1e9, bp = null; for (const p of b.route) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (d < best) { best = d; bp = p; } } if (bp) st.yaw = Math.atan2(bp[0] - st.x, -(bp[1] - st.z)); } }
   root._st = st;
   // ---- acro: rate mode with no self-levelling, flown through a fixed FPV camera on the nose (20° up) ----
@@ -1335,7 +1451,15 @@ async function open(o = {}) {
     const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = .7; const ng = AC.createGain(); ng.gain.value = .55; ns.connect(bp); bp.connect(ng); ng.connect(mg); ns.start();
     const bo = AC.createOscillator(); bo.type = 'sawtooth'; bo.frequency.value = 46; const bl = AC.createBiquadFilter(); bl.type = 'lowpass'; bl.frequency.value = 240; const bg = AC.createGain(); bg.gain.value = 0; bo.connect(bl); bl.connect(bg); bg.connect(master); bo.start();
-    snd = { osc, mg, bg, bo, master }; };
+    snd = { osc, mg, bg, bo, master, nb }; };
+  // short sounds: camera shutter, radar ping, contact identified
+  const sfx = k => { if (!AC || !snd || AC.state !== 'running') return; const t0 = AC.currentTime, out = snd.master;
+    const tone = (f0, f1, a, d, type = 'sine', at = 0) => { const o2 = AC.createOscillator(), g = AC.createGain(); o2.type = type; o2.frequency.setValueAtTime(f0, t0 + at); o2.frequency.exponentialRampToValueAtTime(f1, t0 + at + d); g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(a, t0 + at + .008); g.gain.exponentialRampToValueAtTime(.0005, t0 + at + d); o2.connect(g); g.connect(out); o2.start(t0 + at); o2.stop(t0 + at + d + .05); };
+    const burst = (a, d, f, at = 0) => { const s = AC.createBufferSource(), hp = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = snd.nb; hp.type = 'highpass'; hp.frequency.value = f; g.gain.setValueAtTime(a, t0 + at); g.gain.exponentialRampToValueAtTime(.0005, t0 + at + d); s.connect(hp); hp.connect(g); g.connect(out); s.start(t0 + at, Math.random()); s.stop(t0 + at + d + .02); };
+    if (k === 'shutter') { burst(.9, .035, 2500); burst(.6, .05, 1800, .07); tone(2400, 1800, .08, .03, 'square'); }
+    else if (k === 'ping') { tone(1320, 1180, .22, .55); tone(1320, 1180, .07, .5, 'sine', .28); }
+    else if (k === 'id') { tone(880, 880, .2, .18, 'triangle'); tone(1320, 1320, .2, .3, 'triangle', .13); }
+    else if (k === 'hostile') { tone(520, 500, .22, .2, 'square'); tone(390, 380, .22, .32, 'square', .2); } };
   on(root, 'pointerdown', startSound); on(window, 'keydown', startSound);
   const doFly = () => { if (st.landed || st.y - groundAt(st.x, st.z) < 2) { st.auto = { climb: groundAt(st.x, st.z) + 30 }; st.landed = false; st.started = true; } else st.auto = { land: true }; };
   let netFly = 0, lastFly = 0;
@@ -1364,15 +1488,21 @@ async function open(o = {}) {
   let lastNetD = null, netN = 0;
   const pollNet = now => { if (!NET) return; let g = null; try { g = NET.get(CAM ? 's' : 'c'); } catch (e) { } if (!g || !g.d || g.d === lastNetD) return; lastNetD = g.d;
     const d = Object.assign({}, g.d, { at: now - Math.max(0, Math.min(1000, Date.now() - g.at)) }); if (CAM) netS = d; else netC = d;
-    if (!peerSeen) { pairEl.hidden = true; if (HOST) { $('.dfHelp').hidden = false; st.main = 'chase'; } }
+    if (!peerSeen) { pairEl.hidden = true; if (HOST) { $('.dfHelp').hidden = false; st.main = 'chase'; } if (SHOW) showPaired(); }
     if (!peerSeen || netEl.textContent.indexOf('connected') < 0) { netEl.textContent = CAM ? 'Phone camera · connected to the computer' : 'Phone camera · connected';  } peerSeen = now; };
   const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
   const help = $('.dfHelp'), helpKeys = help.innerHTML;
-  if (HOST) { help.innerHTML = '<h3>Your phone is the controller</h3><p>The computer shows the drone, with the DragonEye picture in the corner. Fly and aim from the phone, held sideways.</p><table>' +
-    '<tr><td>Left stick</td><td>Climb and turn</td></tr><tr><td>Right stick</td><td>Fly forward, back, left, right</td></tr><tr><td>Hold and drag a finger</td><td>Aim the camera: the drone flies towards the crosshair</td></tr>' +
-    '<tr><td>Tap a boat, vehicle or person</td><td>Track it: the camera stays locked on while you fly</td></tr><tr><td>Touch and hold</td><td>Stop tracking</td></tr><tr><td>Zoom slider (right edge)</td><td>Zoom up to 40×</td></tr>' +
-    '<tr><td>White button</td><td>Take a photo: close, centred photos of new targets score most</td></tr><tr><td>Thermal</td><td>White hot, black hot, colour, off</td></tr><tr><td>Recentre</td><td>Camera straight ahead, stops tracking</td></tr></table><button>Start flying</button>'; }
-  on(help, 'click', e => { if (!e.target.closest('button')) return; help.hidden = true; if (AUTH && ms.p === 'none') startLevel(1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
+  if (HOST) { help.innerHTML = '<h3>2 players · you are VISBY-ACTUAL, the commander</h3><p>The phone flies the CX10 and takes the photos. You run the operation from HMS Visby: the chart, the CX10 camera, the 57 mm gun and the TV view. Click a small window to make it the big screen.</p><table>' +
+    '<tr><td>Chart</td><td>Radar contacts update as the sweep passes. Drag to move, wheel to zoom. Click a contact: Task sends the CX10, ID confirms it, R and B measures it, Fire aims the gun</td></tr>' +
+    '<tr><td>Confirm IDs</td><td>When the CX10 photographs a contact, you decide hostile or friendly. Wrong calls cost points</td></tr>' +
+    '<tr><td>57 mm gun</td><td>Drag to aim, up and down sets the range, wheel zooms, click to fire. Shells take seconds to arrive: aim ahead. A yellow LEAD marker shows when the CX10 locks on the target</td></tr>' +
+    '<tr><td>Threats</td><td>Hostile USVs make runs at the Visby. Stop them with the gun before they arrive. Watch for radar jamming, mayday calls and contacts going dark</td></tr>' +
+    '<tr><td>Calls</td><td>Quick voice orders to the CX10 pilot</td></tr></table><button>Start the mission</button>'; }
+  { const q = document.createElement('div'); q.className = 'dfQ'; q.innerHTML = 'Picture quality' + [['auto', 'Auto'], ['low', 'Low'], ['med', 'Medium'], ['high', 'High']].map(([k, n]) => `<button type="button" data-q="${k}" aria-pressed="${k === QSET}">${n}</button>`).join('');
+    q.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('deQ', b.dataset.q); } catch (x) { }
+      q.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); msg(b.dataset.q === QSET ? 'Picture quality unchanged' : 'Saved. The new picture quality is used the next time you start the game', 4000); });
+    const sb = [...help.querySelectorAll('button')].pop(); help.insertBefore(q, sb); }
+  on(help, 'click', e => { if (!e.target.closest('button') || e.target.closest('.dfQ')) return; help.hidden = true; if (AUTH && ms.p === 'none') startLevel(1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
   on(bar, 'click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'ir') cycleIR();
@@ -1480,7 +1610,7 @@ async function open(o = {}) {
     uv+=uShim*vec2(sin(uv.y*230.+uTime*9.)+.5*sin(uv.y*577.-uTime*14.)+.3*sin(uv.x*90.+uTime*3.),.6*cos(uv.x*170.+uTime*7.)+.3*sin(uv.y*350.+uTime*11.))*.0012;
     vec3 c;if(uBlur>.0002){c=vec3(0.);vec2 k=vec2(uRes.y/uRes.x,1.)*uBlur;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.);c+=texture2D(t,uv+vec2(cos(a),sin(a))*r*k).rgb;}c/=12.;}else c=texture2D(t,uv).rgb;
     if(length(uMB)>.0006){vec3 m=c;for(int i=0;i<8;i++){m+=texture2D(t,uv+uMB*((float(i)+.5)/8.-.5)).rgb;}c=m/9.;}
-    ${eo ? `if(uSunK>.001){vec2 a=vec2(uRes.x/uRes.y,1.);vec2 p=(vUv-uSunUV)*a;float g=exp(-dot(p,p)*22.)*1.0+exp(-length(p)*4.5)*.22;c+=vec3(1.,.70,.40)*g*uSunK;
+    ${eo ? `if(uSunK>.001){vec2 a=vec2(uRes.x/uRes.y,1.);vec2 p=(vUv-uSunUV)*a;float g=exp(-dot(p,p)*22.)*1.0+exp(-length(p)*4.5)*.22;c+=vec3(1.,.70,.40)*g*uSunK;c+=vec3(.55,.72,1.)*exp(-abs(p.y)*110.)*exp(-abs(p.x)*1.7)*uSunK*.4;
      {vec2 q=vUv*a*7.;float sp=0.;for(int i=0;i<3;i++){vec2 cl=floor(q),f=fract(q)-.5;float r=fract(sin(dot(cl,vec2(41.3,289.1)))*43758.5);vec2 o=vec2(fract(r*13.1),fract(r*7.7))-.5;sp+=smoothstep(.24,0.,length(f-o*.6))*step(.6,r)*r;q=q*1.9+3.7;}
       float st2=pow(abs(sin((vUv.x*.6+vUv.y*1.1)*38.+fract(sin(floor(vUv.y*27.))*91.)*6.)),70.)*.3;
       float nr=exp(-length(p)*2.);c+=vec3(1.,.74,.48)*(sp*.55+st2)*nr*uSunK*.4;}
@@ -1542,13 +1672,14 @@ async function open(o = {}) {
   const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + 'sh-color.jpg'; let mapR = 600;
   on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) st.mapMain = false; });
   const KC = { boat: '#4fc3f7', vehicle: '#ffd54f', person: '#ffffff' };
+  const isContact = tg => tg.kind === 'boat' && !!tg.route, isId = tg => { const v = cmV(tg); return v ? (v === 'h' || v === 'f') : cntOf(tg) > 0; }, ctCol = tg => { const v = cmV(tg); if (v === 'p') return '#ffb74d'; if (v === 'h') return '#ff5252'; if (v === 'f') return '#69f0ae'; return isId(tg) ? (tg.fish ? '#69f0ae' : '#ff5252') : '#ffd54f'; };
   const dcam = new T3.PerspectiveCamera(58, 1, 0.3, 6000);
   const downO = document.createElement('canvas'); downO.className = 'dfDownO'; downO.hidden = true; root.appendChild(downO); const dg = downO.getContext('2d');
   const slotEls = ['L', 'R'].map(k => { const el = document.createElement('button'); el.type = 'button'; el.className = 'dfSlot'; el.hidden = true; el.innerHTML = '<span></span>'; root.appendChild(el); on(el, 'click', () => { const key = k === 'L' ? 'slotL' : 'slotR'; const v = st[key]; st[key] = st.pcMain; st.pcMain = v; }); return el; });
   const dwin = document.createElement('button'); dwin.type = 'button'; dwin.className = 'dfSlot'; dwin.hidden = true; dwin.innerHTML = '<span></span>'; root.appendChild(dwin);
   on(dwin, 'click', e => { e.stopPropagation(); st.phMain = st.phMain === 'down' ? 'gimbal' : 'down'; if (st.track && st.phMain === 'down') setTrack(null); });
-  const VN = { chase: 'DRONE', down: 'DOWN CAMERA', map: 'MAP', gimbal: 'DRAGONEYE', front: 'FRONT CAMERA' };
-  const cyclePcView = () => { const order = ['chase', 'down', 'gimbal', 'front'], nv = order[(order.indexOf(st.pcMain) + 1) % order.length];
+  const VN = { dir: 'DIRECTOR', chase: 'DRONE', down: 'DOWN CAMERA', map: 'MAP', gimbal: 'DRAGONEYE', front: 'FRONT CAMERA' };
+  const cyclePcView = () => { const order = ['dir', 'chase', 'down', 'gimbal', 'front'], nv = order[(order.indexOf(st.pcMain) + 1) % order.length];
     st.slotL = 'map'; st.slotR = nv === 'down' ? 'chase' : 'down';
     st.pcMain = nv; msg('Computer view: ' + VN[nv].toLowerCase(), 1500); };
   const drawDown = (r, big) => { const [x, y, w, h] = r, d = Math.min(devicePixelRatio || 1, 2); downO.hidden = false; downO.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${big ? 2 : 5}`;
@@ -1560,8 +1691,291 @@ async function open(o = {}) {
     if (!st.landed) { const ip = impactNow(), q = pj(ip); if (q) { const R2 = 9 * s; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(q[0], q[1] - R2); g.lineTo(q[0] + R2, q[1]); g.lineTo(q[0], q[1] + R2); g.lineTo(q[0] - R2, q[1]); g.closePath(); g.stroke();
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]); if (big) { g.fillStyle = '#ffd54f'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillText('IMPACT', q[0] + 12, q[1] + 4); } } }
     if (big) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(`DOWN CAMERA${st.irPal >= 0 ? ' · IR ' + PALN[st.irPal].toUpperCase() : ''} · ALT ${Math.round(st.y - Math.max(0, heightAt(st.x, st.z)))} m · DROP: ${HOST ? 'phone button or B' : 'DROP button'}`, 16, h - 18); } };
-  const poseDcam = () => { dcam.position.set(st.x, st.y - 1.3, st.z); dcam.up.set(Math.sin(st.yaw), 0, -Math.cos(st.yaw)); dcam.lookAt(st.x, st.y - 100, st.z); dcam.updateMatrixWorld(); };
-  const hostViews = (W, H, now) => { const sw = Math.round(Math.max(220, Math.min(W * .26, 380))), sh = Math.round(sw * 9 / 16), m = 16, RL = [m, H - sh - m, sw, sh], RR = [W - sw - m, H - sh - m, sw, sh];
+  const poseDcam = () => { dcam.position.set(st.x, Math.max(st.y - 1.3, groundAt(st.x, st.z) + .6), st.z); dcam.up.set(Math.sin(st.yaw), 0, -Math.cos(st.yaw)); dcam.lookAt(st.x, st.y - 100, st.z); dcam.updateMatrixWorld(); };
+  // ================= 2 players: the computer is the commander (VISBY-ACTUAL), the phone flies the CX10 =================
+  // The commander's screen is an ATAK-style tactical chart, plus the CX10's DragonEye feed, the Visby's 57 mm gun sight and the TV view.
+  // Any of the four can be the big screen; the other three sit in windows and swap in with a click.
+  const CMD = HOST;
+  const tIdx = tg => targets.indexOf(tg), cName = tg => { const i = targets.filter(isContact).indexOf(tg) + 1, v = cmV(tg); return (v === 'h' ? 'H' : v === 'f' ? 'N' : 'U') + '-' + String(i).padStart(2, '0'); };
+  const cm = { main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
+    dmg: 0, sweep: 0, seen: new Map(), cnt: new Map(), snaps: new Map(), card: -1, queue: [], radial: null, mc: null, mz: 1, calls: false, prevP: new Map(), vel: new Map(), may: -1, mayT: 0, lastSpotK: 0, over: null };
+  const cmV = tg => { const i = tIdx(tg); if (HOST) return cm.v[i]; if (CAM && netS && netS.cm && typeof netS.cm.v === 'string') return netS.cm.v[i] || 'u'; return null; };
+  const evPush = o => { o.id = ++cm.evN; cm.ev.push(o); if (cm.ev.length > 16) cm.ev.shift(); };
+  const brg = (x0, z0, x1, z1) => ((Math.atan2(x1 - x0, -(z1 - z0)) * 180 / Math.PI) + 360) % 360;
+  const gunPos = () => VIS ? visWorld3(0, 7.4, -21) : new T3.Vector3(sx, 6, sz);
+  const TOF = r => r / 650;
+  // ---- target overrides: attack runs, engines off, hits ----
+  const ovrMove = (t, dt) => { const o = t.ovr; if (!o) return;
+    if (o.m === 'att' && VIS) { const dx = VIS.x - o.x, dz = VIS.z - o.z, d = Math.hypot(dx, dz); o.h = Math.atan2(dx, -dz); o.x += dx / d * 9 * dt; o.z += dz / d * 9 * dt;
+      if (d < 260) { o.m = 'dead'; o.t = tAll; cm.dmg++; cm.pts -= 150; evPush({ k: 'vhit', x: o.x, z: o.z }); explode(o.x, .5, o.z, true); speak('Visby hit. Hostile U S V got through.'); } }
+    if (o.m === 'dead') { if (tAll - o.t > 20) o.m = 'gone'; }
+    if (o.m === 'gone' && tAll - o.t > 70) { delete t.ovr; t.hp = 2; t.g.visible = true; }
+    if (o.m === 'dark' && tAll - o.t > 90) delete t.ovr; };
+  // ---- the gun ----
+  const gunBlocked = () => { if (!VIS) return ''; const rel = ((cm.gb * Math.PI / 180 - (-VIS.yaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; // 0 = straight ahead of the bow
+    if (Math.abs(rel) > 2.45) return 'NO FIRE · OWN SHIP';
+    const g = gunPos(), ax = Math.sin(cm.gb * Math.PI / 180), az = -Math.cos(cm.gb * Math.PI / 180), px = st.x - g.x, pz = st.z - g.z, along = px * ax + pz * az, off = Math.abs(px * az - pz * ax);
+    if (along > 0 && along < cm.gr + 50 && off < 45 && st.y < 120) return 'NO FIRE · CX10 IN LINE'; return ''; };
+  const fire = () => { if (!VIS) return; if (cm.ammo <= 0) { msg('Gun: out of ammunition', 1800); return; } if (cm.heat > 100) { msg('Gun: barrel too hot', 1800); return; } const b = gunBlocked(); if (b) { msg(b, 1800); sfx('hostile'); return; }
+    const g = gunPos(), n = Math.min(3, cm.ammo); for (let i = 0; i < n; i++) { const a = cm.gb * Math.PI / 180, sd = 3 + cm.gr * .004, gx = () => (Math.random() + Math.random() + Math.random() - 1.5) * sd;
+      const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(); cm.shells.push({ t: tAll + i * .22 + TOF(cm.gr), f: tAll + i * .22, x: ix, z: iz, gx: g.x, gz: g.z }); }
+    cm.ammo -= n; cm.heat += 9 * n; evPush({ k: 'muz' }); muzzle(); };
+  const muzzle = () => { const g = gunPos(), fl = new T3.Sprite(fireMat.clone()); fl.position.copy(g).add(new T3.Vector3(Math.sin(cm.gb * Math.PI / 180) * 3, .5, -Math.cos(cm.gb * Math.PI / 180) * 3)); scene.add(fl); fx.push({ o: fl, t: 0, life: .18, k: 'fire', big: 1 });
+    if (AC && snd) { const t0 = AC.currentTime, s = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain(); s.buffer = snd.nb; lp.type = 'lowpass'; lp.frequency.value = 500; gn.gain.setValueAtTime(1.2, t0); gn.gain.exponentialRampToValueAtTime(.001, t0 + .5); s.connect(lp); lp.connect(gn); gn.connect(snd.master); s.start(t0, Math.random()); s.stop(t0 + .55); } };
+  const gunSplash = (x, z) => { const rm = new T3.MeshBasicMaterial({ color: 0xeef3f4, transparent: true, depthWrite: false, opacity: .6, side: T3.DoubleSide }), ring = new T3.Mesh(new T3.RingGeometry(.85, 1, 40).rotateX(-Math.PI / 2), rm); ring.position.set(x, .2, z); scene.add(ring); fx.push({ o: ring, t: 0, life: 2, k: 'ring' });
+    for (let i = 0; i < 3; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x + (Math.random() - .5) * 3, 3 + i * 2, z + (Math.random() - .5) * 3); scene.add(sp); fx.push({ o: sp, t: -i * .05, life: 1.3, k: 'splash' }); } };
+  const shellTick = () => { for (let i = cm.shells.length - 1; i >= 0; i--) { const s = cm.shells[i]; if (tAll < s.t) continue; cm.shells.splice(i, 1);
+      let hit = null; for (const t of targets) { if (t.kind !== 'boat' || !t.g.visible) continue; const p = t.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < (t.fish ? 8 : 6)) { hit = t; break; } }
+      if (hit) { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, .4, s.z, true);
+        if (hit.fish) { cm.pts -= 200; speak('Check fire. You hit a fishing boat.'); evPush({ k: 'call', t: 'Check fire. Fishing boat hit.' }); }
+        else { hit.hp = (hit.hp ?? 2) - 1; cm.pts += 40; if (hit.hp <= 0) { const p = hit.g.position; hit.ovr = { x: p.x, z: p.z, h: -hit.g.rotation.y, m: 'dead', t: tAll }; cm.pts += 80; speak('Hostile U S V destroyed.'); evPush({ k: 'kill', ti: tIdx(hit) }); } } }
+      else if (heightAt(s.x, s.z) < 0) { evPush({ k: 'spl', x: s.x, z: s.z }); gunSplash(s.x, s.z); } else { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, groundAt(s.x, s.z), s.z, false); } } };
+  // ---- threats and random events ----
+  const hostiles = () => targets.filter(t => isContact(t) && !t.fish);
+  const cmTick = dt => { if (!CMD) return; cm.heat = Math.max(0, cm.heat - 4 * dt); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
+    for (const t of targets) { if (t.ovr) ovrMove(t, dt); const p = t.g.position, q = cm.prevP.get(t); if (q && dt > 0) cm.vel.set(t, [(p.x - q[0]) / dt, (p.z - q[1]) / dt]); cm.prevP.set(t, [p.x, p.z]); }
+    // the photo comes in from the phone: the contact waits for the commander's call
+    for (const t of targets) { if (!isContact(t)) continue; const c = cntOf(t), c0 = cm.cnt.get(t) ?? c; cm.cnt.set(t, c); const i = tIdx(t);
+      if (c > c0) { if (cm.v[i] === 'u') { cm.v[i] = 'p'; cm.queue.push(i); snapFor(i); speak('New photo from C X 10. Confirm the contact.'); }
+        if (cm.may === i) { cm.pts += 100; cm.may = -1; speak('Mayday boat found. Well done.'); evPush({ k: 'call', t: 'Mayday boat found. Well done.' }); delete t.ovr; } } }
+    if (!peerSeen || ms.p !== 'run') return;
+    cm.nextThreat -= dt; cm.nextEvt -= dt; if (cm.jam > 0) { cm.jam -= dt; if (cm.jam <= 0) speak('Radar back online.'); }
+    if (cm.nextThreat <= 0) { cm.nextThreat = 80 + Math.random() * 50; const c = hostiles().filter(t => !t.ovr); if (c.length && VIS) { const t = c[(Math.random() * c.length) | 0], p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'att', t: tAll }; speak('Warning. Hostile U S V inbound to Visby.'); evPush({ k: 'thr', ti: tIdx(t) }); } }
+    if (cm.nextEvt <= 0) { cm.nextEvt = 70 + Math.random() * 50; const r = Math.random();
+      if (r < .34) { cm.jam = 30; speak('Radar jammed.'); evPush({ k: 'jam' }); }
+      else if (r < .67) { const f = targets.filter(t => t.fish && !t.ovr); if (f.length) { const t = f[(Math.random() * f.length) | 0], p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'may', t: tAll }; cm.may = tIdx(t); cm.mayT = tAll; speak('Mayday. A fishing boat is in distress. C X 10, find it and photograph it.'); evPush({ k: 'may', ti: cm.may }); } }
+      else { const c = hostiles().filter(t => !t.ovr); if (c.length) { const t = c[(Math.random() * c.length) | 0], p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'dark', t: tAll }; speak('A hostile contact has gone dark. Lost on radar.'); evPush({ k: 'dark', ti: tIdx(t) }); } } }
+    if (cm.may >= 0 && tAll - cm.mayT > 120) { const t = targets[cm.may]; if (t) delete t.ovr; cm.may = -1; speak('Mayday boat lost.'); }
+    // the pilot's spotting calls
+    if (netC && netC.spot && num(netC.spot.k) > cm.lastSpotK) { cm.lastSpotK = num(netC.spot.k); cm.spot = String(netC.spot.v || '').slice(0, 12); cm.spotT = tAll; speak('C X 10: ' + cm.spot); } };
+  // what the phone needs to know
+  const cmState = () => ({ v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
+    ax: targets.map((t, i) => t.ovr ? [i, Math.round(t.ovr.x * 10) / 10, Math.round(t.ovr.z * 10) / 10, +t.ovr.h.toFixed(3), t.ovr.m] : null).filter(Boolean) });
+  // ---- snapshot of the DragonEye picture for the ID card ----
+  const snapC = document.createElement('canvas'); snapC.width = 480; snapC.height = 270; const snapG = snapC.getContext('2d'); let snapWant = -1;
+  const snapFor = i => { snapWant = i; };
+  const doSnap = (W, H) => { if (snapWant < 0) return; const i = snapWant; snapWant = -1; renderView(gcam, st.irPal >= 0, 0, 0, W, H, { expo: st.expo, soft: .0011 }, true);
+    try { snapG.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, 480, 270); cm.snaps.set(i, snapC.toDataURL('image/jpeg', .8)); } catch (e) { } };
+  // ---- DOM: toolbar, windows, panels, ID card, radial menu, calls ----
+  const cEl = document.createElement('div'); cEl.className = 'dfCmd'; root.appendChild(cEl);
+  cEl.innerHTML = `<canvas class="map"></canvas><canvas class="gun"></canvas>
+  <div class="self"><b>VISBY-ACTUAL</b><span class="sc"></span><span class="st"></span></div>
+  <div class="tb">${[['map', 'Chart', 'M'], ['eye', 'CX10 eye', 'E'], ['gun', '57 mm', 'G'], ['tv', 'TV', 'T'], ['call', 'Calls', 'C']].map(([k, n, s]) => `<button type="button" data-k="${k}"><i>${s}</i><span>${n}</span></button>`).join('')}</div>
+  <div class="wins"></div><div class="coord"></div>
+  <div class="calls" hidden>${['Return to ship', 'Go higher', 'Go lower', 'Zoom in', 'Hold position', 'Good photo', 'Lase the target', 'Check the radar contact'].map(t => `<button type="button">${t}</button>`).join('')}</div>
+  <div class="radial" hidden><button data-r="task">Task</button><button data-r="id">ID</button><button data-r="rb">R and B</button><button data-r="fire">Fire</button></div>
+  <div class="card" hidden><img alt=""><div class="ct"></div><div class="cb"><button data-v="h">Hostile</button><button data-v="f">Friendly</button><button data-v="later">Later</button></div></div>
+  <button type="button" class="fireb">FIRE</button><div class="gunk"></div>`;
+  const cq = s => cEl.querySelector(s), mapC = cq('.map'), mapG = mapC.getContext('2d'), gunC = cq('.gun'), gunG = gunC.getContext('2d'), winsEl = cq('.wins');
+  const WNAME = { map: 'CHART', eye: 'CX10 · DRAGONEYE', gun: 'VISBY · 57 MM', tv: 'TV' }, ALLW = ['map', 'eye', 'gun', 'tv'];
+  const winEls = {}; for (const k of ALLW) { const b = document.createElement('button'); b.type = 'button'; b.className = 'win'; b.innerHTML = `<span>${WNAME[k]}</span>`; b.addEventListener('click', e => { e.stopPropagation(); setMain(k); }); winsEl.appendChild(b); winEls[k] = b; }
+  const setMain = k => { cm.main = k; cEl.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); cq('.radial').hidden = true; };
+  cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else setMain(b.dataset.k); });
+  cq('.calls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); evPush({ k: 'call', t: b.textContent }); msg('Sent to CX10: ' + b.textContent, 1800); });
+  cq('.fireb').addEventListener('click', e => { e.stopPropagation(); fire(); });
+  const card = cq('.card');
+  const showCard = () => { if (cm.card >= 0 || !cm.queue.length) return; const i = cm.queue.shift(); if (cm.v[i] !== 'p') return showCard(); cm.card = i; const t = targets[i];
+    card.querySelector('img').src = cm.snaps.get(i) || ''; card.querySelector('.ct').textContent = `${cName(t)} · photo from CX10 · ${Math.round(Math.hypot(t.g.position.x - st.x, t.g.position.z - st.z))} m from the drone. Hostile or friendly?`; card.hidden = false; };
+  card.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const i = cm.card, t = targets[i]; card.hidden = true; cm.card = -1;
+    if (b.dataset.v === 'later') { cm.queue.push(i); return; }
+    const truth = t.fish ? 'f' : 'h', ok = b.dataset.v === truth; cm.v[i] = b.dataset.v; cm.pts += ok ? (truth === 'h' ? 30 : 15) : -40;
+    speak(ok ? (truth === 'h' ? 'Confirmed hostile.' : 'Confirmed friendly.') : 'Misidentified. That call was wrong.'); evPush({ k: 'verd', ti: i, v: b.dataset.v, ok: ok ? 1 : 0 }); sfx(ok ? 'id' : 'hostile'); });
+  const radial = cq('.radial');
+  radial.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const t = cm.radial; radial.hidden = true; if (!t) return; const i = tIdx(t);
+    if (b.dataset.r === 'task') { cm.task = i; evPush({ k: 'task', ti: i }); msg(`CX10 tasked to ${cName(t)}`, 1800); }
+    else if (b.dataset.r === 'id') { if (cm.v[i] === 'p') { cm.queue = cm.queue.filter(x => x !== i); cm.queue.unshift(i); showCard(); } else msg(cm.v[i] === 'u' ? 'No photo yet: task the CX10 to photograph it' : 'Already identified', 2000); }
+    else if (b.dataset.r === 'rb') cm.rb = cm.rb === i ? -1 : i;
+    else if (b.dataset.r === 'fire') { const g = gunPos(), p = t.g.position; cm.gb = brg(g.x, g.z, p.x, p.z); cm.gr = Math.hypot(p.x - g.x, p.z - g.z); setMain('gun'); } });
+  // ---- layout ----
+  const TBW = 74, CBH = 26;
+  const lay = (W, H) => { const mw = W - TBW, mh = H - CBH, tw = Math.round(Math.max(200, Math.min(mw * .22, 330))), th = Math.round(tw * 9 / 16), others = ALLW.filter(k => k !== cm.main), R = { [cm.main]: [0, 0, mw, mh] };
+    others.forEach((k, i) => { R[k] = [mw - tw - 12, 64 + i * (th + 12), tw, th]; }); return R; };
+  // ---- the chart: dark nautical, drawn once from the terrain ----
+  let chartImg = null;
+  const makeChart = () => { const N2 = 900, cv = document.createElement('canvas'); cv.width = cv.height = N2; const g = cv.getContext('2d'), id = g.createImageData(N2, N2), D = id.data, S2 = mp.size, H2 = new Float32Array(N2 * N2);
+    for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) H2[j * N2 + i] = heightAt((i / (N2 - 1) - .5) * S2, (j / (N2 - 1) - .5) * S2);
+    for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) { const k = j * N2 + i, h = H2[k], hr = H2[Math.min(k + 1, N2 * N2 - 1)], hd = H2[Math.min(k + N2, N2 * N2 - 1)]; let r, gg, b;
+      if (h < 0) { const d = Math.min(1, -h / 16); r = 26 - 14 * d; gg = 58 - 36 * d; b = 84 - 44 * d; const band = Math.floor(-h / 5), bn = Math.floor(-Math.min(hr, hd) / 5); if (band !== bn && Math.min(hr, hd) < 0) { r += 24; gg += 34; b += 44; } }
+      else { const s = Math.min(1, h / 35), sh = Math.max(-.35, Math.min(.35, (h - hr + h - hd) * .08)); r = (58 + 30 * s) * (1 + sh); gg = (60 + 26 * s) * (1 + sh); b = (44 + 16 * s) * (1 + sh); }
+      if ((h < 0) !== (hr < 0) || (h < 0) !== (hd < 0)) { r = 196; gg = 182; b = 136; }
+      D[k * 4] = r; D[k * 4 + 1] = gg; D[k * 4 + 2] = b; D[k * 4 + 3] = 255; }
+    g.putImageData(id, 0, 0); return cv; };
+  // world <-> chart pixels
+  let MV = { cx: 0, cz: 0, k: 1, x0: 0, y0: 0, w: 1, h: 1 };
+  const w2s = (x, z) => [MV.x0 + MV.w / 2 + (x - MV.cx) * MV.k, MV.y0 + MV.h / 2 + (z - MV.cz) * MV.k], s2w = (px, py) => [MV.cx + (px - MV.x0 - MV.w / 2) / MV.k, MV.cz + (py - MV.y0 - MV.h / 2) / MV.k];
+  const sym = (g, x, y, aff, s, lab, col2) => { g.lineWidth = 1.6; g.strokeStyle = '#08141b';
+    if (aff === 'f') { g.fillStyle = '#80e0ff'; g.fillRect(x - s * 1.4, y - s * .9, s * 2.8, s * 1.8); g.strokeRect(x - s * 1.4, y - s * .9, s * 2.8, s * 1.8); }
+    else if (aff === 'h') { g.fillStyle = '#ff6b6b'; g.beginPath(); g.moveTo(x, y - s * 1.3); g.lineTo(x + s * 1.3, y); g.lineTo(x, y + s * 1.3); g.lineTo(x - s * 1.3, y); g.closePath(); g.fill(); g.stroke(); }
+    else if (aff === 'n') { g.fillStyle = '#9be79b'; g.fillRect(x - s, y - s, s * 2, s * 2); g.strokeRect(x - s, y - s, s * 2, s * 2); }
+    else { g.fillStyle = aff === 'p' ? '#ffb74d' : '#ffe680'; g.beginPath(); for (const [dx, dy] of [[0, -.6], [.6, 0], [0, .6], [-.6, 0]]) { g.moveTo(x + dx * s + s * .65, y + dy * s); g.arc(x + dx * s, y + dy * s, s * .65, 0, 7); } g.fill(); g.stroke(); if (aff === 'p') { g.fillStyle = '#3a2200'; g.font = `700 ${Math.round(s * 1.2)}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText('!', x, y + s * .45); } }
+    if (lab) { g.font = '600 11px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillStyle = col2 || '#e6f1f7'; g.fillText(lab, x + s * 1.6 + 3, y - s * .4); } };
+  const drawChart = (r, small, now) => { const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2); if (!chartImg) chartImg = makeChart();
+    mapC.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;z-index:${small ? 6 : 1}`; mapC.hidden = false;
+    if (mapC.width !== Math.round(w * d) || mapC.height !== Math.round(h * d)) { mapC.width = Math.round(w * d); mapC.height = Math.round(h * d); }
+    const g = mapG; g.setTransform(d, 0, 0, d, 0, 0); if (!cm.mc) cm.mc = VIS ? [VIS.x, VIS.z] : [sx, sz];
+    MV = { cx: small ? (VIS ? VIS.x : sx) : cm.mc[0], cz: small ? (VIS ? VIS.z : sz) : cm.mc[1], k: Math.min(w, h) / 3200 * (small ? 1 : cm.mz), x0: 0, y0: 0, w, h };
+    g.fillStyle = '#0b1622'; g.fillRect(0, 0, w, h); const S2 = mp.size, [ax, ay] = w2s(-S2 / 2, -S2 / 2); g.imageSmoothingEnabled = true; g.drawImage(chartImg, ax, ay, S2 * MV.k, S2 * MV.k);
+    // grid with lat/lon labels every ~500 m
+    g.strokeStyle = 'rgba(160,200,220,.14)'; g.lineWidth = 1; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillStyle = 'rgba(180,215,230,.55)';
+    for (let gx = Math.ceil((MV.cx - w / 2 / MV.k) / 500) * 500; gx < MV.cx + w / 2 / MV.k; gx += 500) { const [px] = w2s(gx, 0); g.beginPath(); g.moveTo(px, 0); g.lineTo(px, h); g.stroke(); if (!small) g.fillText(latlon(gx, MV.cz)[1].toFixed(3) + '°E', px + 3, h - 6); }
+    for (let gz = Math.ceil((MV.cz - h / 2 / MV.k) / 500) * 500; gz < MV.cz + h / 2 / MV.k; gz += 500) { const [, py] = w2s(0, gz); g.beginPath(); g.moveTo(0, py); g.lineTo(w, py); g.stroke(); if (!small) g.fillText(latlon(MV.cx, gz)[0].toFixed(3) + '°N', 4, py - 3); }
+    const s = small ? 5 : 8, rd = RD ? RD.g.position : (VIS ? { x: VIS.x, z: VIS.z } : { x: sx, z: sz }), [rx, ry] = w2s(rd.x, rd.z);
+    // radar coverage and sweep
+    const RR = 2600 * MV.k; g.strokeStyle = 'rgba(125,255,170,.28)'; g.setLineDash([5, 6]); g.beginPath(); g.arc(rx, ry, RR, 0, 7); g.stroke(); g.setLineDash([]);
+    if (cm.jam <= 0 && radarOn) { const a = (cm.sweep - 90) * Math.PI / 180; g.fillStyle = 'rgba(125,255,170,.10)'; g.beginPath(); g.moveTo(rx, ry); g.arc(rx, ry, RR, a - .5, a); g.closePath(); g.fill(); g.strokeStyle = 'rgba(125,255,170,.55)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + Math.cos(a) * RR, ry + Math.sin(a) * RR); g.stroke(); }
+    // safe arcs and the gun line
+    if (VIS) { const gp = gunPos(), [gx2, gy2] = w2s(gp.x, gp.z), bl = gunBlocked(), a = (cm.gb - 90) * Math.PI / 180; g.strokeStyle = bl ? 'rgba(255,107,107,.8)' : 'rgba(255,138,101,.9)'; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(gx2, gy2); g.lineTo(gx2 + Math.cos(a) * cm.gr * MV.k, gy2 + Math.sin(a) * cm.gr * MV.k); g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.arc(gx2 + Math.cos(a) * cm.gr * MV.k, gy2 + Math.sin(a) * cm.gr * MV.k, Math.max(3, 10 * MV.k), 0, 7); g.stroke();
+      if (!small) { const ah = -VIS.yaw + Math.PI - Math.PI / 2; g.fillStyle = 'rgba(255,107,107,.08)'; g.beginPath(); g.moveTo(gx2, gy2); g.arc(gx2, gy2, 4000 * MV.k, ah - .69, ah + .69); g.closePath(); g.fill(); } }
+    for (const sh of cm.shells) { const k = Math.min(1, (tAll - sh.f) / (sh.t - sh.f)); if (k < 0) continue; const [p1, p2] = w2s(sh.gx + (sh.x - sh.gx) * k, sh.gz + (sh.z - sh.gz) * k); g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(p1, p2, 2.2, 0, 7); g.fill(); }
+    // contacts, from the last sweep (nothing new while the radar is jammed)
+    for (const t of targets) { if (!isContact(t)) continue; const p = t.g.position, i = tIdx(t), dark = t.ovr && t.ovr.m === 'dark', gone = t.ovr && t.ovr.m === 'gone';
+      const ang = (brg(rd.x, rd.z, p.x, p.z) - cm.sweep + 720) % 360, inR = Math.hypot(p.x - rd.x, p.z - rd.z) < 2600;
+      if (cm.jam <= 0 && radarOn && inR && !dark && !gone && (ang > 350 || ang < 8 || !cm.seen.has(t))) cm.seen.set(t, [p.x, p.z, tAll, ...(cm.vel.get(t) || [0, 0])]);
+      if ((dark || gone) && cm.seen.has(t) && tAll - cm.seen.get(t)[2] > 8) cm.seen.delete(t);
+      const sv = cm.seen.get(t); if (!sv) continue; const age = tAll - sv[2], [cx2, cy2] = w2s(sv[0], sv[1]); g.globalAlpha = Math.max(.35, 1 - age / 14);
+      const v = cm.v[i], aff = v === 'h' ? 'h' : v === 'f' ? 'n' : v === 'p' ? 'p' : 'u', sp = Math.hypot(sv[3], sv[4]);
+      if (sp > .5 && !small) { g.strokeStyle = 'rgba(230,240,245,.7)'; g.beginPath(); g.moveTo(cx2, cy2); g.lineTo(cx2 + sv[3] * 60 * MV.k, cy2 + sv[4] * 60 * MV.k); g.stroke(); }
+      if (t.ovr && t.ovr.m === 'att' && VIS && !small) { const [vx2, vy2] = w2s(VIS.x, VIS.z), tti = Math.max(0, (Math.hypot(sv[0] - VIS.x, sv[1] - VIS.z) - 260) / 9); g.strokeStyle = 'rgba(255,107,107,.75)'; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(cx2, cy2); g.lineTo(vx2, vy2); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#ffb0b0'; g.font = '700 12px ui-monospace,Menlo,monospace'; g.fillText(`TTI ${clock(tti)}`, (cx2 + vx2) / 2 + 6, (cy2 + vy2) / 2); }
+      if (cm.may === i) { g.strokeStyle = `rgba(255,213,79,${.5 + .5 * Math.sin(tAll * 6)})`; g.lineWidth = 2; g.beginPath(); g.arc(cx2, cy2, s * 2.6, 0, 7); g.stroke(); if (!small) { g.fillStyle = '#ffd54f'; g.fillText('MAYDAY', cx2 + s * 2, cy2 + s * 2.6); } }
+      sym(g, cx2, cy2, aff, s, small ? '' : `${cName(t)}${sp > .5 ? ' ' + Math.round(sp * 1.944) + ' kn' : ''}`, aff === 'h' ? '#ffd0d0' : null); g.globalAlpha = 1; }
+    // friendlies: the Visby, the radar drone, the CX10 with its camera cone
+    if (VIS) { const [vx2, vy2] = w2s(VIS.x, VIS.z); sym(g, vx2, vy2, 'f', s, small ? '' : 'K31 HMS VISBY'); }
+    if (RD) sym(g, rx, ry, 'f', s * .6, small ? '' : 'RADAR CX10 · 50 m');
+    { const [dx2, dy2] = w2s(st.x, st.z), ch = num(netC && netC.ch, st.yaw), fovH = Math.atan(Math.tan(gcam.fov * Math.PI / 360) * gcam.aspect), L = Math.min(1500, 700 / Math.max(1, st.zoom)) * MV.k, a0 = ch - Math.PI / 2;
+      g.fillStyle = 'rgba(255,213,79,.16)'; g.strokeStyle = 'rgba(255,213,79,.6)'; g.beginPath(); g.moveTo(dx2, dy2); g.arc(dx2, dy2, L, a0 - fovH, a0 + fovH); g.closePath(); g.fill(); g.stroke();
+      sym(g, dx2, dy2, 'f', s * .75, small ? '' : `CX10 · ${Math.round(st.y - Math.max(0, heightAt(st.x, st.z)))} m`);
+      if (cm.task >= 0 && targets[cm.task]) { const tp = cm.seen.get(targets[cm.task]) || [targets[cm.task].g.position.x, targets[cm.task].g.position.z], [tx2, ty2] = w2s(tp[0], tp[1]); g.strokeStyle = 'rgba(128,224,255,.8)'; g.setLineDash([3, 5]); g.beginPath(); g.moveTo(dx2, dy2); g.lineTo(tx2, ty2); g.stroke(); g.setLineDash([]); } }
+    if (cm.rb >= 0 && targets[cm.rb] && VIS && !small) { const p = targets[cm.rb].g.position, [a1, b1] = w2s(VIS.x, VIS.z), [a2, b2] = w2s(p.x, p.z); g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke();
+      g.fillStyle = '#ffffff'; g.font = '700 12px ui-monospace,Menlo,monospace'; g.fillText(`${String(Math.round(brg(VIS.x, VIS.z, p.x, p.z))).padStart(3, '0')}° · ${Math.round(Math.hypot(p.x - VIS.x, p.z - VIS.z))} m`, (a1 + a2) / 2 + 6, (b1 + b2) / 2 - 6); }
+    if (cm.jam > 0) { g.fillStyle = 'rgba(200,220,230,.05)'; for (let n2 = 0; n2 < (small ? 120 : 700); n2++) g.fillRect(Math.random() * w, Math.random() * h, 2, 2); if (!small) { g.fillStyle = '#ffb74d'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(`RADAR JAMMED · ${Math.ceil(cm.jam)} s`, w / 2, 70); g.textAlign = 'left'; } }
+    if (!small) { g.save(); g.translate(w - 40, 40); g.fillStyle = '#cfe0ea'; g.beginPath(); g.moveTo(0, -14); g.lineTo(6, 6); g.lineTo(0, 2); g.lineTo(-6, 6); g.closePath(); g.fill(); g.font = '600 11px system-ui'; g.textAlign = 'center'; g.fillText('N', 0, 20); g.restore();
+      const m1 = 500 * MV.k; g.strokeStyle = '#cfe0ea'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, h - 26); g.lineTo(16 + m1, h - 26); g.stroke(); g.fillStyle = '#cfe0ea'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText('500 m', 16, h - 32); } };
+  // chart: drag to pan, wheel to zoom, click a contact for its menu
+  let mDrag = null;
+  mapC.addEventListener('pointerdown', e => { if (cm.main !== 'map') return; mDrag = { x: e.clientX, y: e.clientY, c: cm.mc.slice(), moved: false }; try { mapC.setPointerCapture(e.pointerId); } catch (x) { } });
+  mapC.addEventListener('pointermove', e => { const rc = mapC.getBoundingClientRect(), [wx, wz] = s2w(e.clientX - rc.left, e.clientY - rc.top), ll = latlon(wx, wz);
+    cq('.coord').textContent = `${ll[0].toFixed(5)} N  ${ll[1].toFixed(5)} E${VIS ? `  ·  from VISBY ${String(Math.round(brg(VIS.x, VIS.z, wx, wz))).padStart(3, '0')}° ${Math.round(Math.hypot(wx - VIS.x, wz - VIS.z))} m` : ''}  ·  wind ${WIND} m/s SW  ·  depth ${heightAt(wx, wz) < 0 ? Math.round(-heightAt(wx, wz)) + ' m' : 'land'}  ·  simplified chart, coastlines © OpenStreetMap contributors`;
+    if (!mDrag) return; const dx = e.clientX - mDrag.x, dy = e.clientY - mDrag.y; if (Math.hypot(dx, dy) > 4) mDrag.moved = true; if (mDrag.moved) cm.mc = [mDrag.c[0] - dx / MV.k, mDrag.c[1] - dy / MV.k]; });
+  mapC.addEventListener('pointerup', e => { const d0 = mDrag; mDrag = null; if (!d0 || d0.moved || cm.main !== 'map') return; const rc = mapC.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top; let best = null, bd = 22;
+    for (const t of targets) { const sv = cm.seen.get(t); if (!sv) continue; const [a, b] = w2s(sv[0], sv[1]), dd = Math.hypot(a - px, b - py); if (dd < bd) { bd = dd; best = t; } }
+    cm.radial = best; radial.hidden = !best; if (best) { radial.style.left = (e.clientX - root.getBoundingClientRect().left) + 'px'; radial.style.top = (e.clientY - root.getBoundingClientRect().top) + 'px'; } });
+  mapC.addEventListener('wheel', e => { if (cm.main !== 'map') return; e.preventDefault(); cm.mz = Math.max(.6, Math.min(12, cm.mz * Math.exp(-e.deltaY * .0015))); }, { passive: false });
+  // gun sight: drag to aim (left-right bearing, up-down range), wheel to zoom, click or FIRE to shoot
+  let gDrag = null; const gunCam = new T3.PerspectiveCamera(7, 16 / 9, .5, 12000);
+  const gunTarget = () => targets.find(t => netC && num(netC.tr, -1) === tIdx(t) && t.kind === 'boat');
+  const leadPt = () => { const t = gunTarget(); if (!t) return null; const p = t.g.position, v = cm.vel.get(t) || [0, 0], g = gunPos(); let tt = TOF(Math.hypot(p.x - g.x, p.z - g.z)), q = [p.x, p.z];
+    for (let k = 0; k < 3; k++) { q = [p.x + v[0] * tt, p.z + v[1] * tt]; tt = TOF(Math.hypot(q[0] - g.x, q[1] - g.z)); } return { t, q, r: Math.hypot(p.x - g.x, p.z - g.z), kn: Math.hypot(v[0], v[1]) * 1.944 }; };
+  gunC.addEventListener('pointerdown', e => { if (cm.main !== 'gun') return; gDrag = { x: e.clientX, y: e.clientY, b: cm.gb, r: cm.gr, moved: false }; try { gunC.setPointerCapture(e.pointerId); } catch (x) { } });
+  gunC.addEventListener('pointermove', e => { if (!gDrag) return; const dx = e.clientX - gDrag.x, dy = e.clientY - gDrag.y; if (Math.hypot(dx, dy) > 4) gDrag.moved = true; if (!gDrag.moved) return;
+    cm.gb = (gDrag.b + dx * cm.gfov / gunC.clientHeight * .5 + 360) % 360; cm.gr = Math.max(150, Math.min(4500, gDrag.r * Math.exp(-dy * .003))); });
+  gunC.addEventListener('pointerup', () => { const d0 = gDrag; gDrag = null; if (d0 && !d0.moved && cm.main === 'gun') fire(); });
+  gunC.addEventListener('wheel', e => { if (cm.main !== 'gun') return; e.preventDefault(); cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * Math.exp(e.deltaY * .0015))); }, { passive: false });
+  const gunView = (r, glr, small, W, H) => { const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2), g0 = gunPos(), a = cm.gb * Math.PI / 180;
+    gunCam.position.copy(g0); gunCam.fov = small ? Math.max(cm.gfov, 10) : cm.gfov; gunCam.aspect = w / h; gunCam.updateProjectionMatrix();
+    const wob = VG ? VG.rotation.z * 18 : 0; gunCam.lookAt(g0.x + Math.sin(a) * cm.gr, wob, g0.z - Math.cos(a) * cm.gr); renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009 }, !small);
+    gunC.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;z-index:${small ? 6 : 2}`; gunC.hidden = false;
+    if (gunC.width !== Math.round(w * d) || gunC.height !== Math.round(h * d)) { gunC.width = Math.round(w * d); gunC.height = Math.round(h * d); }
+    const g = gunG; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const cx = w / 2, cy = h / 2, bl = gunBlocked(); g.strokeStyle = bl ? 'rgba(255,107,107,.9)' : 'rgba(230,255,235,.9)'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(cx - 60, cy); g.lineTo(cx - 10, cy); g.moveTo(cx + 10, cy); g.lineTo(cx + 60, cy); g.moveTo(cx, cy - 60); g.lineTo(cx, cy - 10); g.moveTo(cx, cy + 10); g.lineTo(cx, cy + 40); g.stroke();
+    for (let k = 1; k <= 4; k++) { g.beginPath(); g.moveTo(cx - 6, cy + 10 * k); g.lineTo(cx + 6, cy + 10 * k); g.stroke(); }
+    const L = leadPt(); if (L && !small) { const v = new T3.Vector3(L.q[0], 0, L.q[1]).project(gunCam); if (v.z < 1) { const px = (v.x + 1) / 2 * w, py = (1 - v.y) / 2 * h; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py - 9); g.lineTo(px + 9, py); g.lineTo(px, py + 9); g.lineTo(px - 9, py); g.closePath(); g.stroke(); g.fillStyle = '#ffd54f'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.fillText('LEAD', px + 12, py + 4); } }
+    if (!small) { g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillStyle = 'rgba(230,255,235,.92)'; g.textAlign = 'left';
+      g.fillText(`VISBY · 57 MM · BRG ${String(Math.round(cm.gb)).padStart(3, '0')}°  RNG ${Math.round(cm.gr)} m  TOF ${TOF(cm.gr).toFixed(1)} s`, 16, h - 74);
+      g.fillText(`AMMO ${cm.ammo}  ·  BARREL ${cm.heat > 100 ? 'HOT' : Math.round(cm.heat) + '%'}  ·  ZOOM ${(25 / cm.gfov).toFixed(1)}x`, 16, h - 56);
+      g.fillText(L ? `LASED BY CX10 · ${cName(L.t)} · ${Math.round(L.r)} m · ${L.kn.toFixed(0)} kn` : 'NO LASER: ask the CX10 to lock on the target for a lead marker', 16, h - 38);
+      if (bl) { g.fillStyle = '#ff6b6b'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(bl, cx, cy + 80); g.textAlign = 'left'; }
+      if (tAll - cm.spotT < 6) { g.fillStyle = '#ffd54f'; g.font = '700 18px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText('CX10 SPOTS: ' + cm.spot.toUpperCase(), cx, h - 30); g.textAlign = 'left'; }
+      g.fillStyle = 'rgba(230,255,235,.6)'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.fillText('Drag to aim · up and down sets range · wheel zooms · click to fire', 16, h - 14); } };
+  // ---- one frame of the commander's screen ----
+  const cmdView = (W, H, now) => { root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
+    doSnap(W, H); showCard();
+    const R = lay(W, H), glr = r => [r[0], H - r[1] - r[3], r[2], r[3]];
+    mapC.hidden = true; gunC.hidden = true;
+    // the big screen first, then the windows
+    const order = [cm.main, ...ALLW.filter(k => k !== cm.main)];
+    for (const k of order) { const r = R[k], small = k !== cm.main;
+      if (k === 'map') drawChart(r, small, now);
+      else if (k === 'eye') renderView(gcam, st.irPal >= 0, ...glr(r), { expo: st.expo, soft: .0011 }, !small);
+      else if (k === 'gun') gunView(r, glr(r), small, W, H);
+      else if (k === 'tv') dirView(W, H, now, glr(r));
+      const el = winEls[k]; if (small) { el.hidden = false; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; } else el.hidden = true; }
+    cq('.fireb').hidden = cm.main !== 'gun'; cq('.gunk').hidden = true;
+    const team = num(netC && netC.sp) + cm.pts, nid = targets.filter(t => isContact(t) && (cmV(t) === 'h' || cmV(t) === 'f')).length, nc = targets.filter(isContact).length;
+    cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
+    cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  AMMO ${cm.ammo}  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
+  if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
+  root._cm = cm;
+  // ================= the CX10 pilot's phone in a 2-player game: tasking arrow, commander calls, spotting buttons =================
+  const pEl = document.createElement('div'); pEl.className = 'dfPil'; pEl.innerHTML = '<div class="task" hidden><i></i><span></span></div><div class="call" hidden></div><div class="spot" hidden><b>Spot the fall of shot</b><button>Left</button><button>Right</button><button>Over</button><button>Short</button><button>Hit</button></div>'; root.appendChild(pEl);
+  const pTask = pEl.querySelector('.task'), pCall = pEl.querySelector('.call'), pSpot = pEl.querySelector('.spot'); let lastEv = 0, callT = -99, spotShow = -99, spotK = 0, spotV = '', pTaskI = -1;
+  pSpot.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); spotK++; spotV = b.textContent; spotShow = -99; pSpot.hidden = true; msg('Sent to VISBY-ACTUAL: ' + spotV, 1500); });
+  const pilotTick = () => { if (!CAM || !netS || !netS.cm) { pTask.hidden = true; return; } const c = netS.cm; { const pv = root.querySelector('.dfPv'); if (pv) pv.style.display = 'none'; }
+    // positions the commander's side controls (attack runs, engines off, hits)
+    const ov = new Map(); if (Array.isArray(c.ax)) for (const a of c.ax) if (Array.isArray(a)) ov.set(num(a[0], -1), a);
+    targets.forEach((t, i) => { const a = ov.get(i); if (a) t.ovr = { x: num(a[1]), z: num(a[2]), h: num(a[3]), m: String(a[4]) }; else if (t.ovr) delete t.ovr; });
+    if (Array.isArray(c.ev)) for (const e of c.ev) { if (!e || num(e.id) <= lastEv) continue; lastEv = num(e.id); const t = targets[num(e.ti, -1)];
+      if (e.k === 'task' && t) { pTaskI = num(e.ti); const p = t.g.position; speak(`Commander: investigate contact bearing ${Math.round(brg(st.x, st.z, p.x, p.z))}, ${Math.round(Math.hypot(p.x - st.x, p.z - st.z) / 10) * 10} metres.`); }
+      else if (e.k === 'call') { pCall.textContent = 'VISBY-ACTUAL: ' + String(e.t || '').slice(0, 60); pCall.hidden = false; callT = tAll; speak('Commander: ' + String(e.t || '').slice(0, 60)); }
+      else if (e.k === 'verd') speak(e.ok ? (e.v === 'h' ? 'Commander confirms hostile.' : 'Commander confirms friendly.') : 'Commander misidentified the contact.');
+      else if (e.k === 'hit') explode(num(e.x), .4, num(e.z), true);
+      else if (e.k === 'spl') { gunSplash(num(e.x), num(e.z)); spotShow = tAll; }
+      else if (e.k === 'muz') muzzle();
+      else if (e.k === 'thr') speak('Warning. Hostile U S V inbound to Visby.');
+      else if (e.k === 'vhit') { explode(num(e.x), .5, num(e.z), true); speak('Visby has been hit.'); }
+      else if (e.k === 'jam') speak('Radar jammed.');
+      else if (e.k === 'may') speak('Mayday. A fishing boat is in distress. Find it and photograph it.');
+      else if (e.k === 'kill') speak('Hostile U S V destroyed.'); }
+    if (tAll - callT > 5) pCall.hidden = true;
+    pSpot.hidden = !(tAll - spotShow < 9);
+    // the tasking arrow: which way to turn the camera, and how far
+    const t = targets[pTaskI]; if (!t || (t.ovr && t.ovr.m === 'gone')) { pTask.hidden = true; return; } const p = t.g.position, d = Math.hypot(p.x - st.x, p.z - st.z);
+    const cam = st.main === 'gimbal' ? (st.ch ?? st.yaw + st.gy) : st.yaw, rel = (((brg(st.x, st.z, p.x, p.z) * Math.PI / 180 - cam) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    pTask.hidden = false; pTask.querySelector('i').style.transform = `rotate(${rel}rad)`; pTask.querySelector('span').textContent = `TASK · ${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'}${Math.abs(rel) < .3 ? ' · AHEAD' : ''}`; };
+
+  // ---- director: on the computer, a TV-style broadcast of the phone player's flight ----
+  const dirEl = document.createElement('div'); dirEl.className = 'dfDir';
+  dirEl.innerHTML = '<div class="bug"><span class="live"><i></i>LIVE</span><span class="t"><span class="ttl">FLY THE DRAGONEYE</span><small class="cam"></small></span></div><div class="ph"><canvas width="480" height="270"></canvas><div></div></div><div class="lb"><h3></h3><p></p><ol></ol></div>';
+  root.appendChild(dirEl);
+  const dCam = dirEl.querySelector('.cam'), dTtl = dirEl.querySelector('.ttl'), dPh = dirEl.querySelector('.ph'), dPhC = dPh.querySelector('canvas'), dPhG = dPhC.getContext('2d'), dPhT = dPh.querySelector('div'), dLb = dirEl.querySelector('.lb');
+  const SHOTS = ['chase', 'dragoneye', 'bridge', 'orbit', 'radar', 'target'], SN = { chase: 'CAM 1 · CHASE', dragoneye: 'LIVE · DRAGONEYE 2 CAMERA', bridge: 'CAM 2 · HMS VISBY BRIDGE', orbit: 'CAM 3 · ORBIT', radar: 'CAM 4 · RADAR DRONE · 50 m', target: 'CAM 5 · TARGET' };
+  const dir = { shot: 'chase', t0: 0, i: 0, tg: null, until: 0, pc: new Map(), phT: 0, lastP: 'none', lbT: 0, cp: new T3.Vector3(), first: true };
+  const dirTarget = () => dir.tg || st.track || (ms.p === 'run' && ms.kind === 'photo' ? targets[ms.ti] : null);
+  const dirCut = (s, hold, tg) => { dir.shot = s; dir.t0 = tAll; dir.until = tAll + (hold || 6.5 + Math.random() * 3); dir.tg = tg || null; dir.first = true; dCam.textContent = SN[s]; };
+  const dirNext = () => { for (let k = 0; k < SHOTS.length; k++) { dir.i = (dir.i + 1) % SHOTS.length; const s = SHOTS[dir.i];
+      if (s === 'radar' && !RD) continue; if (s === 'bridge' && !VG) continue; if (s === 'target' && !dirTarget()) continue; if (s === 'dragoneye' && st.landed) continue; dirCut(s); return; } dirCut('chase'); };
+  const lbLoad = () => { try { return JSON.parse(localStorage.getItem('deBest') || '{}'); } catch (e) { return {}; } };
+  const dirEvents = () => { // a photo by the phone player: cut to the target and show the picture
+    for (const tg of targets) { const c = cntOf(tg), p0 = dir.pc.get(tg) || 0; if (c > p0 && dir.pc.has(tg)) { dir.snapTg = tg; dirCut('target', 4.5, tg); } dir.pc.set(tg, c); }
+    if (ms.p === 'done' && dir.lastP === 'run') { const lv = ms.lv, b = lbLoad(), arr = (b[lv] || []); arr.push({ s: ms.dt, d: Date.now() }); arr.sort((a, c) => a.s - c.s); b[lv] = arr.slice(0, 5); try { localStorage.setItem('deBest', JSON.stringify(b)); } catch (e) { }
+      const mine = b[lv].findIndex(x => x.s === ms.dt); dLb.querySelector('h3').textContent = `Level ${lv} complete`; dLb.querySelector('p').textContent = `TIME ${clock(ms.dt)}${mine === 0 ? ' · NEW BEST' : ''}`;
+      dLb.querySelector('ol').innerHTML = b[lv].map((x, i) => `<li class="${i === mine ? 'me' : ''}">${clock(x.s)} &nbsp; ${new Date(x.d).toLocaleDateString()}</li>`).join(''); dLb.classList.add('on'); dir.lbT = tAll; }
+    if (dLb.classList.contains('on') && (tAll - dir.lbT > 6 || ms.p === 'run')) dLb.classList.remove('on');
+    dir.lastP = ms.p; if (dPh.classList.contains('on') && tAll - dir.phT > 6) dPh.classList.remove('on'); };
+  const dirView = (W, H, now, RG) => { const VR = RG || [0, 0, W, H]; dirEvents(); if (tAll > dir.until) dirNext();
+    const d = new T3.Vector3(st.x, st.y + (drone.userData.hc || 0), st.z), fw = new T3.Vector3(Math.sin(st.yaw), 0, -Math.cos(st.yaw)), u = tAll - dir.t0; let look = d.clone(), fov = 40, P = null;
+    mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
+    if (dir.shot === 'dragoneye') { const ir = st.irPal >= 0; renderView(gcam, ir, ...VR, { expo: st.expo, soft: .0011 }, true); dTtl.textContent = 'FLY THE DRAGONEYE'; }
+    else {
+      if (dir.shot === 'chase') { P = d.clone().addScaledVector(fw, -16).add(new T3.Vector3(0, 5, 0)); fov = 42; }
+      else if (dir.shot === 'orbit') { const a = u * .22 + dir.i; P = d.clone().add(new T3.Vector3(Math.sin(a) * 13, 2.5, Math.cos(a) * 13)); fov = 46; }
+      else if (dir.shot === 'bridge') { P = new T3.Vector3(); P.copy(visWorld3(0, 17.5, -9)); const dd = P.distanceTo(d); fov = Math.max(3, Math.min(45, 2 * Math.atan(9 / dd) * 57.3)); }
+      else if (dir.shot === 'radar') { P = RD.g.position.clone().add(new T3.Vector3(0, -.8, 0)); const dd = P.distanceTo(d); fov = Math.max(4, Math.min(50, 2 * Math.atan(10 / dd) * 57.3)); }
+      else if (dir.shot === 'target') { const tg = dirTarget(); if (!tg) { dirNext(); return dirView(W, H, now, RG); } const tp = tg.g.position.clone(); tp.y += tg.kind === 'boat' ? 2 : 1;
+        const side = new T3.Vector3(Math.cos(dir.i * 1.7), 0, Math.sin(dir.i * 1.7)); P = tp.clone().addScaledVector(side, 26).add(new T3.Vector3(0, 7, 0)); look = tp.clone().lerp(d, .08); fov = 34; }
+      P.y = Math.max(P.y, groundAt(P.x, P.z) + 2);
+      if (dir.first || dir.shot === 'bridge' || dir.shot === 'radar') dir.cp.copy(P); else dir.cp.lerp(P, .08); dir.first = false;
+      icam.position.copy(dir.cp); icam.fov = fov; icam.aspect = VR[2] / VR[3]; icam.updateProjectionMatrix(); icam.lookAt(look);
+      renderView(icam, false, ...VR, null, true); }
+    // grab the DragonEye picture for the photo card the moment a photo comes in
+    if (dir.snapTg && !RG) { const tg = dir.snapTg; dir.snapTg = null; renderView(gcam, st.irPal >= 0, 0, 0, W, H, { expo: st.expo, soft: .0011 }, true);
+      try { dPhG.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, dPhC.width, dPhC.height); } catch (e) { }
+      const rng = Math.round(Math.hypot(tg.g.position.x - st.x, tg.g.position.z - st.z)); dPhT.innerHTML = `<b>PHOTO</b> · ${tg.name.toUpperCase()} · ${rng} m`; dPh.classList.add('on'); dir.phT = tAll;
+      if (dir.shot !== 'dragoneye') renderView(icam, false, 0, 0, W, H, null, true); }
+    dTtl.textContent = ms.p === 'run' ? lvLine() : 'FLY THE DRAGONEYE'; };
+  const visWorld3 = (lx, y, lz) => { const [x, z] = VIS ? visWorld(lx, lz) : [sx, sz]; return new T3.Vector3(x, y + (VG ? VG.position.y : 0), z); };
+  const hostViews = (W, H, now) => { if (CMD) return cmdView(W, H, now); root.classList.toggle('dir', st.pcMain === 'dir' && !st.acro); if (st.pcMain === 'dir' && !st.acro) return dirView(W, H, now); const sw = Math.round(Math.max(220, Math.min(W * .26, 380))), sh = Math.round(sw * 9 / 16), m = 16, RL = [m, H - sh - m, sw, sh], RR = [W - sw - m, H - sh - m, sw, sh];
     poseDcam();
     mapEl.hidden = true; downO.hidden = true;
     const cam3 = v => v === 'down' ? dcam : v === 'gimbal' ? gcam : v === 'front' ? fcam : ccam, glY = r => H - r[1] - r[3], irV = v => (v === 'down' || v === 'gimbal') && st.irPal >= 0, pst = v => v === 'gimbal' ? { expo: st.expo, soft: .0011 } : null;
@@ -1581,9 +1995,10 @@ async function open(o = {}) {
     // camera view cone
     const az = st.yaw + st.gy, half = gcam.fov * gcam.aspect * Math.PI / 360, L = Math.min(mapR * 1.2, laserR ? laserR[0] : mapR);
     g.fillStyle = 'rgba(255,59,47,.22)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(az - half) * L * k, cy - Math.cos(az - half) * L * k); g.lineTo(cx + Math.sin(az + half) * L * k, cy - Math.cos(az + half) * L * k); g.closePath(); g.fill();
-    let mi = 0; for (const tg of targets) { if (!tg.route || !radarOn) continue; const ap = tAll - radarOnT - (mi++) * .18; if (ap < 0) continue; const [mx, my] = P(tg.g.position.x, tg.g.position.z); if (mx < -6 || my < -6 || mx > w + 6 || my > h + 6) continue;
+    let mi = 0; for (const tg of targets) { if (!isContact(tg) || !radarOn) continue; const ap = tAll - radarOnT - (mi++) * .18; if (ap < 0) continue; const [mx, my] = P(tg.g.position.x, tg.g.position.z); if (mx < -6 || my < -6 || mx > w + 6 || my > h + 6) continue;
       if (ap < .8) { g.strokeStyle = `rgba(125,255,170,${1 - ap / .8})`; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 4 + ap * 22, 0, 7); g.stroke(); }
-      g.fillStyle = KC[tg.kind] || '#fff'; g.beginPath(); g.arc(mx, my, tg.kind === 'boat' ? 4 : 3, 0, 7); g.fill();
+      g.fillStyle = ctCol(tg); g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill();
+      if (big || pr[2] > 200) { g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillStyle = ctCol(tg); g.fillText(isId(tg) ? (tg.fish ? 'FISHING' : 'USV') : '?', mx + 7, my + 4); }
       if (tg === st.track) { g.strokeStyle = '#ff3b2f'; g.lineWidth = 2; g.strokeRect(mx - 8, my - 8, 16, 16); } }
     { const ob = objective(); if (ob) { let [ox, oy] = P(ob.x, ob.z); const pul = .5 + .5 * Math.sin(tAll * 5); g.lineWidth = 2;
       if (ox < 6 || oy < 6 || ox > w - 6 || oy > h - 6) { const a = Math.atan2(oy - cy, ox - cx), sx2 = Math.abs(Math.cos(a)) > 1e-3 ? (w / 2 - 10) / Math.abs(Math.cos(a)) : 1e9, sy2 = Math.abs(Math.sin(a)) > 1e-3 ? (h / 2 - 10) / Math.abs(Math.sin(a)) : 1e9, L = Math.min(sx2, sy2);
@@ -1622,7 +2037,7 @@ async function open(o = {}) {
   const score = { pts: 0, n: 0, seen: new Set(), cnt: new Map() }, scoreB = $('.dfScore b'), scoreS = $('.dfScore span'), flash = $('.dfFlash');
   const BASE = { boat: 100, person: 150, vehicle: 120 };
   const showScore = (p, n, s) => { scoreB.textContent = p; scoreS.textContent = `${n} photo${n === 1 ? '' : 's'} · ${s} target${s === 1 ? '' : 's'}`; };
-  const takePhoto = () => {
+  const takePhoto = () => { sfx('shutter');
     flash.style.transition = 'none'; flash.style.opacity = .8; requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = 'opacity .4s'; flash.style.opacity = 0; }));
     gcam.updateMatrixWorld(); let best = null, far = null; const w = new T3.Vector3();
     for (const tg of targets) { if (!tg.route) continue; const b = tg.box, g2 = tg.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
@@ -1640,8 +2055,29 @@ async function open(o = {}) {
     const pts = Math.max(5, Math.round(best.sc * (first ? 1 : .25) * (st.irPal >= 0 ? 1.15 : 1) / 5) * 5);
     score.pts += pts; score.n++; showScore(score.pts, score.n, score.seen.size);
     const how = best.size >= .15 && best.centre < .25 ? 'sharp and well framed' : best.size < .15 ? 'zoom in for more' : 'centre it for more';
+    if (first && isContact(best.tg) && CAM && netS && netS.cm) { msg(`+${pts} · PHOTO SENT TO VISBY-ACTUAL FOR ID`, 2600); return; }
+    if (first && isContact(best.tg)) { const bonus = best.tg.fish ? 20 : 50; score.pts += bonus; showScore(score.pts, score.n, score.seen.size); idSay(best.tg, true);
+      msg(`+${pts + bonus} · CONTACT IDENTIFIED: ${best.tg.fish ? 'FISHING BOAT · FRIENDLY' : 'USV · HOSTILE'}`, 3200); return; }
     msg(`+${pts} · ${best.tg.name}${first ? ' · new target' : ''} · ${how}`, 2600);
   };
+  // announce identified contacts once (on the computer also when the phone took the photo)
+  // first-level tutorial: three prompts, each cleared by doing it
+  const tutEl = document.createElement('div'); tutEl.className = 'dfTut'; tutEl.hidden = true; root.appendChild(tutEl);
+  const PH = touch || HOST, ON = HOST ? 'On your phone: ' : '';
+  const TUT = [[ON + (PH ? 'push the LEFT stick up to take off' : 'hold R or Space to climb and take off')],
+    [ON + (PH ? 'drag on the screen to aim the camera, then tap the boat to lock on' : 'drag with the mouse or use the arrow keys to aim, then click the boat to lock on')],
+    [ON + (PH ? 'fly within 200 m, then press the white button to take the photo' : 'fly within 200 m, then click the white button or press P to take the photo')]];
+  let tutS = -1, tutT = 0, tutTxt = '';
+  const tutTick = now => { const q = AUTH ? ms : (netS && netS.ms); if (introOn || !q || q.p === 'none') { tutEl.hidden = true; return; }
+    const lv1 = q.p === 'run' && num(AUTH ? q.lv : (q.lv ?? 1), 1) === 1 && (AUTH ? q.lv === 1 : /LEVEL 1 /.test(q.l || ''));
+    if (tutS < 0) { if (!lv1) return; tutS = 0; }
+    if (tutS < 3) { const agl = st.y - groundAt(st.x, st.z); if (!lv1) tutS = 3; else { if (tutS === 0 && !st.landed && agl > 8) tutS = 1; if (tutS === 1 && st.track) tutS = 2; } if (tutS === 3) tutT = now; }
+    const txt = tutS < 3 ? `<b>${tutS + 1}/3</b>${TUT[tutS][0]}` : (now - tutT < 2500 && q.p === 'done' ? '<b>✓</b>That is it. Find more targets on each level.' : '');
+    if (txt !== tutTxt) { tutTxt = txt; tutEl.innerHTML = txt; } tutEl.hidden = !txt; };
+  const idDone = new Set(); let allIdSaid = false;
+  const idSay = (tg, local) => { if (idDone.has(tg)) return; idDone.add(tg); sfx(tg.fish ? 'id' : 'hostile'); if (!CAM || local) speak(tg.fish ? 'Contact identified. Fishing boat. Friendly.' : 'Contact identified. Hostile U S V.');
+    const all = targets.filter(isContact); if (!allIdSaid && all.every(isId)) { allIdSaid = true; setTimeout(() => { if (alive) { speak('All radar contacts identified.'); msg('ALL RADAR CONTACTS IDENTIFIED', 3500); } }, 2600); } };
+  const idTick = () => { if (!radarOn) return; for (const tg of targets) if (isContact(tg) && !idDone.has(tg) && isId(tg)) idSay(tg, false); };
   on($('.dfShot'), 'click', takePhoto);
   // drop button on a phone paired with a computer (dropping needs the computer)
   { const db = document.createElement('button'); db.type = 'button'; db.className = 'dfDrop'; db.textContent = 'DROP'; db.hidden = !(CAM || SOLOP); root.appendChild(db); on(db, 'pointerdown', e => { e.stopPropagation(); if (CAM) dropN++; else dropBomb(); try { navigator.vibrate && navigator.vibrate(25); } catch (x) { } });
@@ -1651,9 +2087,9 @@ async function open(o = {}) {
   // run by the computer (or by the phone when it flies alone); the phone mirrors it
   const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB'); misEl.hidden = endEl.hidden = true;
   const AUTH = !CAM;
-  const LV = [{ n: 'USV', area: 0 }, { n: 'Hidden person', area: 140 }, { n: 'Fast USV', area: 0 }, { n: 'Drifting boat', area: 180 },
-    { n: 'Vehicle', area: 200 }, { n: 'Sailing boat', area: 220 }, { n: 'Person', area: 200 }];
-  const SAYN = { 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting boat': 'a boat drifting with its engine off', 'Vehicle': 'the car', 'Sailing boat': 'the sailing boat', 'Person': 'the person walking near the village' };
+  const LV = [{ n: 'USV', area: 0 }, { n: 'Hidden person', area: 140 }, { n: 'Fast USV', area: 0 }, { n: 'Drifting USV', area: 180 },
+    { n: 'Vehicle', area: 200 }, { n: 'Slow USV', area: 220 }, { n: 'Person', area: 200 }];
+  const SAYN = { 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting USV': 'a U S V drifting with its engine off', 'Vehicle': 'the car', 'Slow USV': 'the slow U S V', 'Person': 'the person walking near the village' };
   let pvN = 0, lastPv = 0, dropN = 0, lastDb = 0, seenEx = 0, ghostB = [];
   let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
   const SUN_DUSK = SUN.clone(), SUN_DAY = new T3.Vector3(-.42, .7, .58).normalize(); let timeMode = 0;
@@ -1709,16 +2145,48 @@ async function open(o = {}) {
       else if (ob.r > 0) { g.fillStyle = `rgba(255,90,54,${.18 + .1 * pul})`; g.strokeStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, Math.max(6, ob.r * k), 0, 7); g.fill(); g.stroke(); }
       else { g.fillStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, 4, 0, 7); g.fill(); g.strokeStyle = `rgba(255,90,54,${1 - pul})`; g.beginPath(); g.arc(ox, oy, 4 + pul * 9, 0, 7); g.stroke(); }
       g.fillStyle = '#fff'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText(`${Math.round(Math.hypot(ob.x - st.x, ob.z - st.z))} m`, R, s - 12); }
-    if (radarOn) { g.fillStyle = 'rgba(125,255,170,.9)'; for (const tg of targets) { if (tg.kind !== 'boat' || !tg.route) continue; const [bx2, by2] = P(tg.g.position.x, tg.g.position.z); if (Math.hypot(bx2 - R, by2 - R) > R - 6) continue; g.beginPath(); g.arc(bx2, by2, 2.5, 0, 7); g.fill(); } }
+    if (radarOn) { for (const tg of targets) { if (!isContact(tg)) continue; const [bx2, by2] = P(tg.g.position.x, tg.g.position.z); if (Math.hypot(bx2 - R, by2 - R) > R - 6) continue; g.fillStyle = ctCol(tg); g.beginPath(); g.arc(bx2, by2, 2.5, 0, 7); g.fill(); } }
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(R, R - 7); g.lineTo(R - 5, R + 5); g.lineTo(R + 5, R + 5); g.closePath(); g.fill(); };
   if (HOST) root.classList.add('host');
+  // ---- trade-show mode (?show): the computer loops the intro and a demo flight until a phone pairs, and resets after a minute with no input ----
+  const SHOW = HOST && !!o.show; let demoT = 0, showAct = 0, showLast = '';
+  const toPad = () => { st.x = sx; st.z = sz; st.y = groundAt(sx, sz); st.vx = st.vy = st.vz = 0; st.landed = true; st.auto = null; st.track = null; st.gy = 0; st.gp = 0; st.ch = null; st.zoom = 1; };
+  const demoTick = (dt, now) => { if (!SHOW) return;
+    if (!peerSeen) { if (introOn) return; demoT += dt;
+      if (demoT > 48) { demoT = 0; toPad(); radarOn = false; idDone.clear(); iT = 0; capK = ''; introOn = true; root.classList.add('intro'); return; }
+      const c = VIS ? [VIS.x, VIS.z] : [sx, sz], k = Math.min(1, demoT / 6), a = demoT * .055 + 1, R = 170, h = groundAt(sx, sz) + 3 + k * 42;
+      const ox = c[0] + Math.sin(a) * R, oz = c[1] + Math.cos(a) * R, px = sx + (ox - sx) * k, pz = sz + (oz - sz) * k;
+      st.vx = (px - st.x) / Math.max(dt, .001); st.vz = (pz - st.z) / Math.max(dt, .001); st.vy = 0; st.x = px; st.z = pz; st.y = h; st.landed = false;
+      st.yaw = Math.atan2(Math.cos(a), Math.sin(a)); st.main = 'chase';
+      if (!st.track || demoT % 16 < dt) { let best = null, bd = 1e9; for (const tg of targets) if (isContact(tg) && !tg.fish) { const d = Math.hypot(tg.g.position.x - st.x, tg.g.position.z - st.z); if (d < bd) { bd = d; best = tg; } } st.track = best; st.zoom = 3; }
+      return; }
+    // paired: watch for a player who walked away
+    const c2 = netC; if (c2) { const sig = [c2.f, c2.r, c2.u, c2.yw, c2.z, c2.tr, c2.sp, c2.fly].map(v => typeof v === 'number' ? v.toFixed(2) : v).join(); if (sig !== showLast || Math.abs(num(c2.f)) + Math.abs(num(c2.r)) + Math.abs(num(c2.u)) + Math.abs(num(c2.yw)) > .1) { showLast = sig; showAct = now; } }
+    if (now - showAct > 60000 || now - peerSeen > 30000) { try { location.reload(); } catch (e) { } } };
+  const showPaired = () => { if (introOn) endIntro(); toPad(); demoT = 0; showAct = performance.now(); setTimeout(() => { if (!alive) return; help.hidden = true; if (ms.p === 'none') startLevel(1); }, 300); };
   // ---- opening shot: HMS Visby, and the tethered radar CX10 climbing to 50 m ----
   const icam = new T3.PerspectiveCamera(40, 1, .1, 12000), ITOT = 21, afterIntro = [];
   const iEl = document.createElement('div'); iEl.className = 'dfIntro'; iEl.innerHTML = '<div class="bars"></div><div class="cap"></div><div class="ron">RADAR ONLINE</div><button type="button" class="skip"><i></i><span>Hold to skip</span></button>'; root.appendChild(iEl);
   const iCap = iEl.querySelector('.cap'), iRon = iEl.querySelector('.ron'); let iT = 0, capK = '';
   const rdAlt = t => { const u = Math.max(0, Math.min(1, (t - 5.5) / 11)); return 50 * u * u * (3 - 2 * u); };
-  const setRadar = () => { if (radarOn) return; radarOn = true; radarOnT = tAll; if (introOn) { iRon.style.opacity = 1; setTimeout(() => iRon.style.opacity = 0, 3200); } else msg('RADAR ONLINE', 2500); speak('Radar online'); try { navigator.vibrate && navigator.vibrate(40); } catch (x) { } };
-  const rdTick = dt => { if (!RD) return; const want = introOn ? rdAlt(iT) : 50; RD.alt += (want - RD.alt) * (introOn ? 1 : Math.min(1, dt * .8));
+  const setRadar = () => { if (radarOn) return; radarOn = true; radarOnT = tAll; targets.filter(isContact).forEach((x, i) => setTimeout(() => alive && sfx('ping'), 250 + i * 180)); if (introOn) { iRon.style.opacity = 1; setTimeout(() => iRon.style.opacity = 0, 3200); } else msg('RADAR ONLINE', 2500); speak('Radar online'); try { navigator.vibrate && navigator.vibrate(40); } catch (x) { } };
+  const shM = new T3.MeshBasicMaterial({ map: glowTex, color: 0x000000, transparent: true, depthWrite: false, opacity: .5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  const shadowB = dual(new T3.Mesh(new T3.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shM), shM, new T3.MeshBasicMaterial({ visible: false })); shadowB.renderOrder = 2; shadowB.frustumCulled = false; scene.add(shadowB);
+  root._shadow = () => [shadowB.visible, shadowB.position.toArray().map(v => +v.toFixed(1)), shadowB.scale.toArray().map(v => +v.toFixed(1)), +shM.opacity.toFixed(2), [st.x, st.y, st.z].map(v => +v.toFixed(1))];
+  const envTick = () => { const t4 = tAll;
+    { const g0 = groundAt(st.x, st.z), agl = Math.max(0, st.y - g0), sy = Math.max(SUN.y, .07), k = Math.max(0, 1 - agl / 40) * (nightOn ? 0 : 1) * (introOn ? 0 : 1);
+      const hx = -SUN.x / sy * agl, hz = -SUN.z / sy * agl, hl = Math.hypot(hx, hz), cl = hl > 28 ? 28 / hl : 1, px = st.x + hx * cl, pz = st.z + hz * cl;
+      shadowB.visible = k > .01; shadowB.position.set(px, groundAt(px, pz) + .06, pz); const sc = 2.3 + agl * .04; shadowB.scale.set(sc, 1, sc * (1 + Math.min(2.5, .12 / sy))); shadowB.rotation.y = Math.atan2(SUN.x, SUN.z); shM.opacity = .55 * k * (timeMode === 2 ? 1 : .7); }
+    for (const m of MOOR) { m.g.position.y = .06 * Math.sin(t4 * .9 + m.ph); m.g.rotation.z = .035 * Math.sin(t4 * .7 + m.ph); m.g.rotation.x = .02 * Math.sin(t4 * .55 + m.ph * 2); }
+    if (LHL) LHL.material.opacity = ((t4 % 6) < .7 ? 1 : .06) * (timeMode === 2 ? .3 : 1); };
+  const shipTick = () => { envTick(); if (!VG) return; const t3 = tAll;
+    VM.r = .013 * Math.sin(t3 * .52) + .005 * Math.sin(t3 * 1.31 + 1); VM.p = .004 * Math.sin(t3 * .41 + 2) + .0015 * Math.sin(t3 * 1.1); VM.h = .14 * Math.sin(t3 * .63) + .05 * Math.sin(t3 * 1.7 + .5);
+    VG.rotation.x = VM.p; VG.rotation.z = VM.r; VG.position.y = VM.h;
+    if (VFOAM) { const dh = .14 * .63 * Math.cos(t3 * .63) + .05 * 1.7 * Math.cos(t3 * 1.7 + .5), dr = .013 * .52 * Math.cos(t3 * .52); VFOAM.uSlap.value = Math.min(1, Math.abs(dh) * 4 + Math.abs(dr) * 60); }
+    if (RD) { const o2 = visOff(-1.7, 19.8); RD.stn.position.y = RD.stnY + o2; RD.stn.rotation.set(VM.p, VIS.yaw, VM.r, 'YXZ'); RD.top.y = RD.topY + o2; RD.base = RD.base0 + visOff(0, 19.8); }
+    if (OPR) OPR.position.y = OPR.userData.y0 + visOff(3, 27);
+    if (st.landed && visTop(st.x, st.z) > 0) st.y = groundAt(st.x, st.z); };
+  const rdTick = dt => { shipTick(); if (!RD) return; const want = introOn ? rdAlt(iT) : 50; RD.alt += (want - RD.alt) * (introOn ? 1 : Math.min(1, dt * .8));
     if (!RD.spin && (introOn ? iT > 4 : true)) { RD.spin = true; RD.blades.forEach(b => b.visible = false); RD.rdiscs.forEach(d => d.visible = true); }
     const air = Math.min(1, RD.alt / 3), bob = air * (Math.sin(tAll * .7) * .25 + Math.sin(tAll * 1.9) * .08);
     RD.g.position.y = RD.base + RD.alt + bob; RD.g.rotation.x = air * Math.sin(tAll * .9) * .025; RD.g.rotation.z = air * (.04 + Math.sin(tAll * 1.3) * .02);
@@ -1736,16 +2204,23 @@ async function open(o = {}) {
     else if (t < 10) { const k2 = (t - 4.5) / 5.5, p = shipPt(2.2 - k2 * .4, RD.base + .45, 22.6 + k2 * .6); icam.fov = 62; icam.position.copy(p); icam.lookAt(d.x, d.y + .2, d.z); }
     else if (t < 15) { const k2 = (t - 10) / 5, side = shipPt(7 - k2 * 2, 0, 19.8 - 4 + k2 * 3); icam.fov = 38; icam.position.set(side.x, d.y - 2.2 + k2 * 1.2, side.z); icam.lookAt(d.x, d.y + .1, d.z); }
     else { const k2 = sm((t - 15) / 5), c = shipPt(0, 0, 0), near = shipPt(8, d.y - 1, 12), far = shipPt(125, 0, -70); far.y = 36; const p = lerp3(near, far, k2); icam.fov = 38 + k2 * 8; icam.position.copy(p); icam.lookAt(lerp3(d, new T3.Vector3(c.x, (d.y + 6) * .5, c.z), k2)); } };
+  root._h = heightAt; root._piv = () => drone.userData.piv; root._explode = (x, z, w) => explode(x, groundAt(x, z), z, w); root._moor = () => MOOR.map(m => [m.g.position.x, m.g.position.z]);
   root._iT = v => { if (v != null) iT = v; return [introOn, iT, skT0]; }; root._rd = () => RD && [RD.att.y, RD.g.position.y];
-  const endIntro = () => { if (!introOn) return; introOn = false; root.classList.remove('intro'); if (!MAPV && !HOST) mapEl.hidden = true; if (RD) RD.alt = 50; setRadar(); while (afterIntro.length) afterIntro.shift()(); };
+  const bootEl = document.createElement('div'); bootEl.className = 'dfBoot'; bootEl.hidden = true; root.appendChild(bootEl);
+  const boot = () => { const L2 = ['<b>DRAGONEYE 2</b> · SYSTEM START', '', 'GIMBAL CALIBRATION ........... <b>OK</b>', 'EO SENSOR 1920x1080 .......... <b>OK</b>', 'IR SENSOR 640x512 · NUC ...... <b>OK</b>',
+      `VIDEO LINK${NET ? ' · PHONE' : ''} ............. <b>OK</b>  -58 dBm`, 'GNSS · 14 SATELLITES ......... <b>OK</b>', 'RADAR FEED · RAYMARINE ....... ' + (radarOn ? '<b>OK</b>' : '<i>WAIT</i>'), '', '<b>READY</b>'];
+    bootEl.hidden = false; bootEl.style.opacity = 1; const pre = document.createElement('pre'); bootEl.innerHTML = ''; bootEl.appendChild(pre); let i = 0;
+    const step = () => { if (!alive) return; if (i < L2.length) { pre.innerHTML += (i ? '\n' : '') + L2[i++]; setTimeout(step, i === 1 ? 420 : 230); } else setTimeout(() => { bootEl.style.opacity = 0; setTimeout(() => { bootEl.hidden = true; }, 650); }, 650); }; step(); };
+  const endIntro = () => { if (!introOn) return; introOn = false; root.classList.remove('intro'); if (!MAPV && !HOST) mapEl.hidden = true; if (RD) RD.alt = 50; setRadar(); while (afterIntro.length) afterIntro.shift()(); if (!HOST) boot(); };
   // skipping needs a 2 s hold on the button (or on Esc / Space), with a bar filling across it
   const skB = iEl.querySelector('.skip'), skBar = skB.firstChild; let skT0 = 0, skRaf = 0;
   const skStop = () => { skT0 = 0; cancelAnimationFrame(skRaf); skBar.style.width = '0'; };
   const skGo = () => { if (!introOn || skT0) return; skT0 = performance.now(); const f = () => { if (!skT0 || !introOn) return; const k = Math.min(1, (performance.now() - skT0) / 2000); skBar.style.width = (k * 100) + '%'; if (k >= 1) { skStop(); endIntro(); } else skRaf = requestAnimationFrame(f); }; skRaf = requestAnimationFrame(f); };
   on(root, 'pointerdown', e => { if (!introOn) return; e.stopPropagation(); e.preventDefault(); if (skB.contains(e.target)) { try { skB.setPointerCapture(e.pointerId); } catch (x) { } skGo(); } }, true);
   for (const ev of ['pointerup', 'pointercancel']) on(window, ev, skStop, true); skB.addEventListener('pointerleave', skStop);
-  on(window, 'keydown', e => { if (!introOn) return; e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat && (e.key === 'Escape' || e.key === ' ')) skGo(); }, true);
-  on(window, 'keyup', e => { if (introOn && (e.key === 'Escape' || e.key === ' ')) skStop(); }, true);
+  let skKey = '';   // the key held to skip: swallowed until it is let go, so it doesn't also close the help card
+  on(window, 'keydown', e => { if (!introOn) { if (skKey && e.key === skKey) { e.stopImmediatePropagation(); e.preventDefault(); } return; } e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat && (e.key === 'Escape' || e.key === ' ')) { skKey = e.key; skGo(); } }, true);
+  on(window, 'keyup', e => { if (e.key === skKey) { skKey = ''; if (introOn) skStop(); e.stopImmediatePropagation(); } }, true);
   on(root, 'click', e => { if (introOn) { e.stopPropagation(); e.preventDefault(); } }, true);
   root._setTime = setTime; root._lv = startLevel;
   root._enemies = enemies; root._ms = () => ms;
@@ -1819,11 +2294,13 @@ async function open(o = {}) {
     st.tilt[0] += (Math.max(-.4, Math.min(.4, -af * .05)) - st.tilt[0]) * Math.min(1, dt * 4); st.tilt[1] += (Math.max(-.4, Math.min(.4, -ar * .05)) - st.tilt[1]) * Math.min(1, dt * 4);
     }
     const air = st.landed ? 0 : Math.min(1, (st.y - groundAt(st.x, st.z)) / 3), gw = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wfx = WIND_DIR.x * WIND * gw, wfz = WIND_DIR.y * WIND * gw, sy2 = Math.sin(st.yaw), cy2 = Math.cos(st.yaw), lean0 = air * (wfx * sy2 - wfz * cy2) * .012, lean1 = air * (wfx * cy2 + wfz * sy2) * .012, wb0 = lean0 + air * (Math.sin(tAll * 1.7) * .03 + Math.sin(tAll * 3.3 + 1) * .014 + Math.sin(tAll * 7.1) * .005), wb1 = lean1 + air * (Math.sin(tAll * 1.3 + 2) * .032 + Math.sin(tAll * 2.9 + .5) * .015 + Math.sin(tAll * 6.3 + 3) * .005);
-    if (st.acro) { drone.position.set(st.x, st.y, st.z); drone.quaternion.copy(st.q); } else drone.position.set(st.x, st.y + air * Math.sin(tAll * 1.1) * .06, st.z), drone.rotation.set(st.tilt[0] + wb0, -st.yaw + air * Math.sin(tAll * .8) * .015, st.tilt[1] + wb1);
+    const HCd = drone.userData.hc || 0;
+    if (st.acro) { drone.position.set(st.x, st.y + HCd, st.z); drone.quaternion.copy(st.q); } else drone.position.set(st.x, st.y + HCd + air * Math.sin(tAll * 1.1) * .06, st.z), drone.rotation.set(st.tilt[0] + wb0, -st.yaw + air * Math.sin(tAll * .8) * .015, st.tilt[1] + wb1);
     discs.forEach(d => d.visible = !st.landed);
     if (drone.userData.strobe) { const ph2 = tAll % 1.3; drone.userData.strobe.visible = !modeIR && !st.landed && (ph2 < .05 || (ph2 > .16 && ph2 < .21)); }
     // targets move
-    for (const t of targets) { if (!t.route) continue; if (!CAM) t.s += t.speed * dt; const [x, z, h] = routeAt(t.route, t.s); const y = t.kind === 'boat' ? Math.sin(tAll * 1.3 + t.s * .01) * .08 : groundAt(x, z);
+    for (const t of targets) { if (!t.route) continue; if (t.ovr) { const o = t.ovr; t.g.visible = o.m !== 'gone'; const sink = o.m === 'dead' ? Math.min(1.6, (tAll - (o.t || tAll)) * .08) : 0;
+        t.g.position.set(o.x, Math.sin(tAll * 1.3) * .08 - sink, o.z); t.g.rotation.set(o.m === 'dead' ? .12 : 0, -o.h, o.m === 'dead' ? .18 : Math.sin(tAll * 1.1) * .03); continue; } t.g.visible = true; if (!CAM) t.s += t.speed * dt; const [x, z, h] = routeAt(t.route, t.s); const y = t.kind === 'boat' ? Math.sin(tAll * 1.3 + t.s * .01) * .08 : groundAt(x, z);
       t.g.position.set(x, y, z); t.g.rotation.set(t.kind === 'boat' ? Math.sin(tAll * .9 + t.s) * .02 : 0, -h, t.kind === 'boat' ? Math.sin(tAll * 1.1) * .03 : 0); }
     // gimbal camera at the DragonEye
     drone.updateMatrixWorld(true);
@@ -1841,8 +2318,8 @@ async function open(o = {}) {
       if (num(rc.acT) > rAcT) { rAcT = num(rc.acT); setAcro(rc.ac); }
       const tr = Math.round(num(rc.tr, -1)), tt = tr >= 0 && tr < targets.length ? targets[tr] : null; if (tt !== st.track) { st.track = tt; trBtn.setAttribute('aria-pressed', !!tt); trBtn.textContent = tt ? 'Stop tracking' : 'Track'; flBtn.hidden = !tt; } }
     if (NET && now - netSent > 66) { netSent = now; try {
-      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ac: st.acro ? 1 : 0, acT: acroT, q: st.acro ? st.q.toArray().map(v => +v.toFixed(4)) : null, ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: timeMode, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0) });
-      else NET.send('c', { n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN, pv: pvN, ac: st.acro ? 1 : 0, acT: acroT });
+      if (HOST) NET.send('s', { n: ++netN % 100000, x: +st.x.toFixed(2), y: +st.y.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(4), t0: +st.tilt[0].toFixed(3), t1: +st.tilt[1].toFixed(3), vx: +st.vx.toFixed(2), vz: +st.vz.toFixed(2), l: st.landed, b: Math.round(st.bat), s: targets.map(t => t.route ? +t.s.toFixed(1) : 0), ac: st.acro ? 1 : 0, acT: acroT, q: st.acro ? st.q.toArray().map(v => +v.toFixed(4)) : null, ms: { p: ms.p, kind: ms.kind, ti: ms.ti, ei: ms.ei, l: lvLine(), ax: Math.round(ms.ax), az: Math.round(ms.az), ar: ms.ar, k: ms.k, s: ms.s }, nt: timeMode, ex: exList, bb: bombs.map(b2 => [Math.round(b2.m.position.x * 10) / 10, Math.round(b2.m.position.y * 10) / 10, Math.round(b2.m.position.z * 10) / 10]), ed: enemies.map(e => e.dead ? 1 : 0), cm: CMD ? cmState() : null });
+      else NET.send('c', { spot: { k: spotK, v: spotV }, n: ++netN % 100000, f: +f.toFixed(2), r: +r.toFixed(2), u: +u.toFixed(2), yw: +yw.toFixed(2), gy: +st.gy.toFixed(4), ch: +(st.ch ?? st.yaw + st.gy).toFixed(4), gp: +st.gp.toFixed(4), z: +st.zoom.toFixed(2), p: st.irPal, tr: st.track ? targets.indexOf(st.track) : -1, fly: netFly, sp: score.pts, sn: score.n, ss: score.seen.size, mc: netMis.i, mn: netMis.n, sid: [...score.seen].map(x => targets.indexOf(x)), pk: targets.map(x => score.cnt.get(x) || 0), db: dropN, pv: pvN, ac: st.acro ? 1 : 0, acT: acroT });
     } catch (e) { } }
     if (st.home && !st.track) { const k3 = Math.min(1, dt * 2.5); st.ch = st.yaw + wrapA((st.ch ?? st.yaw) - st.yaw) * (1 - k3); st.gp *= (1 - k3); if (Math.abs(wrapA(st.ch - st.yaw)) + Math.abs(st.gp) < .002) { st.ch = st.yaw; st.gp = 0; st.home = false; } }
     const jit = st.landed ? 0 : .00012 + .00026 * Math.abs(Math.sin(tAll * .37));
@@ -1860,11 +2337,11 @@ async function open(o = {}) {
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
-    lifeTick(dt); if (AUTH) bombTick(dt); fxTick(dt); rdTick(dt);
+    lifeTick(dt); if (AUTH) bombTick(dt); fxTick(dt); rdTick(dt); cmTick(dt); pilotTick(); idTick(); tutTick(performance.now()); demoTick(dt, performance.now());
     // camera finishing: autofocus, heat shimmer, sun glare and exposure, thermal quirks
     const nowS = now / 1000; let blur = 0;
-    if (st.zoom > 1.6) { const za = nowS - st.zoomT, fa = nowS - st.focT, x = Math.min(za, fa); blur = za < .08 ? 1 : Math.exp(-x * 5) * (.55 + .45 * Math.abs(Math.cos(x * 13))); blur *= .0045 * Math.min(1, (st.zoom - 1.6) / 4); }
-    const shim = Math.pow(Math.max(0, (st.zoom - 8) / 32), 1.2) * (ir ? 1.3 : 1);
+    if (st.zoom > 1.3) { const za = nowS - st.zoomT, fa = nowS - st.focT, x = Math.min(za, fa); blur = za < .08 ? 1 : Math.exp(-x * 4) * (.5 + .5 * Math.abs(Math.cos(x * 11))); blur *= .006 * Math.min(1, (st.zoom - 1.3) / 3.5); }   // autofocus hunts after a zoom or a new lock
+    const shim = Math.pow(Math.max(0, (st.zoom - 8) / 32), 1.2) * (ir ? 1.3 : 1) + (ir ? .35 + .25 * Math.min(1, st.zoom / 10) : 0);   // thermal always shimmers a little over the water
     let sunK = 0; const sp = gcam.position.clone().add(SUN.clone().multiplyScalar(4000)).project(gcam);
     if (!ir && sp.z < 1) { const rr = Math.hypot(sp.x * gcam.aspect, sp.y); sunK = Math.pow(Math.max(0, 1 - rr / 1.5), 2);
       if (sunK > 0) for (let s = 20; s < 3000; s *= 1.25) { const q = gcam.position.clone().addScaledVector(SUN, s); if (q.y < groundAt(q.x, q.z) + 8) { sunK = 0; break; } } }
@@ -1889,7 +2366,7 @@ async function open(o = {}) {
     if (introOn) { introCam(); renderView(icam, false, 0, 0, W, H, null, true); freezeNow = false;
       if (radarOn) { const mw = Math.round(Math.min(W * .3, 300)), mh = Math.round(mw * .72); drawMap([W - mw - 20, Math.round(H * .07) + 20, mw, mh], true); } }
     else {
-    if (HOST) { hostViews(W, H, now); freezeNow = false; drawOsd(false, now); }
+    if (HOST) { hostViews(W, H, now); freezeNow = false; if (!root.classList.contains('dir') && !root.classList.contains('cmdr')) drawOsd(false, now); }
     else if (MAPV && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
     else { if (SOLOP) poseDcam(); renderView(mainCam, ir && (mainCam === gcam || mainCam === dcam), 0, 0, W, H, mainCam === gcam ? post : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
     if (!HOST) downO.hidden = true;
@@ -1921,13 +2398,13 @@ async function open(o = {}) {
       if (touch) { hudL.textContent = `HDG ${String(Math.round(deg(st.yaw))).padStart(3, '0')}° · CAM ${String(Math.round(deg(st.yaw + st.gy))).padStart(3, '0')}° ${fmt(st.gp * 180 / Math.PI)}° · ALT ${fmt(agl)} m · ${fmt(Math.hypot(st.vx, st.vz), 1)} m/s · BAT ${mins} min · WIND ${WIND} SW · ${ir ? 'IR ' + PALN[st.irPal] : 'EO'} · ${st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)}× · RNG ${laserR ? fmt(laserR[0]) + ' m' : '—'}`; } else
       hudL.textContent = `ALT  ${fmt(agl)} m AGL\nSPD  ${fmt(Math.hypot(st.vx, st.vz), 1)} m/s\nHDG  ${String(Math.round(deg(st.yaw))).padStart(3, '0')}°\nBAT  ${mins} min\nWIND ${WIND} m/s SW\nPOS  ${ll[0].toFixed(5)} N\n     ${ll[1].toFixed(5)} E`;
       let tl2 = '—'; if (laserR) { const q2 = latlon(laserR[1], laserR[2]); tl2 = `${fmt(laserR[0])} m\n${q2[0].toFixed(5)} N  ${q2[1].toFixed(5)} E`; }
-      hudR.textContent = `${ir ? 'IR  ' + PALN[st.irPal].toUpperCase() : 'EO  ' + ['DUSK', 'NIGHT', 'DAY'][timeMode]}\nZOOM ${st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)}×\nAZ ${String(Math.round(deg(st.yaw + st.gy))).padStart(3, '0')}°  EL ${fmt(st.gp * 180 / Math.PI)}°\nRNG ${tl2}`;
+      hudR.textContent = `${ir ? 'IR  ' + PALN[st.irPal].toUpperCase() : 'EO  ' + ['DUSK', 'NIGHT', 'DAY'][timeMode]}\nZOOM ${st.zoom < 10 ? st.zoom.toFixed(1) : Math.round(st.zoom)}×\nAZ ${String(Math.round(deg(st.yaw + st.gy))).padStart(3, '0')}°  EL ${fmt(st.gp * 180 / Math.PI)}°\nRNG ${tl2}${radarOn ? `\nCONTACTS ${targets.filter(x => isContact(x) && isId(x)).length}/${targets.filter(isContact).length} ID` : ''}`;
     }
   };
   $('.dfL').remove(); help.hidden = !!(HOST && o.qr) || CAM;
   trBtn.hidden = true;
   if (RD && !CAM) { setTime(0); introOn = true; root.classList.add('intro'); const hh = help.hidden; help.hidden = true; afterIntro.push(() => { help.hidden = hh || (touch && !NET); }); }
-  else if (RD) { RD.alt = 50; radarOn = true; radarOnT = -99; }
+  else if (RD) { RD.alt = 50; radarOn = true; radarOnT = -99; setTimeout(boot, 300); }
   else radarOn = true;
   const soloStart = () => { if (touch && !NET) { help.hidden = true; root.querySelector('[data-a=centre]').hidden = false; 
     msg('Tap a boat, vehicle or person to track it. Get within 200 m of one and take a photo to score', 5000); setTimeout(() => { if (alive && st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; } startLevel(1); }, 1200); } };
@@ -1946,6 +2423,8 @@ window.deFly={open};
 // directly (WebRTC, set up through the free PeerJS service).
 {const $=id=>document.getElementById(id),btn=$('deFly'),mv=$('mv'),vid=$('flyV');let busy=false,peer=null;
  const OPTS={base:'assets/',flightMin:88,mount:{pos:[-.025,-.06,.65],ry:-Math.PI/2}};
+ // trade-show mode: add ?show to the address; the computer starts the game by itself and loops a demo until a phone pairs
+ const SHOW=/[?&#]show\b/.test(location.search+location.hash);OPTS.show=SHOW;
  const link=()=>{const s={last:{},conn:null,send(k,v){if(s.conn&&s.conn.open)try{s.conn.send({k,v});}catch(e){}},get(k){return s.last[k]||null;}};
   s.attach=c=>{s.conn=c;c.on('data',m=>{if(m&&typeof m.k==='string'&&m.v&&typeof m.v==='object')s.last[m.k]={d:m.v,at:Date.now()};});};return s;};
  const waitFly=async()=>{for(let i=0;i<50&&!window.deFly;i++)await new Promise(r=>setTimeout(r,100));return window.deFly;};
@@ -1962,6 +2441,7 @@ window.deFly={open};
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
   peer=o.p;peer.on('connection',c=>c.on('open',()=>L.attach(c)));
   const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});
+ if(SHOW&&!/cam=/.test(location.hash))setTimeout(()=>btn&&btn.click(),900);
  // phone (opened from the QR code)
  const m=/cam=(\d{6})/.exec(location.hash||'');
  if(m){const code=m[1],ov=document.createElement('div');ov.id='phoneJoin';
