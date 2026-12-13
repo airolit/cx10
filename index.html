@@ -1296,9 +1296,9 @@ async function open(o = {}) {
   const rtIR = new T3.WebGLRenderTarget(640, 480, { type: T3.UnsignedByteType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
   const rtEO = new T3.WebGLRenderTarget(4, 4, { type: T3.HalfFloatType, samples: 4 });
   const quadS = new T3.Scene(), quadC = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const PU = { t: { value: null }, uRes: { value: new T3.Vector2(1, 1) }, uBlur: { value: 0 }, uShim: { value: 0 }, uTime: U.uTime, uSunUV: { value: new T3.Vector2() }, uSunK: { value: 0 }, uExpo: { value: 1 }, uFish: { value: 0 }, uFishT: { value: 1 }, uCrop: { value: 1 }, uHQ: { value: 0 }, uNoise: { value: 0 }, uBreath: { value: 1 }, uMB: { value: new T3.Vector2() } };
+  const PU = { t: { value: null }, uRes: { value: new T3.Vector2(1, 1) }, uBlur: { value: 0 }, uShim: { value: 0 }, uTime: U.uTime, uSunUV: { value: new T3.Vector2() }, uSunK: { value: 0 }, uExpo: { value: 1 }, uSat: { value: 1 }, uFish: { value: 0 }, uFishT: { value: 1 }, uCrop: { value: 1 }, uHQ: { value: 0 }, uNoise: { value: 0 }, uBreath: { value: 1 }, uMB: { value: new T3.Vector2() } };
   const POSTV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
-  const POSTF = (eo) => `uniform sampler2D t;uniform vec2 uRes,uSunUV;uniform float uBlur,uShim,uTime,uSunK,uExpo,uCrop,uHQ,uNoise,uBreath,uFish,uFishT;uniform vec2 uMB;varying vec2 vUv;
+  const POSTF = (eo) => `uniform sampler2D t;uniform vec2 uRes,uSunUV;uniform float uBlur,uShim,uTime,uSunK,uExpo,uSat,uCrop,uHQ,uNoise,uBreath,uFish,uFishT;uniform vec2 uMB;varying vec2 vUv;
    void main(){vec2 uv=.5+(vUv-.5)*uCrop*uBreath; float fv=1.;
     if(uFish>0.){float asp=uRes.x/uRes.y;vec2 p=(vUv-.5)*2.;p.y/=asp;float r=max(length(p),1e-5),th=r*uFish;vec2 q=p/r*tan(min(th,1.45))/uFishT;q.y*=asp;uv=.5+q*.5;fv=1.-smoothstep(.75,1.25,th/1.2)*.65;}
     uv+=uShim*vec2(sin(uv.y*230.+uTime*9.)+.5*sin(uv.y*577.-uTime*14.)+.3*sin(uv.x*90.+uTime*3.),.6*cos(uv.x*170.+uTime*7.)+.3*sin(uv.y*350.+uTime*11.))*.0012;
@@ -1316,6 +1316,7 @@ async function open(o = {}) {
        for(int i=0;i<24;i++){q+=dl;vec3 s=texture2D(t,clamp(q,0.,1.)).rgb;il+=smoothstep(1.1,2.6,dot(s,vec3(.3,.5,.2)))*w;w*=.95;}
        c+=vec3(1.,.62,.32)*il/24.*.55*uSunK;}}
     c*=uExpo;
+    if(uSat<.999)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uSat);
     if(uNoise>0.){float n1=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.3)*91.,vec2(12.9898,78.233)))*43758.5453),n2=fract(n1*91.7+.31);c*=1.+(n1-.5)*uNoise*2.;c+=vec3(n2-.5,n1-.5,(n1+n2)*.5-.5)*uNoise*.03;}` : `
     if(uNoise>0.){vec2 gp=floor(gl_FragCoord.xy/1.5);float n1=fract(sin(dot(gp+fract(uTime*7.3)*91.,vec2(12.9898,78.233)))*43758.5453),col=fract(sin(gp.x*7.13)*4375.85),row=fract(sin(gp.y*3.71+1.)*2375.1);
      c+=vec3((n1-.5)*uNoise+(col-.5)*uNoise*.22+(row-.5)*uNoise*.1);}`}   // thermal: grain plus the faint column/row pattern of a microbolometer
@@ -1353,7 +1354,7 @@ async function open(o = {}) {
     const p = post || {};
     if (!(ir && p.freeze)) { renderer.setScissorTest(false); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); }
     quad.material = ir ? postIR : postEO; PU.t.value = rt.texture; PU.uRes.value.set(rt.width, rt.height);
-    PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uCrop.value = p.crop || 1; PU.uFish.value = p.fish ? FISH_H : 0; PU.uFishT.value = Math.tan(FISH_S); PU.uHQ.value = HQ && big && !ir ? 1 : 0; PU.uNoise.value = ir ? .085 : (p.noise || 0); PU.uBreath.value = p.breath || 1; if (p.mb) PU.uMB.value.copy(p.mb); else PU.uMB.value.set(0, 0);
+    PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uSat.value = p.sat || 1; PU.uCrop.value = p.crop || 1; PU.uFish.value = p.fish ? FISH_H : 0; PU.uFishT.value = Math.tan(FISH_S); PU.uHQ.value = HQ && big && !ir ? 1 : 0; PU.uNoise.value = ir ? .085 : (p.noise || 0); PU.uBreath.value = p.breath || 1; if (p.mb) PU.uMB.value.copy(p.mb); else PU.uMB.value.set(0, 0);
     renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(quadS, quadC);
     if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); } if (shk) cam.position.copy(shk);
   };
@@ -1374,7 +1375,7 @@ async function open(o = {}) {
   const isContact = tg => tg.kind === 'boat' && !!tg.route, isId = tg => { const v = cmV(tg); return v ? (v === 'h' || v === 'f') : cntOf(tg) > 0; }, ctCol = tg => { const v = cmV(tg); if (v === 'p') return '#ffb74d'; if (v === 'h') return '#ff5252'; if (v === 'f') return '#69f0ae'; return isId(tg) ? (tg.fish ? '#69f0ae' : '#ff5252') : '#ffd54f'; };
   const dcam = new T3.PerspectiveCamera(58, 1, 0.3, 6000);
   // the CX10's down camera: a 120° fisheye (60° each side of the centre across the picture)
-  const FISH_H = 60 * Math.PI / 180, FISH_S = 68 * Math.PI / 180, FISHP = { fish: 1, noise: .02 };
+  const FISH_H = 60 * Math.PI / 180, FISH_S = 68 * Math.PI / 180, FISHP = { fish: 1, noise: .035, expo: 1.9, sat: .85 };   // low-light down camera: brighter than the eye at dusk and night
   const downO = document.createElement('canvas'); downO.className = 'dfDownO'; downO.hidden = true; root.appendChild(downO); const dg = downO.getContext('2d');
   const slotEls = ['L', 'R'].map(k => { const el = document.createElement('button'); el.type = 'button'; el.className = 'dfSlot'; el.hidden = true; el.innerHTML = '<span></span>'; root.appendChild(el); on(el, 'click', () => { const key = k === 'L' ? 'slotL' : 'slotR'; const v = st[key]; st[key] = st.pcMain; st.pcMain = v; }); return el; });
   const dwin = document.createElement('button'); dwin.type = 'button'; dwin.className = 'dfSlot'; dwin.hidden = true; dwin.innerHTML = '<span></span>'; root.appendChild(dwin);
@@ -1470,7 +1471,7 @@ async function open(o = {}) {
     const lt = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xff3020, depthWrite: false, transparent: true, blending: T3.AdditiveBlending })); lt.position.set(0, .1, 1.2); lt.scale.setScalar(1.6); g.add(lt); g.userData.lt = lt;
     g.scale.setScalar(1.6); scene.add(g); return g; };
   cm.uav = []; cm.uavN = 0; cm.nextUav = (HOST ? 120 : 60) + Math.random() * 60; cm.proj = [];
-  const uavSpawn = () => { if (!VIS) return; const n = CMD ? 3 : 3 + ((Math.random() * 3) | 0), a0 = Math.random() * Math.PI * 2, L = mp.size / 2 - 150;
+  const uavSpawn = () => { if (!VIS) return; const n = CMD ? 3 : 5 + ((Math.random() * 6) | 0), a0 = Math.random() * Math.PI * 2, L = mp.size / 2 - 150;
     for (let i = 0; i < n; i++) { const a = a0 + (i - 1) * .05, R = Math.min(5200, mp.size * .45); let x = VIS.x + Math.sin(a) * R, z = VIS.z - Math.cos(a) * R; x = Math.max(-L, Math.min(L, x)); z = Math.max(-L, Math.min(L, z));
       const u = { id: ++cm.uavN, x, z, y: 80 + Math.random() * 70, y0: 0, h: 0, sp: 42 + Math.random() * 10, hp: 2, alive: true, vy: 0, t0: tAll + i * 3, m: uavMesh() }; u.y0 = u.y; cm.uav.push(u); }
     const b = Math.round(brg(VIS.x, VIS.z, cm.uav[cm.uav.length - 1].x, cm.uav[cm.uav.length - 1].z)); sfx('hostile'); evPush({ k: 'call', t: `VISBY-ACTUAL: Drone${n > 1 ? 's' : ''} inbound, bearing ${String(b).padStart(3, '0')}. Keep clear.` }); };
@@ -1500,10 +1501,13 @@ async function open(o = {}) {
   const misTrail = (p, k) => { if (Math.random() > k) return; const sm = new T3.Sprite(smokeMat.clone()); sm.position.copy(p); sm.scale.setScalar(1.6); scene.add(sm); fx.push({ o: sm, t: 0, life: 3.5, k: 'smoke', vy: .4, sc: .45 }); };
   const samTick = dt => { if (!VIS) return;
     // launch: one missile per drone inside 4.5 km, one every 1.5 s, while there are missiles left
-    if (cm.sam > 0 && tAll - cm.samT > 1.5 && !cm.watch && (CMD || (cm.samCap || 0) > 0)) { const tg = cm.uav.filter(u => u.alive && tAll >= u.t0 && !cm.mis.some(m => m.u === u) && Math.hypot(u.x - VIS.x, u.z - VIS.z) < 4500).sort((a, b) => Math.hypot(a.x - VIS.x, a.z - VIS.z) - Math.hypot(b.x - VIS.x, b.z - VIS.z))[0];
-      if (tg) { cm.sam--; if (!CMD) cm.samCap--; cm.samT = tAll; const g0 = gunPos(), p = new T3.Vector3(g0.x, g0.y - 2, g0.z + 6); cm.mis.push({ id: ++cm.misN, p, v: new T3.Vector3(0, 70, 0), u: tg, t: 0, m: misMesh() }); muzzle(); evPush({ k: 'call', t: `Missile away · ${cm.sam} left` }); msg(`MISSILE AWAY · ${cm.sam} LEFT`, 1600); } }
+    if (cm.sam > 0 && tAll - cm.samT > 1.5 && !cm.watch && (CMD || (cm.samCap || 0) > 0)) { const tg = cm.uav.filter(u => u.alive && tAll >= u.t0 && !u.dodge && !cm.mis.some(m => m.u === u) && Math.hypot(u.x - VIS.x, u.z - VIS.z) < 4500).sort((a, b) => Math.hypot(a.x - VIS.x, a.z - VIS.z) - Math.hypot(b.x - VIS.x, b.z - VIS.z))[0];
+      if (tg) { cm.sam--; if (!CMD) cm.samCap--; cm.samT = tAll; const g0 = gunPos(), p = new T3.Vector3(g0.x, g0.y - 2, g0.z + 6); cm.mis.push({ id: ++cm.misN, p, v: new T3.Vector3(0, 70, 0), u: tg, t: 0, m: misMesh(), miss: !CMD && (cm.misOdd = !cm.misOdd) }); muzzle(); evPush({ k: 'call', t: `Missile away · ${cm.sam} left` }); msg(`MISSILE AWAY · ${cm.sam} LEFT`, 1600); } }
     for (let i = cm.mis.length - 1; i >= 0; i--) { const m = cm.mis[i]; m.t += dt;
-      if (!m.u || !m.u.alive) { m.u = cm.uav.filter(u => u.alive && tAll >= u.t0 && !cm.mis.some(q => q !== m && q.u === u))[0] || null; }
+      if (!m.lost && (!m.u || !m.u.alive)) { m.u = cm.uav.filter(u => u.alive && tAll >= u.t0 && !u.dodge && !cm.mis.some(q => q !== m && q.u === u))[0] || null; }
+      // 1 player: every other missile is decoyed at the last moment and flies past, so the gun has work
+      if (m.miss && m.u && m.t > .6 && Math.hypot(m.u.x - m.p.x, m.u.y - m.p.y, m.u.z - m.p.z) < 70) { m.u.dodge = true; m.u = null; m.lost = true; m.die = m.t + 1.4; m.v.add(new T3.Vector3(m.v.z, 25, -m.v.x).normalize().multiplyScalar(60)); msg('MISSILE MISSED · drone evaded', 1600); }
+      if (m.lost && m.t > m.die) { bigBoom(m.p.x, m.p.z, Math.max(2, m.p.y)); scene.remove(m.m); cm.mis.splice(i, 1); continue; }
       if (m.u && m.t > .6) { const tp = new T3.Vector3(m.u.x, m.u.y, m.u.z), d = tp.clone().sub(m.p), dist = d.length(), sp = Math.min(320, 70 + m.t * 160), lead = tp.add(new T3.Vector3(Math.sin(m.u.h), 0, -Math.cos(m.u.h)).multiplyScalar(m.u.sp * Math.min(3, dist / sp)));
         m.v.lerp(lead.sub(m.p).normalize().multiplyScalar(sp), Math.min(1, dt * 3.2)); if (dist < 12) { uavKill(m.u, 'sam'); scene.remove(m.m); cm.mis.splice(i, 1); continue; } }
       else if (m.t > .6) m.v.y -= 2 * dt;
@@ -1523,14 +1527,16 @@ async function open(o = {}) {
   // the commander sends the CX10 to look, accepts the photo, then decides: strike it or leave it
   // 1 player: delta wings attack HMS Visby too, and the ship defends herself (missiles reload slowly)
   const soloDef = dt => { if (CMD || CAM || introOn || !VIS || cm.dmg >= VHP) return; uavTick(dt); samTick(dt);
-    cm.samR = (cm.samR || 0) + dt; if (cm.samR > 25 && cm.sam < 10) { cm.samR = 0; cm.sam++; }
+    cm.samR = (cm.samR || 0) + dt; if (cm.samR > 12 && cm.sam < 10) { cm.samR = 0; cm.sam++; }
     // close-in defence: the 12.7 mm machine gun on the roof fires at any drone inside 900 m
-    const g0 = gunPos(), near = cm.uav.filter(u => u.alive && tAll >= u.t0).map(u => [u, Math.hypot(u.x - g0.x, u.y - g0.y, u.z - g0.z)]).filter(a => a[1] < 900).sort((a, b) => a[1] - b[1])[0];
+    const g0 = gunPos(), near = cm.uav.filter(u => u.alive && tAll >= u.t0).map(u => [u, Math.hypot(u.x - g0.x, u.y - g0.y, u.z - g0.z)]).filter(a => a[1] < 500).sort((a, b) => a[1] - b[1])[0];
     if (near) { const [u, d] = near; cm.ciT = (cm.ciT || 0) + dt; while (cm.ciT > .09) { cm.ciT -= .09; cm.ciN = (cm.ciN || 0) + 1; const lead = d / 880, tx = u.x + Math.sin(u.h) * u.sp * lead, tz = u.z - Math.cos(u.h) * u.sp * lead, sp = 2 + d * .012;
         const end = new T3.Vector3(tx + (Math.random() - .5) * sp, u.y + (Math.random() - .5) * sp, tz + (Math.random() - .5) * sp); if (cm.ciN % 2 === 0) tracerTo(g0, end, Math.max(.15, lead), false, 0);
-        if (Math.random() < Math.min(.5, 120 / (d + 60))) { u.hp -= .2; if (u.hp <= 0) uavKill(u, 'mg'); } }
+        if (d < 200 || Math.random() < Math.min(.9, 300 / (d + 100))) { u.hp -= .5; if (u.hp <= 0) uavKill(u, 'mg'); } }
+      // last-ditch: the gun never lets one reach the ship
+      for (const v of cm.uav) if (v.alive && tAll >= v.t0 && Math.hypot(v.x - g0.x, v.z - g0.z) < 130) { tracerTo(g0, new T3.Vector3(v.x, v.y, v.z), .12, false, 0); uavKill(v, 'mg'); }
       if (!cm.ciS || tAll - cm.ciS > 1.2) { cm.ciS = tAll; msg(`VISBY 12.7 mm ENGAGING · drone ${Math.round(d)} m`, 1200); } } else cm.ciT = 0;
-    if (st.started === false) return; cm.nextUav -= dt; if (cm.nextUav <= 0) { cm.nextUav = 70 + Math.random() * 70; cm.samCap = 2; uavSpawn(); msg('⚠ DRONES INBOUND · HMS VISBY IS DEFENDING HERSELF', 4000); } };
+    if (st.started === false) return; cm.nextUav -= dt; if (cm.nextUav <= 0) { cm.nextUav = 80 + Math.random() * 70; cm.samCap = 99; uavSpawn(); msg('⚠ DRONES INBOUND · HMS VISBY IS DEFENDING HERSELF', 4000); } };
   cm.unk = []; cm.unkN = 0; cm.nextUnk = 10; cm.utask = 0;
   const unkPos = u => u.e ? [u.e.x, u.e.z] : [u.t.g.position.x, u.t.g.position.z];
   const unkShown = u => { const p = unkPos(u); return u.st === 'unk' || u.st === 'task' ? [p[0] + u.ox, p[1] + u.oz] : p; };
@@ -2041,7 +2047,7 @@ async function open(o = {}) {
     { sun: SUN_DUSK, sc: 0xff9440, si: 2.9, hs: 0xd9a882, hg: 0x3a2c20, hi: 1.35, ex: .93, fog: 0xb88158, fn: 380, ff: 6000 },
     { sun: new T3.Vector3(.35, .45, -.82).normalize(), sc: 0xa9bcff, si: 1.4, hs: 0x8ea6d6, hg: 0x2a3040, hi: 1.25, ex: 1.05, fog: 0x2a3548, fn: 320, ff: 4200 },
     { sun: SUN_DAY, sc: 0xfff2df, si: 3.1, hs: 0xbcd3ee, hg: 0x5a5444, hi: 1.55, ex: .86, fog: 0xaebccb, fn: 520, ff: 9000 }];
-  const setTime = m => { m = [0, 1, 2].includes(m) ? m : 0; if (m === timeMode) return; timeMode = m; const T = TOD[m]; nightOn = m === 1; uNight.value = m === 1 ? 1 : 0; uDay.value = m === 2 ? 1 : 0;
+  const setTime = m => { m = [0, 1, 2].includes(m) ? m : 0; if (m === timeMode) return; timeMode = m; Object.assign(FISHP, [{ expo: 1.9, noise: .035, sat: .85 }, { expo: 4.2, noise: .06, sat: .55 }, { expo: 1, noise: .02, sat: 1 }][m]); const T = TOD[m]; nightOn = m === 1; uNight.value = m === 1 ? 1 : 0; uDay.value = m === 2 ? 1 : 0;
     SUN.copy(T.sun); sunL.position.copy(SUN).multiplyScalar(1000); sunL.color.set(T.sc); sunL.intensity = T.si; hemi.color.set(T.hs); hemi.groundColor.set(T.hg); hemi.intensity = T.hi; renderer.toneMappingExposure = T.ex;
     FOG_EO.color.set(T.fog); FOG_EO.near = T.fn; FOG_EO.far = T.ff; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
   const setNight = on2 => setTime(on2 ? 1 : 0);
