@@ -572,7 +572,7 @@ const CSS = `
 #defly .dfGrain{position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background-size:256px 256px}
 #defly .dfPair{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(12,13,15,.95);border:1px solid rgba(255,255,255,.15);padding:22px 24px;display:flex;gap:22px;align-items:center;max-width:calc(100% - 32px)}
 #defly .dfPair[hidden]{display:none}
-#defly .dfPair .qr{flex:none;background:#fff;padding:10px;line-height:0}#defly .dfPair .qr svg{width:210px;height:210px}
+#defly .dfPair .inv{display:flex;gap:6px;margin-top:6px;pointer-events:auto}#defly .dfPair .inv input{flex:1;min-width:0;font:12px ui-monospace,monospace;padding:7px 8px;background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.3)}#defly .dfPair .inv button{border:0;background:#c14829;color:#fff;font:600 12px Poppins,sans-serif;padding:7px 12px;cursor:pointer}#defly .dfPair .qr{flex:none;background:#fff;padding:10px;line-height:0}#defly .dfPair .qr svg{width:210px;height:210px}
 #defly .dfPair h3{margin:0 0 8px;font:700 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}#defly .dfPair p{margin:0 0 6px;color:#cfcac3;max-width:300px}
 #defly .dfPair b.code{display:block;font:700 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#db5c3d;margin:10px 0}
 #defly .dfPair button{margin-top:8px;background:rgba(236,233,228,.12);border:0;color:#fff;padding:9px 14px;font:500 13px Poppins,sans-serif;cursor:pointer}
@@ -633,7 +633,7 @@ const CSS = `
 #defly .dfBoot{position:absolute;inset:0;z-index:8;background:rgba(3,6,8,.9);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .6s}
 #defly .dfBoot pre{margin:0;font:600 13px/1.75 ui-monospace,Menlo,monospace;color:#cfe8d6;letter-spacing:.06em;white-space:pre}#defly .dfBoot pre b{color:#7dffaa;font-weight:700}#defly .dfBoot pre i{font-style:normal;color:#ff8a65}
 #defly .dfQ{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;opacity:.9}#defly .dfQ button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;margin:0}#defly .dfQ button[aria-pressed=true]{background:#c14829;border-color:#c14829}
-#defly.dir .dfHud,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
+#defly.dir .dfHud,#defly.dir .dfBar,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
 #defly .dfDir{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}#defly.dir .dfDir{display:block}
 #defly .dfDir .bug{position:absolute;left:22px;bottom:22px;display:flex;align-items:stretch;font:700 13px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #defly .dfDir .bug .live{background:#c8102e;padding:9px 12px;display:flex;align-items:center;gap:7px}#defly .dfDir .bug .live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:dfBlink 1.2s infinite}
@@ -665,6 +665,8 @@ const CSS = `
 #defly .dfCmd .card img{width:100%;display:block;border:1px solid rgba(255,255,255,.2);min-height:60px;background:#000}#defly .dfCmd .card .ct{color:#e6f1f7;font:600 13px/1.5 system-ui,sans-serif;margin:10px 0}
 #defly .dfCmd .card .cb{display:flex;gap:8px}#defly .dfCmd .card button[data-v=h]{background:#6b1d1d;border-color:#ff8a8a}#defly .dfCmd .card button[data-v=f]{background:#1d4d2a;border-color:#9be79b}
 #defly .dfCmd .fireb{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:8;background:#a1241c;color:#fff;border:2px solid #ffb0a8;font:800 16px ui-monospace,Menlo,monospace;letter-spacing:.2em;padding:12px 34px;border-radius:30px;cursor:pointer}
+#defly .dfCmd .wsel{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:8;display:flex;gap:6px}#defly .dfCmd .wsel button{background:rgba(10,18,24,.86);color:#cfe0ea;border:1px solid rgba(160,200,220,.4);padding:6px 12px;font:600 12px system-ui,sans-serif;border-radius:16px;cursor:pointer}#defly .dfCmd .wsel button.on{border-color:#ff8a65;color:#ff8a65}
+#defly .dfWBack{position:absolute;right:16px;top:16px;z-index:9;background:rgba(10,18,24,.85);color:#cfe0ea;border:1px solid rgba(160,200,220,.4);padding:8px 14px;font:600 12px system-ui,sans-serif;border-radius:18px;cursor:pointer}
 #defly .dfPil .task{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;background:rgba(8,20,28,.78);border:1px solid #80e0ff;color:#80e0ff;padding:5px 12px 5px 8px;font:700 12px ui-monospace,Menlo,monospace;pointer-events:none}
 #defly .dfPil .task i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid #80e0ff;display:block}
 #defly .dfPil .call{position:absolute;left:50%;top:130px;transform:translateX(-50%);z-index:7;background:rgba(8,20,28,.9);border-left:4px solid #80e0ff;color:#e6f1f7;padding:8px 14px;font:700 13px system-ui,sans-serif;pointer-events:none;max-width:70vw}
@@ -1333,10 +1335,12 @@ async function open(o = {}) {
     if (onWater) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 4, z); scene.add(sp); fx.push({ o: sp, t: 0, life: 1.6, k: 'splash' }); }
     if (AC) { try { const n = AC.createBufferSource(), b2 = AC.createBuffer(1, AC.sampleRate * 1.6, AC.sampleRate), dd = b2.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 3);
       n.buffer = b2; const lp2 = AC.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 300; const g2 = AC.createGain(); const dist = Math.hypot(x - st.x, z - st.z, y - st.y); g2.gain.value = Math.min(1.2, 60 / (dist + 20)); n.connect(lp2); lp2.connect(g2); g2.connect(AC.destination); n.start(AC.currentTime + Math.min(1.5, dist / 340)); } catch (e) { } } };
-  const fxTick = dt => { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t < 0) { f.o.visible = false; continue; } f.o.visible = !modeIR || f.k === 'fire' || f.k === 'spark'; const k = f.t / f.life;
+  const fxTick = dt => { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t < 0) { f.o.visible = false; continue; } f.o.visible = !modeIR || f.k === 'fire' || f.k === 'spark' || f.k === 'tracer'; const k = f.t / f.life;
       if (k >= 1) { scene.remove(f.o); f.o.material.dispose(); fx.splice(i, 1); continue; }
       if (f.k === 'fire') { f.o.scale.setScalar(f.big ? 14 + 16 * k : 4 + 26 * Math.sqrt(k)); f.o.material.opacity = 1 - k; }
       else if (f.k === 'spark') { f.v.y -= 9.8 * dt; f.o.position.addScaledVector(f.v, dt); f.o.scale.setScalar(.25 + 1.1 * (1 - k)); f.o.material.opacity = 1 - k; if (f.o.position.y < groundAt(f.o.position.x, f.o.position.z)) f.t = f.life; }
+      else if (f.k === 'tracer') { f.o.position.lerpVectors(f.a, f.b, k); f.o.material.opacity = 1; }
+      else if (f.k === 'mgspl') { f.o.scale.set(.6 + k * 1.2, .6 + k * 3.4, 1); f.o.position.y = .4 + k * 1.6; f.o.material.opacity = .8 * (1 - k); }
       else if (f.k === 'ring') { const r = 1 + 26 * Math.sqrt(k); f.o.scale.set(r, 1, r); f.o.material.opacity = .7 * (1 - k); }
       else if (f.k === 'smoke') { f.o.position.y += f.vy * dt * (1 - k * .6); f.o.position.x += WIND_DIR.x * WIND * .7 * dt * k * 2; f.o.position.z += WIND_DIR.y * WIND * .7 * dt * k * 2; f.o.scale.setScalar(5 + 26 * k); f.o.material.opacity = .75 * (1 - k); }
       else { f.o.scale.set(6 + 6 * k, 14 * Math.sin(Math.PI * Math.min(1, k * 1.3)) + 1, 1); f.o.position.y = f.o.scale.y / 2; f.o.material.opacity = .9 * (1 - k); } }
@@ -1481,8 +1485,9 @@ async function open(o = {}) {
   // ---- link between the computer and the phone ----
   const netEl = $('.dfNet'); let netS = null, netC = null, netSent = 0, peerSeen = 0;
   const pairEl = $('.dfPair');
-  if (HOST && o.qr) { pairEl.innerHTML = '<div class="qr"></div><div><h3>Use this QR code with your phone</h3><p>Point your phone camera at it, open the link, then press <b>Connect</b> on the phone.</p><p style="margin-top:8px">Pairing code</p><b class="code"></b><p>Your phone is the controller. Hold it sideways.</p></div>';
-    pairEl.querySelector('.qr').innerHTML = o.qr; pairEl.querySelector('.code').textContent = o.code || ''; pairEl.hidden = false; }
+  if (HOST && o.qr) { pairEl.innerHTML = '<div class="qr"></div><div><h3>Use this QR code with your phone</h3><p>Point your phone camera at it, open the link, then press <b>Connect</b> on the phone.</p><p style="margin-top:8px">Pairing code</p><b class="code"></b><p>Your phone is the controller. Hold it sideways.</p>' + (o.invite ? '<p style="margin-top:10px"><b>Friend in another place?</b> Send them this link to open on their phone:</p><div class="inv"><input readonly><button type="button">Copy link</button></div>' : '') + '</div>';
+    pairEl.querySelector('.qr').innerHTML = o.qr; pairEl.querySelector('.code').textContent = o.code || ''; pairEl.hidden = false;
+    const inv = pairEl.querySelector('.inv'); if (inv) { const ip = inv.querySelector('input'), ib = inv.querySelector('button'); ip.value = o.invite; ip.addEventListener('pointerdown', e => e.stopPropagation()); ib.addEventListener('click', async e => { e.stopPropagation(); let ok = false; try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Fly the DragonEye', text: 'Join my CX10 mission: open this on your phone', url: o.invite }); ok = true; } else { await navigator.clipboard.writeText(o.invite); ok = true; } } catch (x) { } if (!ok) { ip.focus(); ip.select(); try { ok = document.execCommand('copy'); } catch (x) { } } ib.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(() => ib.textContent = 'Copy link', 2500); }); } }
   if (NET) { netEl.hidden = false; netEl.textContent = CAM ? 'Phone camera · connecting to the computer…' : `Phone camera · code ${o.code || ''} · waiting for the phone`;
   }
   let lastNetD = null, netN = 0;
@@ -1697,26 +1702,40 @@ async function open(o = {}) {
   // Any of the four can be the big screen; the other three sit in windows and swap in with a click.
   const CMD = HOST;
   const tIdx = tg => targets.indexOf(tg), cName = tg => { const i = targets.filter(isContact).indexOf(tg) + 1, v = cmV(tg); return (v === 'h' ? 'H' : v === 'f' ? 'N' : 'U') + '-' + String(i).padStart(2, '0'); };
-  const cm = { main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
+  const cm = { wpn: '57', mga: 400, mgh: 0, mgT: 0, mgBuf: [], fall: [], aimK: new Set(), firing: false, lastT: 0, mgSnd: 0, main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
     dmg: 0, sweep: 0, seen: new Map(), cnt: new Map(), snaps: new Map(), card: -1, queue: [], radial: null, mc: null, mz: 1, calls: false, prevP: new Map(), vel: new Map(), may: -1, mayT: 0, lastSpotK: 0, over: null };
-  const cmV = tg => { const i = tIdx(tg); if (HOST) return cm.v[i]; if (CAM && netS && netS.cm && typeof netS.cm.v === 'string') return netS.cm.v[i] || 'u'; return null; };
+  const cmV = tg => { const i = tIdx(tg); if (HOST) return cm.watch ? null : cm.v[i]; if (CAM && netS && netS.cm && typeof netS.cm.v === 'string') return netS.cm.v[i] || 'u'; return null; };
   const evPush = o => { o.id = ++cm.evN; cm.ev.push(o); if (cm.ev.length > 16) cm.ev.shift(); };
   const brg = (x0, z0, x1, z1) => ((Math.atan2(x1 - x0, -(z1 - z0)) * 180 / Math.PI) + 360) % 360;
-  const gunPos = () => VIS ? visWorld3(0, 7.4, -21) : new T3.Vector3(sx, 6, sz);
-  const TOF = r => r / 650;
+  const W57 = { pos: [0, 7.4, -21], v: 650, rmin: 150, rmax: 4500, fov: 7 }, WMG = { pos: [5.2, 12.6, -5], v: 880, rmin: 40, rmax: 1200, fov: 18 };
+  const WP = () => cm.wpn === 'mg' ? WMG : W57;
+  const gunPos = () => { const w = WP(); return VIS ? visWorld3(w.pos[0], w.pos[1], w.pos[2]) : new T3.Vector3(sx, 6, sz); };
+  const TOF = r => r / WP().v;
   // ---- target overrides: attack runs, engines off, hits ----
   const ovrMove = (t, dt) => { const o = t.ovr; if (!o) return;
     if (o.m === 'att' && VIS) { const dx = VIS.x - o.x, dz = VIS.z - o.z, d = Math.hypot(dx, dz); o.h = Math.atan2(dx, -dz); o.x += dx / d * 9 * dt; o.z += dz / d * 9 * dt;
       if (d < 260) { o.m = 'dead'; o.t = tAll; cm.dmg++; cm.pts -= 150; evPush({ k: 'vhit', x: o.x, z: o.z }); explode(o.x, .5, o.z, true); speak('Visby hit. Hostile U S V got through.'); } }
     if (o.m === 'dead') { if (tAll - o.t > 20) o.m = 'gone'; }
-    if (o.m === 'gone' && tAll - o.t > 70) { delete t.ovr; t.hp = 2; t.g.visible = true; }
+    if (o.m === 'gone' && tAll - o.t > 70) { delete t.ovr; t.hp = 6; t.g.visible = true; }
     if (o.m === 'dark' && tAll - o.t > 90) delete t.ovr; };
   // ---- the gun ----
   const gunBlocked = () => { if (!VIS) return ''; const rel = ((cm.gb * Math.PI / 180 - (-VIS.yaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; // 0 = straight ahead of the bow
     if (Math.abs(rel) > 2.45) return 'NO FIRE · OWN SHIP';
     const g = gunPos(), ax = Math.sin(cm.gb * Math.PI / 180), az = -Math.cos(cm.gb * Math.PI / 180), px = st.x - g.x, pz = st.z - g.z, along = px * ax + pz * az, off = Math.abs(px * az - pz * ax);
     if (along > 0 && along < cm.gr + 50 && off < 45 && st.y < 120) return 'NO FIRE · CX10 IN LINE'; return ''; };
-  const fire = () => { if (!VIS) return; if (cm.ammo <= 0) { msg('Gun: out of ammunition', 1800); return; } if (cm.heat > 100) { msg('Gun: barrel too hot', 1800); return; } const b = gunBlocked(); if (b) { msg(b, 1800); sfx('hostile'); return; }
+  // 12.7 mm: fires while the button is held, tracers every third round, small splashes, light damage
+  const mgShot = () => { const w = WMG, g = gunPos(), a = cm.gb * Math.PI / 180, sd = .6 + cm.gr * .004, gx = () => (Math.random() + Math.random() - 1) * sd;
+    const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(), tof = cm.gr / w.v; cm.mga--; cm.mgh += 1.1; cm.mgN = (cm.mgN || 0) + 1;
+    if (cm.mgN % 3 === 0) tracer(g.x, g.y, g.z, ix, iz, tof);
+    cm.shells.push({ t: tAll + tof, f: tAll, x: ix, z: iz, gx: g.x, gz: g.z, mg: 1 }); };
+  const tracer = (x0, y0, z0, x1, z1, tof) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(0xffb070); s.scale.setScalar(.9); s.position.set(x0, y0, z0); scene.add(s); fx.push({ o: s, t: 0, life: Math.max(.1, tof), k: 'tracer', a: new T3.Vector3(x0, y0, z0), b: new T3.Vector3(x1, .3, z1) }); };
+  const mgTick = dt => { if (!(cm.firing && cm.wpn === 'mg')) return; if (cm.mga <= 0) { cm.firing = false; msg('12.7 mm: out of ammunition', 1500); return; } if (cm.mgh > 100) { cm.firing = false; msg('12.7 mm: barrel too hot, let it cool', 1800); return; }
+    const b = gunBlocked(); if (b) { cm.firing = false; msg(b, 1500); return; } cm.mgT -= dt; while (cm.mgT <= 0 && cm.mga > 0) { cm.mgT += 1 / 12; mgShot(); }
+    if (tAll - cm.mgSnd > .08 && AC && snd) { cm.mgSnd = tAll; const t0 = AC.currentTime, s = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain(); s.buffer = snd.nb; lp.type = 'bandpass'; lp.frequency.value = 900; gn.gain.setValueAtTime(.7, t0); gn.gain.exponentialRampToValueAtTime(.001, t0 + .07); s.connect(lp); lp.connect(gn); gn.connect(snd.master); s.start(t0, Math.random()); s.stop(t0 + .08); }
+    if (cm.mgBuf.length && tAll - (cm.mgBufT || 0) > .3) { evPush({ k: 'mg', p: cm.mgBuf.splice(0, 8), g: [Math.round(gunPos().x), Math.round(gunPos().z)] }); cm.mgBufT = tAll; } };
+  const mgSmall = (x, z, hit) => { if (hit) { for (let i = 0; i < 4; i++) { const s = new T3.Sprite(fireMat.clone()); s.position.set(x, 1, z); scene.add(s); const a = Math.random() * 6.3; fx.push({ o: s, t: 0, life: .5, k: 'spark', v: new T3.Vector3(Math.cos(a) * 4, 3 + Math.random() * 3, Math.sin(a) * 4) }); } }
+    else { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 1.2, z); sp.scale.setScalar(.2); scene.add(sp); fx.push({ o: sp, t: 0, life: .6, k: 'mgspl' }); } };
+  const fire = () => { if (cm.wpn === 'mg') { cm.firing = true; setTimeout(() => { if (!cm.held) cm.firing = false; }, 450); return; } if (!VIS) return; if (cm.ammo <= 0) { msg('Gun: out of ammunition', 1800); return; } if (cm.heat > 100) { msg('Gun: barrel too hot', 1800); return; } const b = gunBlocked(); if (b) { msg(b, 1800); sfx('hostile'); return; }
     const g = gunPos(), n = Math.min(3, cm.ammo); for (let i = 0; i < n; i++) { const a = cm.gb * Math.PI / 180, sd = 3 + cm.gr * .004, gx = () => (Math.random() + Math.random() + Math.random() - 1.5) * sd;
       const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(); cm.shells.push({ t: tAll + i * .22 + TOF(cm.gr), f: tAll + i * .22, x: ix, z: iz, gx: g.x, gz: g.z }); }
     cm.ammo -= n; cm.heat += 9 * n; evPush({ k: 'muz' }); muzzle(); };
@@ -1725,20 +1744,25 @@ async function open(o = {}) {
   const gunSplash = (x, z) => { const rm = new T3.MeshBasicMaterial({ color: 0xeef3f4, transparent: true, depthWrite: false, opacity: .6, side: T3.DoubleSide }), ring = new T3.Mesh(new T3.RingGeometry(.85, 1, 40).rotateX(-Math.PI / 2), rm); ring.position.set(x, .2, z); scene.add(ring); fx.push({ o: ring, t: 0, life: 2, k: 'ring' });
     for (let i = 0; i < 3; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x + (Math.random() - .5) * 3, 3 + i * 2, z + (Math.random() - .5) * 3); scene.add(sp); fx.push({ o: sp, t: -i * .05, life: 1.3, k: 'splash' }); } };
   const shellTick = () => { for (let i = cm.shells.length - 1; i >= 0; i--) { const s = cm.shells[i]; if (tAll < s.t) continue; cm.shells.splice(i, 1);
+      if (s.mg) { let hit = null; for (const t of targets) { if (t.kind !== 'boat' || !t.g.visible) continue; const p = t.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < (t.fish ? 5 : 3.5)) { hit = t; break; } }
+        mgSmall(s.x, s.z, !!hit); if (cm.mgBuf.length < 30 && (hit || Math.random() < .4)) cm.mgBuf.push([Math.round(s.x * 10) / 10, Math.round(s.z * 10) / 10, hit ? 1 : 0]);
+        if (hit) { if (hit.fish) { if (!hit._mgw || tAll - hit._mgw > 4) { hit._mgw = tAll; cm.pts -= 50; speak('Check fire. You are hitting a fishing boat.'); } }
+          else if (!(hit.ovr && (hit.ovr.m === 'dead' || hit.ovr.m === 'gone'))) { hit.hp = (hit.hp ?? 6) - .34; cm.pts += 2; if (hit.hp <= 0) { const p = hit.g.position; hit.ovr = { x: p.x, z: p.z, h: -hit.g.rotation.y, m: 'dead', t: tAll }; cm.pts += 80; evPush({ k: 'hit', x: p.x, z: p.z }); explode(p.x, .4, p.z, true); speak('Hostile U S V destroyed.'); evPush({ k: 'kill', ti: tIdx(hit) }); } } }
+        else if (Math.random() < .25) cm.fall.push([s.x, s.z, tAll]); continue; }
       let hit = null; for (const t of targets) { if (t.kind !== 'boat' || !t.g.visible) continue; const p = t.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < (t.fish ? 8 : 6)) { hit = t; break; } }
       if (hit) { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, .4, s.z, true);
         if (hit.fish) { cm.pts -= 200; speak('Check fire. You hit a fishing boat.'); evPush({ k: 'call', t: 'Check fire. Fishing boat hit.' }); }
-        else { hit.hp = (hit.hp ?? 2) - 1; cm.pts += 40; if (hit.hp <= 0) { const p = hit.g.position; hit.ovr = { x: p.x, z: p.z, h: -hit.g.rotation.y, m: 'dead', t: tAll }; cm.pts += 80; speak('Hostile U S V destroyed.'); evPush({ k: 'kill', ti: tIdx(hit) }); } } }
-      else if (heightAt(s.x, s.z) < 0) { evPush({ k: 'spl', x: s.x, z: s.z }); gunSplash(s.x, s.z); } else { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, groundAt(s.x, s.z), s.z, false); } } };
+        else { hit.hp = (hit.hp ?? 6) - 3; cm.pts += 40; if (hit.hp <= 0) { const p = hit.g.position; hit.ovr = { x: p.x, z: p.z, h: -hit.g.rotation.y, m: 'dead', t: tAll }; cm.pts += 80; speak('Hostile U S V destroyed.'); evPush({ k: 'kill', ti: tIdx(hit) }); } } }
+      else if (heightAt(s.x, s.z) < 0) { evPush({ k: 'spl', x: s.x, z: s.z }); gunSplash(s.x, s.z); cm.fall.push([s.x, s.z, tAll]); } else { evPush({ k: 'hit', x: s.x, z: s.z }); explode(s.x, groundAt(s.x, s.z), s.z, false); } } };
   // ---- threats and random events ----
   const hostiles = () => targets.filter(t => isContact(t) && !t.fish);
-  const cmTick = dt => { if (!CMD) return; cm.heat = Math.max(0, cm.heat - 4 * dt); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
+  const cmTick = dt => { if (!CMD) return; cm.heat = Math.max(0, cm.heat - 4 * dt); cm.mgh = Math.max(0, cm.mgh - 10 * dt); mgTick(dt); cm.fall = cm.fall.filter(f => tAll - f[2] < 14); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
     for (const t of targets) { if (t.ovr) ovrMove(t, dt); const p = t.g.position, q = cm.prevP.get(t); if (q && dt > 0) cm.vel.set(t, [(p.x - q[0]) / dt, (p.z - q[1]) / dt]); cm.prevP.set(t, [p.x, p.z]); }
     // the photo comes in from the phone: the contact waits for the commander's call
     for (const t of targets) { if (!isContact(t)) continue; const c = cntOf(t), c0 = cm.cnt.get(t) ?? c; cm.cnt.set(t, c); const i = tIdx(t);
       if (c > c0) { if (cm.v[i] === 'u') { cm.v[i] = 'p'; cm.queue.push(i); snapFor(i); speak('New photo from C X 10. Confirm the contact.'); }
         if (cm.may === i) { cm.pts += 100; cm.may = -1; speak('Mayday boat found. Well done.'); evPush({ k: 'call', t: 'Mayday boat found. Well done.' }); delete t.ovr; } } }
-    if (!peerSeen || ms.p !== 'run') return;
+    if (!peerSeen || ms.p !== 'run' || cm.watch) return;
     cm.nextThreat -= dt; cm.nextEvt -= dt; if (cm.jam > 0) { cm.jam -= dt; if (cm.jam <= 0) speak('Radar back online.'); }
     if (cm.nextThreat <= 0) { cm.nextThreat = 80 + Math.random() * 50; const c = hostiles().filter(t => !t.ovr); if (c.length && VIS) { const t = c[(Math.random() * c.length) | 0], p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'att', t: tAll }; speak('Warning. Hostile U S V inbound to Visby.'); evPush({ k: 'thr', ti: tIdx(t) }); } }
     if (cm.nextEvt <= 0) { cm.nextEvt = 70 + Math.random() * 50; const r = Math.random();
@@ -1749,7 +1773,7 @@ async function open(o = {}) {
     // the pilot's spotting calls
     if (netC && netC.spot && num(netC.spot.k) > cm.lastSpotK) { cm.lastSpotK = num(netC.spot.k); cm.spot = String(netC.spot.v || '').slice(0, 12); cm.spotT = tAll; speak('C X 10: ' + cm.spot); } };
   // what the phone needs to know
-  const cmState = () => ({ v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
+  const cmState = () => cm.watch ? null : ({ v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
     ax: targets.map((t, i) => t.ovr ? [i, Math.round(t.ovr.x * 10) / 10, Math.round(t.ovr.z * 10) / 10, +t.ovr.h.toFixed(3), t.ovr.m] : null).filter(Boolean) });
   // ---- snapshot of the DragonEye picture for the ID card ----
   const snapC = document.createElement('canvas'); snapC.width = 480; snapC.height = 270; const snapG = snapC.getContext('2d'); let snapWant = -1;
@@ -1760,19 +1784,20 @@ async function open(o = {}) {
   const cEl = document.createElement('div'); cEl.className = 'dfCmd'; root.appendChild(cEl);
   cEl.innerHTML = `<canvas class="map"></canvas><canvas class="gun"></canvas>
   <div class="self"><b>VISBY-ACTUAL</b><span class="sc"></span><span class="st"></span></div>
-  <div class="tb">${[['map', 'Chart', 'M'], ['eye', 'CX10 eye', 'E'], ['gun', '57 mm', 'G'], ['tv', 'TV', 'T'], ['call', 'Calls', 'C']].map(([k, n, s]) => `<button type="button" data-k="${k}"><i>${s}</i><span>${n}</span></button>`).join('')}</div>
+  <div class="tb">${[['map', 'Chart', 'M'], ['eye', 'CX10 eye', 'E'], ['gun', 'Guns', 'G'], ['tv', 'TV', 'T'], ['call', 'Calls', 'C'], ['watch', 'Watch only', 'W']].map(([k, n, s]) => `<button type="button" data-k="${k}"><i>${s}</i><span>${n}</span></button>`).join('')}</div>
   <div class="wins"></div><div class="coord"></div>
   <div class="calls" hidden>${['Return to ship', 'Go higher', 'Go lower', 'Zoom in', 'Hold position', 'Good photo', 'Lase the target', 'Check the radar contact'].map(t => `<button type="button">${t}</button>`).join('')}</div>
   <div class="radial" hidden><button data-r="task">Task</button><button data-r="id">ID</button><button data-r="rb">R and B</button><button data-r="fire">Fire</button></div>
   <div class="card" hidden><img alt=""><div class="ct"></div><div class="cb"><button data-v="h">Hostile</button><button data-v="f">Friendly</button><button data-v="later">Later</button></div></div>
-  <button type="button" class="fireb">FIRE</button><div class="gunk"></div>`;
+  <button type="button" class="fireb">FIRE</button><div class="wsel"><button type="button" data-w="57" class="on">57 mm</button><button type="button" data-w="mg">12.7 mm MG</button><button type="button" data-w="lead">Lay on lead (L)</button></div><div class="gunk"></div>`;
   const cq = s => cEl.querySelector(s), mapC = cq('.map'), mapG = mapC.getContext('2d'), gunC = cq('.gun'), gunG = gunC.getContext('2d'), winsEl = cq('.wins');
   const WNAME = { map: 'CHART', eye: 'CX10 · DRAGONEYE', gun: 'VISBY · 57 MM', tv: 'TV' }, ALLW = ['map', 'eye', 'gun', 'tv'];
   const winEls = {}; for (const k of ALLW) { const b = document.createElement('button'); b.type = 'button'; b.className = 'win'; b.innerHTML = `<span>${WNAME[k]}</span>`; b.addEventListener('click', e => { e.stopPropagation(); setMain(k); }); winsEl.appendChild(b); winEls[k] = b; }
   const setMain = k => { cm.main = k; cEl.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); cq('.radial').hidden = true; };
-  cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else setMain(b.dataset.k); });
+  cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else if (b.dataset.k === 'watch') setWatch(true); else setMain(b.dataset.k); });
   cq('.calls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); evPush({ k: 'call', t: b.textContent }); msg('Sent to CX10: ' + b.textContent, 1800); });
-  cq('.fireb').addEventListener('click', e => { e.stopPropagation(); fire(); });
+  { const fb = cq('.fireb'); fb.addEventListener('pointerdown', e => { e.stopPropagation(); cm.held = true; fire(); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) fb.addEventListener(ev, () => { cm.held = false; if (cm.wpn === 'mg' && !cm.fireHeld) cm.firing = false; }); }
+  cq('.wsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.w === 'lead') layLead(); else setWpn(b.dataset.w); });
   const card = cq('.card');
   const showCard = () => { if (cm.card >= 0 || !cm.queue.length) return; const i = cm.queue.shift(); if (cm.v[i] !== 'p') return showCard(); cm.card = i; const t = targets[i];
     card.querySelector('img').src = cm.snaps.get(i) || ''; card.querySelector('.ct').textContent = `${cName(t)} · photo from CX10 · ${Math.round(Math.hypot(t.g.position.x - st.x, t.g.position.z - st.z))} m from the drone. Hostile or friendly?`; card.hidden = false; };
@@ -1788,7 +1813,7 @@ async function open(o = {}) {
     else if (b.dataset.r === 'fire') { const g = gunPos(), p = t.g.position; cm.gb = brg(g.x, g.z, p.x, p.z); cm.gr = Math.hypot(p.x - g.x, p.z - g.z); setMain('gun'); } });
   // ---- layout ----
   const TBW = 74, CBH = 26;
-  const lay = (W, H) => { const mw = W - TBW, mh = H - CBH, tw = Math.round(Math.max(200, Math.min(mw * .22, 330))), th = Math.round(tw * 9 / 16), others = ALLW.filter(k => k !== cm.main), R = { [cm.main]: [0, 0, mw, mh] };
+  const lay = (W, H) => { const mw = W - TBW, mh = H - CBH, tw0 = Math.round(Math.max(240, Math.min(mw * .3, 470))), th = Math.min(Math.round(tw0 * 9 / 16), Math.floor((mh - 64 - 36) / 3)), tw = Math.round(th * 16 / 9), others = ALLW.filter(k => k !== cm.main), R = { [cm.main]: [0, 0, mw, mh] };
     others.forEach((k, i) => { R[k] = [mw - tw - 12, 64 + i * (th + 12), tw, th]; }); return R; };
   // ---- the chart: dark nautical, drawn once from the terrain ----
   let chartImg = null;
@@ -1850,6 +1875,8 @@ async function open(o = {}) {
     if (cm.rb >= 0 && targets[cm.rb] && VIS && !small) { const p = targets[cm.rb].g.position, [a1, b1] = w2s(VIS.x, VIS.z), [a2, b2] = w2s(p.x, p.z); g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke();
       g.fillStyle = '#ffffff'; g.font = '700 12px ui-monospace,Menlo,monospace'; g.fillText(`${String(Math.round(brg(VIS.x, VIS.z, p.x, p.z))).padStart(3, '0')}° · ${Math.round(Math.hypot(p.x - VIS.x, p.z - VIS.z))} m`, (a1 + a2) / 2 + 6, (b1 + b2) / 2 - 6); }
     if (cm.jam > 0) { g.fillStyle = 'rgba(200,220,230,.05)'; for (let n2 = 0; n2 < (small ? 120 : 700); n2++) g.fillRect(Math.random() * w, Math.random() * h, 2, 2); if (!small) { g.fillStyle = '#ffb74d'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(`RADAR JAMMED · ${Math.ceil(cm.jam)} s`, w / 2, 70); g.textAlign = 'left'; } }
+    if (!small && cm.holes) for (const hr of cm.holes) g.clearRect(hr[0] - x0 - 1, hr[1] - y0 - 1, hr[2] + 2, hr[3] + 2);   // let the camera windows show through
+    for (const f of cm.fall) { const [fx2, fy2] = w2s(f[0], f[1]); g.strokeStyle = `rgba(255,255,255,${1 - (tAll - f[2]) / 14})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(fx2 - 3, fy2 - 3); g.lineTo(fx2 + 3, fy2 + 3); g.moveTo(fx2 + 3, fy2 - 3); g.lineTo(fx2 - 3, fy2 + 3); g.stroke(); }
     if (!small) { g.save(); g.translate(w - 40, 40); g.fillStyle = '#cfe0ea'; g.beginPath(); g.moveTo(0, -14); g.lineTo(6, 6); g.lineTo(0, 2); g.lineTo(-6, 6); g.closePath(); g.fill(); g.font = '600 11px system-ui'; g.textAlign = 'center'; g.fillText('N', 0, 20); g.restore();
       const m1 = 500 * MV.k; g.strokeStyle = '#cfe0ea'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, h - 26); g.lineTo(16 + m1, h - 26); g.stroke(); g.fillStyle = '#cfe0ea'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText('500 m', 16, h - 32); } };
   // chart: drag to pan, wheel to zoom, click a contact for its menu
@@ -1867,41 +1894,61 @@ async function open(o = {}) {
   const gunTarget = () => targets.find(t => netC && num(netC.tr, -1) === tIdx(t) && t.kind === 'boat');
   const leadPt = () => { const t = gunTarget(); if (!t) return null; const p = t.g.position, v = cm.vel.get(t) || [0, 0], g = gunPos(); let tt = TOF(Math.hypot(p.x - g.x, p.z - g.z)), q = [p.x, p.z];
     for (let k = 0; k < 3; k++) { q = [p.x + v[0] * tt, p.z + v[1] * tt]; tt = TOF(Math.hypot(q[0] - g.x, q[1] - g.z)); } return { t, q, r: Math.hypot(p.x - g.x, p.z - g.z), kn: Math.hypot(v[0], v[1]) * 1.944 }; };
-  gunC.addEventListener('pointerdown', e => { if (cm.main !== 'gun') return; gDrag = { x: e.clientX, y: e.clientY, b: cm.gb, r: cm.gr, moved: false }; try { gunC.setPointerCapture(e.pointerId); } catch (x) { } });
-  gunC.addEventListener('pointermove', e => { if (!gDrag) return; const dx = e.clientX - gDrag.x, dy = e.clientY - gDrag.y; if (Math.hypot(dx, dy) > 4) gDrag.moved = true; if (!gDrag.moved) return;
-    cm.gb = (gDrag.b + dx * cm.gfov / gunC.clientHeight * .5 + 360) % 360; cm.gr = Math.max(150, Math.min(4500, gDrag.r * Math.exp(-dy * .003))); });
-  gunC.addEventListener('pointerup', () => { const d0 = gDrag; gDrag = null; if (d0 && !d0.moved && cm.main === 'gun') fire(); });
+  gunC.addEventListener('pointerdown', e => { if (cm.main !== 'gun') return; gDrag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, t: performance.now() }; cm.held = true; try { gunC.setPointerCapture(e.pointerId); } catch (x) { } });
+  gunC.addEventListener('pointermove', e => { if (!gDrag) return; gDrag.x = e.clientX; gDrag.y = e.clientY; if (Math.hypot(gDrag.x - gDrag.x0, gDrag.y - gDrag.y0) > 6) gDrag.moved = true; });
+  const gUp = () => { const d0 = gDrag; gDrag = null; cm.held = false; if (cm.wpn === 'mg' && !cm.fireHeld) cm.firing = false; if (d0 && !d0.moved && cm.main === 'gun' && performance.now() - d0.t < 400) fire(); };
+  gunC.addEventListener('pointerup', gUp); gunC.addEventListener('pointercancel', gUp);
+  // keys while the gun sight is the big screen: arrows or WASD aim (Shift = faster), Space fires, L lays on the lead, 1 / 2 picks the gun
+  on(window, 'keydown', e => { if (!CMD || cm.main !== 'gun' || introOn) return; const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's', 'shift'].includes(k)) { cm.aimK.add(k); e.preventDefault(); e.stopImmediatePropagation(); }
+    else if (k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { cm.fireHeld = true; if (cm.wpn === 'mg') cm.firing = true; else fire(); } }
+    else if (k === 'l') { e.stopImmediatePropagation(); layLead(); } else if (k === '1' || k === '2') { e.stopImmediatePropagation(); setWpn(k === '1' ? '57' : 'mg'); } }, true);
+  on(window, 'keyup', e => { const k = e.key.toLowerCase(); cm.aimK.delete(k); if (k === ' ') { cm.fireHeld = false; if (cm.wpn === 'mg' && !cm.held) cm.firing = false; } }, true);
+  const layLead = () => { const L = leadPt(); if (!L) { msg('No laser: ask the CX10 to lock on the target', 1800); return; } const g = gunPos(); cm.gb = brg(g.x, g.z, L.q[0], L.q[1]); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(L.q[0] - g.x, L.q[1] - g.z))); };
+  const setWpn = k => { if (cm.wpn === k) return; const g0 = gunPos(), a = cm.gb * Math.PI / 180, ax = g0.x + Math.sin(a) * cm.gr, az = g0.z - Math.cos(a) * cm.gr; cm.wpn = k; cm.firing = false; const g1 = gunPos();
+    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets, up to 1200 m' : '57 mm gun · up to 4.5 km', 1800); };
+  const aimTick = dt => { if (cm.main !== 'gun') return; const w = WP(), fs = cm.gfov / 7;
+    if (gDrag && gDrag.moved) { const dx = (gDrag.x - gDrag.x0) / 110, dy = (gDrag.y - gDrag.y0) / 110; cm.gb = (cm.gb + Math.sign(dx) * Math.pow(Math.abs(dx), 1.7) * 9 * fs * dt + 360) % 360; cm.gr = Math.max(w.rmin, Math.min(w.rmax, cm.gr * Math.exp(-Math.sign(dy) * Math.pow(Math.abs(dy), 1.7) * .55 * dt))); }
+    const K2 = k => cm.aimK.has(k) ? 1 : 0, sp = cm.aimK.has('shift') ? 4 : 1, kx = K2('arrowright') + K2('d') - K2('arrowleft') - K2('a'), ky = K2('arrowup') + K2('w') - K2('arrowdown') - K2('s');
+    if (kx) cm.gb = (cm.gb + kx * 2.2 * fs * sp * dt + 360) % 360; if (ky) cm.gr = Math.max(w.rmin, Math.min(w.rmax, cm.gr * Math.exp(ky * .35 * sp * dt))); };
   gunC.addEventListener('wheel', e => { if (cm.main !== 'gun') return; e.preventDefault(); cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * Math.exp(e.deltaY * .0015))); }, { passive: false });
-  const gunView = (r, glr, small, W, H) => { const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2), g0 = gunPos(), a = cm.gb * Math.PI / 180;
+  const gunView = (r, glr, small, W, H) => { if (!small) { aimTick(Math.min(.1, tAll - (cm.lastT || tAll))); cm.lastT = tAll; } const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2), g0 = gunPos(), a = cm.gb * Math.PI / 180;
     gunCam.position.copy(g0); gunCam.fov = small ? Math.max(cm.gfov, 10) : cm.gfov; gunCam.aspect = w / h; gunCam.updateProjectionMatrix();
-    const wob = VG ? VG.rotation.z * 18 : 0; gunCam.lookAt(g0.x + Math.sin(a) * cm.gr, wob, g0.z - Math.cos(a) * cm.gr); renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009 }, !small);
+    const wob = VG ? VG.rotation.z * 18 : 0; gunCam.lookAt(g0.x + Math.sin(a) * cm.gr, wob, g0.z - Math.cos(a) * cm.gr); renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009, noise: [.03, .11, .018][timeMode] }, !small);
     gunC.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;z-index:${small ? 6 : 2}`; gunC.hidden = false;
     if (gunC.width !== Math.round(w * d) || gunC.height !== Math.round(h * d)) { gunC.width = Math.round(w * d); gunC.height = Math.round(h * d); }
     const g = gunG; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const cx = w / 2, cy = h / 2, bl = gunBlocked(); g.strokeStyle = bl ? 'rgba(255,107,107,.9)' : 'rgba(230,255,235,.9)'; g.lineWidth = 1.4;
     g.beginPath(); g.moveTo(cx - 60, cy); g.lineTo(cx - 10, cy); g.moveTo(cx + 10, cy); g.lineTo(cx + 60, cy); g.moveTo(cx, cy - 60); g.lineTo(cx, cy - 10); g.moveTo(cx, cy + 10); g.lineTo(cx, cy + 40); g.stroke();
     for (let k = 1; k <= 4; k++) { g.beginPath(); g.moveTo(cx - 6, cy + 10 * k); g.lineTo(cx + 6, cy + 10 * k); g.stroke(); }
+    if (!small) { for (const t of targets) { if (t.kind !== 'boat' || !t.g.visible) continue; const p = t.g.position, rr = Math.hypot(p.x - g0.x, p.z - g0.z); if (rr > 4600) continue; const v = new T3.Vector3(p.x, 2, p.z).project(gunCam); if (v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue;
+        const px = (v.x + 1) / 2 * w, py = (1 - v.y) / 2 * h, bs = Math.max(8, Math.min(40, 2400 / rr * 7 / cm.gfov)), vv = isContact(t) ? cmV(t) : 'u', col = vv === 'h' ? '#ff6b6b' : vv === 'f' ? '#9be79b' : '#ffe680';
+        g.strokeStyle = col; g.lineWidth = 1.2; g.strokeRect(px - bs, py - bs * .6, bs * 2, bs * 1.2); g.fillStyle = col; g.font = '600 11px ui-monospace,Menlo,monospace'; g.fillText(`${isContact(t) ? cName(t) : t.name} ${Math.round(rr)} m`, px - bs, py - bs * .6 - 4); }
+      if (gDrag && gDrag.moved) { const rc = gunC.getBoundingClientRect(), ox = gDrag.x0 - rc.left, oy = gDrag.y0 - rc.top, mx = gDrag.x - rc.left, my = gDrag.y - rc.top; g.strokeStyle = 'rgba(255,213,79,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 5, 0, 7); g.moveTo(ox, oy); g.lineTo(mx, my); g.stroke(); g.beginPath(); g.arc(mx, my, 9, 0, 7); g.stroke(); } }
     const L = leadPt(); if (L && !small) { const v = new T3.Vector3(L.q[0], 0, L.q[1]).project(gunCam); if (v.z < 1) { const px = (v.x + 1) / 2 * w, py = (1 - v.y) / 2 * h; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py - 9); g.lineTo(px + 9, py); g.lineTo(px, py + 9); g.lineTo(px - 9, py); g.closePath(); g.stroke(); g.fillStyle = '#ffd54f'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.fillText('LEAD', px + 12, py + 4); } }
     if (!small) { g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillStyle = 'rgba(230,255,235,.92)'; g.textAlign = 'left';
-      g.fillText(`VISBY · 57 MM · BRG ${String(Math.round(cm.gb)).padStart(3, '0')}°  RNG ${Math.round(cm.gr)} m  TOF ${TOF(cm.gr).toFixed(1)} s`, 16, h - 74);
-      g.fillText(`AMMO ${cm.ammo}  ·  BARREL ${cm.heat > 100 ? 'HOT' : Math.round(cm.heat) + '%'}  ·  ZOOM ${(25 / cm.gfov).toFixed(1)}x`, 16, h - 56);
+      g.fillText(`VISBY · ${cm.wpn === 'mg' ? '12.7 MM MG' : '57 MM'} · BRG ${String(Math.round(cm.gb)).padStart(3, '0')}°  RNG ${Math.round(cm.gr)} m  TOF ${TOF(cm.gr).toFixed(1)} s`, 16, h - 74);
+      g.fillText(`AMMO ${cm.wpn === 'mg' ? cm.mga : cm.ammo}  ·  BARREL ${(cm.wpn === 'mg' ? cm.mgh : cm.heat) > 100 ? 'HOT' : Math.round(cm.wpn === 'mg' ? cm.mgh : cm.heat) + '%'}  ·  ZOOM ${(25 / cm.gfov).toFixed(1)}x`, 16, h - 56);
       g.fillText(L ? `LASED BY CX10 · ${cName(L.t)} · ${Math.round(L.r)} m · ${L.kn.toFixed(0)} kn` : 'NO LASER: ask the CX10 to lock on the target for a lead marker', 16, h - 38);
       if (bl) { g.fillStyle = '#ff6b6b'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(bl, cx, cy + 80); g.textAlign = 'left'; }
       if (tAll - cm.spotT < 6) { g.fillStyle = '#ffd54f'; g.font = '700 18px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText('CX10 SPOTS: ' + cm.spot.toUpperCase(), cx, h - 30); g.textAlign = 'left'; }
-      g.fillStyle = 'rgba(230,255,235,.6)'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.fillText('Drag to aim · up and down sets range · wheel zooms · click to fire', 16, h - 14); } };
+      g.fillStyle = 'rgba(230,255,235,.6)'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.fillText('Hold the left button and push the mouse: further = faster · arrows or WASD fine aim (Shift faster) · wheel zooms · click or Space fires · L lays on the lead · 1 / 2 picks the gun', 16, h - 14); } };
   // ---- one frame of the commander's screen ----
-  const cmdView = (W, H, now) => { root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
+  const wBack = document.createElement('button'); wBack.type = 'button'; wBack.className = 'dfWBack'; wBack.textContent = 'Back to commander'; wBack.hidden = true; root.appendChild(wBack);
+  const setWatch = on2 => { cm.watch = on2; wBack.hidden = !on2; cm.calls = false; cq('.calls').hidden = true; card.hidden = true; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
+    msg(on2 ? 'Watch only: the phone plays alone, the computer shows the TV broadcast' : 'Commander mode', 2500); };
+  wBack.addEventListener('click', e => { e.stopPropagation(); setWatch(false); });
+  const cmdView = (W, H, now) => { if (cm.watch) { root.classList.remove('cmdr'); root.classList.add('dir'); mapC.hidden = true; gunC.hidden = true; poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true); dirView(W, H, now); return; } root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
     doSnap(W, H); showCard();
-    const R = lay(W, H), glr = r => [r[0], H - r[1] - r[3], r[2], r[3]];
+    const R = lay(W, H), glr = r => [r[0], H - r[1] - r[3], r[2], r[3]]; cm.holes = ALLW.filter(k => k !== cm.main).map(k => R[k]);
     mapC.hidden = true; gunC.hidden = true;
     // the big screen first, then the windows
     const order = [cm.main, ...ALLW.filter(k => k !== cm.main)];
     for (const k of order) { const r = R[k], small = k !== cm.main;
       if (k === 'map') drawChart(r, small, now);
-      else if (k === 'eye') renderView(gcam, st.irPal >= 0, ...glr(r), { expo: st.expo, soft: .0011 }, !small);
+      else if (k === 'eye') renderView(gcam, st.irPal >= 0, ...glr(r), { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] }, !small);
       else if (k === 'gun') gunView(r, glr(r), small, W, H);
       else if (k === 'tv') dirView(W, H, now, glr(r));
       const el = winEls[k]; if (small) { el.hidden = false; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; } else el.hidden = true; }
-    cq('.fireb').hidden = cm.main !== 'gun'; cq('.gunk').hidden = true;
+    cq('.fireb').hidden = cm.main !== 'gun'; cq('.wsel').hidden = cm.main !== 'gun'; cq('.gunk').hidden = true;
     const team = num(netC && netC.sp) + cm.pts, nid = targets.filter(t => isContact(t) && (cmV(t) === 'h' || cmV(t) === 'f')).length, nc = targets.filter(isContact).length;
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
     cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  AMMO ${cm.ammo}  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
@@ -1922,6 +1969,7 @@ async function open(o = {}) {
       else if (e.k === 'hit') explode(num(e.x), .4, num(e.z), true);
       else if (e.k === 'spl') { gunSplash(num(e.x), num(e.z)); spotShow = tAll; }
       else if (e.k === 'muz') muzzle();
+      else if (e.k === 'mg' && Array.isArray(e.p)) { const g2 = Array.isArray(e.g) ? e.g : [0, 0]; for (const q of e.p.slice(0, 8)) { mgSmall(num(q[0]), num(q[1]), !!q[2]); if (Math.random() < .5) tracer(num(g2[0]), 12, num(g2[1]), num(q[0]), num(q[1]), .4); } }
       else if (e.k === 'thr') speak('Warning. Hostile U S V inbound to Visby.');
       else if (e.k === 'vhit') { explode(num(e.x), .5, num(e.z), true); speak('Visby has been hit.'); }
       else if (e.k === 'jam') speak('Radar jammed.');
@@ -1956,7 +2004,7 @@ async function open(o = {}) {
   const dirView = (W, H, now, RG) => { const VR = RG || [0, 0, W, H]; dirEvents(); if (tAll > dir.until) dirNext();
     const d = new T3.Vector3(st.x, st.y + (drone.userData.hc || 0), st.z), fw = new T3.Vector3(Math.sin(st.yaw), 0, -Math.cos(st.yaw)), u = tAll - dir.t0; let look = d.clone(), fov = 40, P = null;
     mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
-    if (dir.shot === 'dragoneye') { const ir = st.irPal >= 0; renderView(gcam, ir, ...VR, { expo: st.expo, soft: .0011 }, true); dTtl.textContent = 'FLY THE DRAGONEYE'; }
+    if (dir.shot === 'dragoneye') { const ir = st.irPal >= 0; renderView(gcam, ir, ...VR, { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] }, true); dTtl.textContent = 'FLY THE DRAGONEYE'; }
     else {
       if (dir.shot === 'chase') { P = d.clone().addScaledVector(fw, -16).add(new T3.Vector3(0, 5, 0)); fov = 42; }
       else if (dir.shot === 'orbit') { const a = u * .22 + dir.i; P = d.clone().add(new T3.Vector3(Math.sin(a) * 13, 2.5, Math.cos(a) * 13)); fov = 46; }
@@ -2440,7 +2488,7 @@ window.deFly={open};
     p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
   peer=o.p;peer.on('connection',c=>c.on('open',()=>L.attach(c)));
-  const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});
+  const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code),invite:here+'#cam='+o.code,onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});
  if(SHOW&&!/cam=/.test(location.hash))setTimeout(()=>btn&&btn.click(),900);
  // phone (opened from the QR code)
  const m=/cam=(\d{6})/.exec(location.hash||'');
