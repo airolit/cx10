@@ -655,7 +655,8 @@ const CSS = `
 #defly .dfCmd .win{position:absolute;z-index:7;background:transparent;border:1px solid rgba(207,224,234,.55);padding:0;cursor:pointer}#defly .dfCmd .win:hover{border-color:#ff8a65}
 #defly .dfCmd .win{touch-action:none}#defly .dfCmd .win.onmain{background:rgba(10,18,24,.55)}#defly .dfCmd .win.onmain:after{content:'ON THE MAIN SCREEN';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#ff8a65;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.1em}#defly .dfCmd .win.drag{cursor:grabbing;border-color:#ff8a65}#defly .dfCmd .win i.rz{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(207,224,234,.7) 50%,rgba(207,224,234,.7) 60%,transparent 60%,transparent 72%,rgba(207,224,234,.7) 72%,rgba(207,224,234,.7) 82%,transparent 82%)}#defly .dfCmd .win span{position:absolute;left:0;top:0;background:rgba(10,18,24,.85);color:#cfe0ea;font:600 10px ui-monospace,Menlo,monospace;padding:3px 6px;letter-spacing:.06em}
 #defly .dfCmd .coord{position:absolute;left:0;right:74px;bottom:0;height:26px;z-index:8;background:#0e171d;border-top:1px solid rgba(160,200,220,.18);color:#cfe0ea;font:600 11px/26px ui-monospace,Menlo,monospace;padding:0 12px;white-space:nowrap;overflow:hidden}
-#defly .dfCmd .calls{position:absolute;right:86px;top:250px;z-index:9;background:rgba(10,18,24,.94);border:1px solid rgba(160,200,220,.3);padding:8px;display:flex;flex-direction:column;gap:6px;width:200px}
+#defly .dfCmd .misn{position:absolute;left:calc(50% - 37px);transform:translateX(-50%);top:84px;z-index:14;background:rgba(10,18,24,.86);border:1px solid rgba(255,138,101,.5);padding:6px 14px;font:600 12px/1.6 ui-monospace,Menlo,monospace;color:#ffd2c2;text-align:center;white-space:nowrap;pointer-events:none}#defly .dfCmd .misn b{color:#ff8a65;letter-spacing:.08em}
+#defly .dfCmd .calls{position:absolute;right:86px;top:8px;z-index:15;background:rgba(10,18,24,.94);border:1px solid rgba(160,200,220,.3);padding:8px;display:flex;flex-direction:column;gap:6px;width:200px}
 #defly .dfCmd .calls button,#defly .dfCmd .radial button,#defly .dfCmd .card button{background:#1a2a34;color:#e6f1f7;border:1px solid rgba(160,200,220,.35);padding:7px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;text-align:left;border-radius:4px}
 #defly .dfCmd .calls button:hover,#defly .dfCmd .radial button:hover{border-color:#ff8a65}
 #defly .dfCmd .radial{position:absolute;z-index:9;transform:translate(-50%,-50%);width:150px;height:150px;pointer-events:none}
@@ -1348,7 +1349,7 @@ async function open(o = {}) {
       if (k >= 1) { scene.remove(f.o); f.o.material.dispose(); fx.splice(i, 1); continue; }
       if (f.k === 'fire') { f.o.scale.setScalar(f.big ? 14 + 16 * k : 4 + 26 * Math.sqrt(k)); f.o.material.opacity = 1 - k; }
       else if (f.k === 'spark') { f.v.y -= 9.8 * dt; f.o.position.addScaledVector(f.v, dt); f.o.scale.setScalar(.25 + 1.1 * (1 - k)); f.o.material.opacity = 1 - k; if (f.o.position.y < groundAt(f.o.position.x, f.o.position.z)) f.t = f.life; }
-      else if (f.k === 'tracer') { f.o.position.lerpVectors(f.a, f.b, k); f.o.material.opacity = 1; }
+      else if (f.k === 'tracer') { f.o.position.lerpVectors(f.a, f.b, k); if (f.h) f.o.position.y += Math.sin(Math.PI * k) * f.h; f.o.material.opacity = 1; if (f.sc57) { const dc = f.o.position.distanceTo(f.a); f.o.scale.setScalar(Math.max(2.2, dc * .004)); } }
       else if (f.k === 'mgspl') { f.o.scale.set(.6 + k * 1.2, .6 + k * 3.4, 1); f.o.position.y = .4 + k * 1.6; f.o.material.opacity = .8 * (1 - k); }
       else if (f.k === 'ring') { const r = 1 + 26 * Math.sqrt(k); f.o.scale.set(r, 1, r); f.o.material.opacity = .7 * (1 - k); }
       else if (f.k === 'smoke') { f.o.position.y += f.vy * dt * (1 - k * .6); f.o.position.x += WIND_DIR.x * WIND * .7 * dt * k * 2; f.o.position.z += WIND_DIR.y * WIND * .7 * dt * k * 2; f.o.scale.setScalar(5 + 26 * k); f.o.material.opacity = .75 * (1 - k); }
@@ -1712,7 +1713,7 @@ async function open(o = {}) {
   // Any of the four can be the big screen; the other three sit in windows and swap in with a click.
   const CMD = HOST;
   const tIdx = tg => targets.indexOf(tg), cName = tg => { const i = targets.filter(isContact).indexOf(tg) + 1, v = cmV(tg); return (v === 'h' ? 'H' : v === 'f' ? 'N' : 'U') + '-' + String(i).padStart(2, '0'); };
-  const cm = { wpn: '57', mga: 400, mgh: 0, mgT: 0, mgBuf: [], fall: [], aimK: new Set(), firing: false, lastT: 0, mgSnd: 0, main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
+  const cm = { calls: true, wpn: '57', mga: 400, mgh: 0, mgT: 0, mgBuf: [], fall: [], aimK: new Set(), firing: false, lastT: 0, mgSnd: 0, main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
     dmg: 0, sweep: 0, seen: new Map(), cnt: new Map(), snaps: new Map(), card: -1, queue: [], radial: null, mc: null, mz: 1, calls: false, prevP: new Map(), vel: new Map(), may: -1, mayT: 0, lastSpotK: 0, over: null };
   const cmV = tg => { const i = tIdx(tg); if (HOST) return cm.watch ? null : cm.v[i]; if (CAM && netS && netS.cm && typeof netS.cm.v === 'string') return netS.cm.v[i] || 'u'; return null; };
   const evPush = o => { o.id = ++cm.evN; cm.ev.push(o); if (cm.ev.length > 16) cm.ev.shift(); };
@@ -1738,6 +1739,7 @@ async function open(o = {}) {
     const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(), tof = cm.gr / w.v; cm.mga--; cm.mgh += 1.1; cm.mgN = (cm.mgN || 0) + 1;
     if (cm.mgN % 3 === 0) tracer(g.x, g.y, g.z, ix, iz, tof);
     cm.shells.push({ t: tAll + tof, f: tAll, x: ix, z: iz, gx: g.x, gz: g.z, mg: 1 }); };
+  const shellTr = (g, x1, z1, tof, dl) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(0xffe2a0); s.position.copy(g); s.visible = false; scene.add(s); fx.push({ o: s, t: -dl, life: Math.max(.2, tof), k: 'tracer', sc57: 1, h: 1.2 * tof * tof + (cm.gup ? Math.tan(cm.gup * Math.PI / 180) * cm.gr * .5 : 0), a: g.clone(), b: new T3.Vector3(x1, .5, z1) }); };
   const tracer = (x0, y0, z0, x1, z1, tof) => { const s = new T3.Sprite(fireMat.clone()); s.material.color.set(0xffb070); s.scale.setScalar(.9); s.position.set(x0, y0, z0); scene.add(s); fx.push({ o: s, t: 0, life: Math.max(.1, tof), k: 'tracer', a: new T3.Vector3(x0, y0, z0), b: new T3.Vector3(x1, .3, z1) }); };
   const mgTick = dt => { if (!(cm.firing && cm.wpn === 'mg')) return; if (cm.mga <= 0) { cm.firing = false; msg('12.7 mm: out of ammunition', 1500); return; } if (cm.mgh > 100) { cm.firing = false; msg('12.7 mm: barrel too hot, let it cool', 1800); return; }
     const b = gunBlocked(); if (b) { cm.firing = false; msg(b, 1500); return; } cm.mgT -= dt; while (cm.mgT <= 0 && cm.mga > 0) { cm.mgT += 1 / 12; mgShot(); }
@@ -1747,7 +1749,7 @@ async function open(o = {}) {
     else { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: glowTex, color: 0xe8eef0, depthWrite: false, transparent: true })); sp.position.set(x, 1.2, z); sp.scale.setScalar(.2); scene.add(sp); fx.push({ o: sp, t: 0, life: .6, k: 'mgspl' }); } };
   const fire = () => { if (cm.wpn === 'mg') { cm.firing = true; setTimeout(() => { if (!cm.held) cm.firing = false; }, 450); return; } if (!VIS) return; if (cm.ammo <= 0) { msg('Gun: out of ammunition', 1800); return; } if (cm.heat > 100) { msg('Gun: barrel too hot', 1800); return; } const b = gunBlocked(); if (b) { msg(b, 1800); sfx('hostile'); return; }
     const g = gunPos(), n = Math.min(3, cm.ammo); for (let i = 0; i < n; i++) { const a = cm.gb * Math.PI / 180, sd = 3 + cm.gr * .004, gx = () => (Math.random() + Math.random() + Math.random() - 1.5) * sd;
-      const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(); cm.shells.push({ t: tAll + i * .22 + TOF(cm.gr), f: tAll + i * .22, x: ix, z: iz, gx: g.x, gz: g.z }); }
+      const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(); cm.shells.push({ t: tAll + i * .22 + TOF(cm.gr), f: tAll + i * .22, x: ix, z: iz, gx: g.x, gz: g.z }); shellTr(g, ix, iz, TOF(cm.gr), i * .22); }
     cm.ammo -= n; cm.heat += 9 * n; evPush({ k: 'muz' }); muzzle(); };
   const muzzle = () => { const g = gunPos(), fl = new T3.Sprite(fireMat.clone()); fl.position.copy(g).add(new T3.Vector3(Math.sin(cm.gb * Math.PI / 180) * 3, .5, -Math.cos(cm.gb * Math.PI / 180) * 3)); scene.add(fl); fx.push({ o: fl, t: 0, life: .18, k: 'fire', big: 1 });
     if (AC && snd) { const t0 = AC.currentTime, s = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain(); s.buffer = snd.nb; lp.type = 'lowpass'; lp.frequency.value = 500; gn.gain.setValueAtTime(1.2, t0); gn.gain.exponentialRampToValueAtTime(.001, t0 + .5); s.connect(lp); lp.connect(gn); gn.connect(snd.master); s.start(t0, Math.random()); s.stop(t0 + .55); } };
@@ -1796,7 +1798,7 @@ async function open(o = {}) {
   <div class="self"><b>VISBY-ACTUAL</b><span class="sc"></span><span class="st"></span></div>
   <div class="tb">${[['map', 'Chart', 'M'], ['eye', 'CX10 eye', 'E'], ['gun', 'Guns', 'G'], ['tv', 'TV', 'T'], ['call', 'Calls', 'C'], ['watch', 'Watch only', 'W']].map(([k, n, s]) => `<button type="button" data-k="${k}"><i>${s}</i><span>${n}</span></button>`).join('')}</div>
   <div class="wins"></div><div class="coord"></div>
-  <div class="calls" hidden>${['Return to ship', 'Go higher', 'Go lower', 'Zoom in', 'Hold position', 'Good photo', 'Lase the target', 'Check the radar contact'].map(t => `<button type="button">${t}</button>`).join('')}</div>
+  <div class="misn"></div><div class="calls">${['Return to ship', 'Go higher', 'Go lower', 'Zoom in', 'Hold position', 'Good photo', 'Lase the target', 'Check the radar contact'].map(t => `<button type="button">${t}</button>`).join('')}</div>
   <div class="radial" hidden><button data-r="task">Task</button><button data-r="id">ID</button><button data-r="rb">R and B</button><button data-r="fire">Fire</button></div>
   <div class="card" hidden><img alt=""><div class="ct"></div><div class="cb"><button data-v="h">Hostile</button><button data-v="f">Friendly</button><button data-v="later">Later</button></div></div>
   <button type="button" class="fireb">FIRE</button><div class="wsel"><button type="button" data-w="57" class="on">57 mm</button><button type="button" data-w="mg">12.7 mm MG</button><button type="button" data-w="lead">Lay on lead (L)</button></div><div class="gunk"></div>`;
@@ -1804,9 +1806,9 @@ async function open(o = {}) {
   const WNAME = { map: 'CHART', eye: 'CX10 · DRAGONEYE', gun: 'VISBY · 57 MM', tv: 'TV' }, ALLW = ['map', 'eye', 'gun', 'tv'];
   const winEls = {}; let wDrag = null, wMoved = 0;
   // where each window sits, as fractions of the main area; kept between visits
-  const WDEF = () => ({ map: [.008, .01, .25, .48], eye: [.008, .51, .25, .48], gun: [.742, .01, .25, .48], tv: [.742, .51, .25, .48] });
-  cm.wpos = (() => { try { const v = JSON.parse(localStorage.getItem('deWin2') || 'null'); if (v && ALLW.every(k => Array.isArray(v[k]) && v[k].length === 4 && v[k].every(Number.isFinite))) return v; } catch (e) { } return WDEF(); })();
-  const wSave = () => { try { localStorage.setItem('deWin2', JSON.stringify(cm.wpos)); } catch (e) { } };
+  const WDEF = () => ({ map: [.004, .002, .33, .33], gun: [.004, .338, .33, .30], eye: [.004, .645, .33, .32], tv: [.83, .845, .12, .13] });
+  cm.wpos = (() => { try { const v = JSON.parse(localStorage.getItem('deWin3') || 'null'); if (v && ALLW.every(k => Array.isArray(v[k]) && v[k].length === 4 && v[k].every(Number.isFinite))) return v; } catch (e) { } return WDEF(); })();
+  const wSave = () => { try { localStorage.setItem('deWin3', JSON.stringify(cm.wpos)); } catch (e) { } };
   cm.wz = ALLW.slice();   // drawing order: last is on top
   for (const k of ALLW) { const b = document.createElement('button'); b.type = 'button'; b.className = 'win'; b.innerHTML = `<span>${WNAME[k]}</span><i class="rz" title="Drag to resize"></i>`;
     b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); const A = cm.area || [1, 1]; wDrag = { k, rz: e.target.classList.contains('rz'), x0: e.clientX, y0: e.clientY, p0: cm.wpos[k].slice(), A }; wMoved = 0; cm.wz = cm.wz.filter(q => q !== k).concat(k); try { b.setPointerCapture(e.pointerId); } catch (x) { } });
@@ -1816,6 +1818,7 @@ async function open(o = {}) {
     b.addEventListener('pointerup', end); b.addEventListener('pointercancel', e => { wDrag = null; b.classList.remove('drag'); }); b.addEventListener('click', e => e.stopPropagation()); b.addEventListener('dblclick', e => { e.stopPropagation(); cm.wpos[k] = WDEF()[k]; wSave(); });
     winsEl.appendChild(b); winEls[k] = b; }
   const setMain = k => { cm.main = k; cEl.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); cq('.radial').hidden = true; };
+  cq('.tb button[data-k=call]').classList.add('on');
   cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else if (b.dataset.k === 'watch') setWatch(true); else setMain(b.dataset.k); });
   cq('.calls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); evPush({ k: 'call', t: b.textContent }); msg('Sent to CX10: ' + b.textContent, 1800); });
   { const fb = cq('.fireb'); fb.addEventListener('pointerdown', e => { e.stopPropagation(); cm.held = true; fire(); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) fb.addEventListener(ev, () => { cm.held = false; if (cm.wpn === 'mg' && !cm.fireHeld) cm.firing = false; }); }
@@ -1921,20 +1924,25 @@ async function open(o = {}) {
   const gUp = () => { const d0 = gDrag; gDrag = null; cm.held = false; if (cm.wpn === 'mg' && !cm.fireHeld) cm.firing = false; if (d0 && !d0.moved && cm.main === 'gun' && performance.now() - d0.t < 400) fire(); };
   gunC.addEventListener('pointerup', gUp); gunC.addEventListener('pointercancel', gUp);
   // keys while the gun sight is the big screen: arrows or WASD aim (Shift = faster), Space fires, L lays on the lead, 1 / 2 picks the gun
-  on(window, 'keydown', e => { if (!CMD || cm.main !== 'gun' || introOn) return; const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's', 'shift'].includes(k)) { cm.aimK.add(k); e.preventDefault(); e.stopImmediatePropagation(); }
+  on(window, 'keydown', e => { if (!CMD || cm.watch || introOn) return; const k = e.key.toLowerCase(); if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    if (cm.main !== 'gun' && !(k === ' ' || k === 'l' || k === '1' || k === '2' || k === 'z' || k === 'x')) return;
+    if (k === 'z' || k === 'x') { e.stopImmediatePropagation(); cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * (k === 'z' ? .8 : 1.25))); return; }
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's', 'shift'].includes(k)) { cm.aimK.add(k); e.preventDefault(); e.stopImmediatePropagation(); }
     else if (k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { cm.fireHeld = true; if (cm.wpn === 'mg') cm.firing = true; else fire(); } }
     else if (k === 'l') { e.stopImmediatePropagation(); layLead(); } else if (k === '1' || k === '2') { e.stopImmediatePropagation(); setWpn(k === '1' ? '57' : 'mg'); } }, true);
   on(window, 'keyup', e => { const k = e.key.toLowerCase(); cm.aimK.delete(k); if (k === ' ') { cm.fireHeld = false; if (cm.wpn === 'mg' && !cm.held) cm.firing = false; } }, true);
   const layLead = () => { const L = leadPt(); if (!L) { msg('No laser: ask the CX10 to lock on the target', 1800); return; } const g = gunPos(); cm.gb = brg(g.x, g.z, L.q[0], L.q[1]); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(L.q[0] - g.x, L.q[1] - g.z))); };
   const setWpn = k => { if (cm.wpn === k) return; const g0 = gunPos(), a = cm.gb * Math.PI / 180, ax = g0.x + Math.sin(a) * cm.gr, az = g0.z - Math.cos(a) * cm.gr; cm.wpn = k; cm.firing = false; const g1 = gunPos();
-    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gup = 0; cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets, up to 1200 m' : '57 mm gun · up to 4.5 km', 1800); };
+    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gup = 0; cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets, up to 2 km' : '57 mm gun · up to 9 km', 1800); };
+  const cycleWpn = () => setWpn(cm.wpn === 'mg' ? '57' : 'mg');
   const aimTick = dt => { if (cm.main !== 'gun') return; const w = WP(), fs = cm.gfov / 7;
     if (gDrag && gDrag.moved) { const dx = (gDrag.x - gDrag.x0) / 110, dy = (gDrag.y - gDrag.y0) / 110; const sx2 = Math.min(Math.pow(Math.abs(dx), 1.3), 2.2), sy2 = Math.min(Math.pow(Math.abs(dy), 1.3), 2.2); cm.gb = (cm.gb + Math.sign(dx) * sx2 * 3.2 * fs * dt + 360) % 360; liftBy(-Math.sign(dy) * sy2 * .5 * dt, w); }
     const K2 = k => cm.aimK.has(k) ? 1 : 0, sp = cm.aimK.has('shift') ? 4 : 1, kx = K2('arrowright') + K2('d') - K2('arrowleft') - K2('a'), ky = K2('arrowup') + K2('w') - K2('arrowdown') - K2('s');
     if (kx) cm.gb = (cm.gb + kx * 2.2 * fs * sp * dt + 360) % 360; if (ky) liftBy(ky * .35 * sp * dt, w); };
   // up = further out; at full range the barrel keeps lifting (up to 40°) so you can look and fire high
   const liftBy = (u, w) => { cm.gup = cm.gup || 0; if (u > 0) { const r = cm.gr * Math.exp(u); if (r <= w.rmax) cm.gr = r; else { cm.gr = w.rmax; cm.gup = Math.min(40, cm.gup + u * 60); } } else if (u < 0) { if (cm.gup > 0) cm.gup = Math.max(0, cm.gup + u * 60); else cm.gr = Math.max(w.rmin, cm.gr * Math.exp(u)); } };
-  gunC.addEventListener('wheel', e => { if (cm.main !== 'gun') return; e.preventDefault(); cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * Math.exp(e.deltaY * .0015))); }, { passive: false });
+  gunC.addEventListener('wheel', e => { if (cm.main !== 'gun') return; e.preventDefault(); if (e.shiftKey || e.ctrlKey) { cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * Math.exp((e.deltaY || e.deltaX) * .0015))); return; } if (tAll - (cm.wheelT || -9) > .35) { cm.wheelT = tAll; cycleWpn(); } }, { passive: false });
+  cEl.addEventListener('contextmenu', e => { if (!CMD || cm.watch) return; e.preventDefault(); e.stopPropagation(); cycleWpn(); }); gunC.addEventListener('contextmenu', e => { if (!CMD || cm.watch) return; e.preventDefault(); e.stopPropagation(); cycleWpn(); });
   const gunView = (r, glr, small, W, H) => { if (!small) { aimTick(Math.min(.1, tAll - (cm.lastT || tAll))); cm.lastT = tAll; } const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2), g0 = gunPos(), a = cm.gb * Math.PI / 180;
     gunCam.position.copy(g0); gunCam.fov = small ? Math.max(cm.gfov, 10) : cm.gfov; gunCam.aspect = w / h; gunCam.updateProjectionMatrix();
     const wob = VG ? VG.rotation.z * 18 : 0; gunCam.lookAt(g0.x + Math.sin(a) * cm.gr, wob + (cm.gup ? Math.tan(cm.gup * Math.PI / 180) * cm.gr : 0), g0.z - Math.cos(a) * cm.gr); renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009, noise: [.03, .11, .018][timeMode] }, !small);
@@ -1957,7 +1965,7 @@ async function open(o = {}) {
       g.fillStyle = 'rgba(230,255,235,.6)'; g.font = '600 11px ui-monospace,Menlo,monospace'; g.fillText('Hold the left button and push the mouse: further = faster · arrows/WASD fine aim · wheel zooms · Space fires · L lead · 1/2 gun', cx, h - 8); g.textAlign = 'left'; } };
   // ---- one frame of the commander's screen ----
   const wBack = document.createElement('button'); wBack.type = 'button'; wBack.className = 'dfWBack'; wBack.textContent = 'Back to commander'; wBack.hidden = true; root.appendChild(wBack);
-  const setWatch = on2 => { cm.watch = on2; wBack.hidden = !on2; cm.calls = false; cq('.calls').hidden = true; card.hidden = true; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
+  const setWatch = on2 => { cm.watch = on2; wBack.hidden = !on2; cq('.calls').hidden = on2 || !cm.calls; cq('.misn').hidden = on2; card.hidden = true; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
     msg(on2 ? 'Watch only: the phone plays alone, the computer shows the TV broadcast' : 'Commander mode', 2500); };
   wBack.addEventListener('click', e => { e.stopPropagation(); setWatch(false); });
   const cmdView = (W, H, now) => { if (cm.watch) { root.classList.remove('cmdr'); root.classList.add('dir'); mapC.hidden = true; gunC.hidden = true; poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true); dirView(W, H, now); return; } root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
@@ -1972,9 +1980,12 @@ async function open(o = {}) {
       else if (k === 'gun') gunView(r, glr(r), small, W, H);
       else if (k === 'tv') dirView(W, H, now, glr(r));
       }
-    cm.wz.forEach((k, i) => { const el = winEls[k], r = R[k]; el.hidden = false; el.classList.toggle('onmain', k === cm.main); el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;z-index:${7 + i}`; });
+    { const r = R[cm.main], cv = glr(r); dcam.aspect = r[2] / r[3]; dcam.updateProjectionMatrix(); renderView(dcam, st.irPal >= 0, ...cv, null, false); }   // the main view's own window shows the CX10's down camera
+    cm.wz.forEach((k, i) => { const el = winEls[k], r = R[k]; el.hidden = false; el.querySelector('span').textContent = k === cm.main ? 'CX10 · DOWN CAMERA' : WNAME[k]; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;z-index:${7 + i}`; });
     cq('.fireb').hidden = cm.main !== 'gun'; cq('.wsel').hidden = cm.main !== 'gun'; cq('.gunk').hidden = true;
     const team = num(netC && netC.sp) + cm.pts, nid = targets.filter(t => isContact(t) && (cmV(t) === 'h' || cmV(t) === 'f')).length, nc = targets.filter(isContact).length;
+    { const l1 = lvLine() || (peerSeen ? 'Waiting for the next mission' : 'Waiting for the CX10 phone to join'), tg = cm.task >= 0 && targets[cm.task] ? cName(targets[cm.task]) : '', nh = targets.filter(t => isContact(t) && !t.fish && !(t.ovr && (t.ovr.m === 'dead' || t.ovr.m === 'gone'))).length;
+      const html = `<b>MISSION</b> · ${l1}<br>Defend HMS Visby: identify every contact, destroy hostile USVs (${nh} left)${tg ? ' · CX10 tasked to ' + tg : ''}`; if (html !== cm.misH) { cm.misH = html; cq('.misn').innerHTML = html; } }
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
     cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  AMMO ${cm.ammo}  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
   if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
