@@ -2028,7 +2028,7 @@ async function open(o = {}) {
       `VIDEO LINK${NET ? ' · PHONE' : ''} ............. <b>OK</b>  -58 dBm`, 'GNSS · 14 SATELLITES ......... <b>OK</b>', 'RADAR FEED · RAYMARINE ....... ' + (radarOn ? '<b>OK</b>' : '<i>WAIT</i>'), '', '<b>READY</b>'];
     bootEl.hidden = false; bootEl.style.opacity = 1; const pre = document.createElement('pre'); bootEl.innerHTML = ''; bootEl.appendChild(pre); let i = 0;
     const step = () => { if (!alive) return; if (i < L2.length) { pre.innerHTML += (i ? '\n' : '') + L2[i++]; setTimeout(step, i === 1 ? 420 : 230); } else setTimeout(() => { bootEl.style.opacity = 0; setTimeout(() => { bootEl.hidden = true; }, 650); }, 650); }; step(); };
-  const endIntro = () => { if (!introOn) return; introOn = false; root.classList.remove('intro'); if (!MAPV && !HOST) mapEl.hidden = true; if (RD) RD.alt = 50; setRadar(); while (afterIntro.length) afterIntro.shift()(); if (!HOST) boot(); };
+  const endIntro = () => { if (!introOn) return; introOn = false; root.classList.remove('intro'); if (!MAPV && !HOST) mapEl.hidden = true; if (RD) RD.alt = 50; setRadar(); while (afterIntro.length) afterIntro.shift()(); };
   // skipping needs a 2 s hold on the button (or on Esc / Space), with a bar filling across it
   const skB = iEl.querySelector('.skip'), skBar = skB.firstChild; let skT0 = 0, skRaf = 0;
   const skStop = () => { skT0 = 0; cancelAnimationFrame(skRaf); skBar.style.width = '0'; };
@@ -2190,7 +2190,7 @@ async function open(o = {}) {
     const expoFor = (pitch, fov, k) => { const sky = Math.max(0, Math.min(1, .5 + pitch / (fov * Math.PI / 360) * .5)); return (1 + .4 * (1 - sky)) * (1 - .34 * k); };
     st.expo += (expoFor(gcam.rotation.x, gcam.fov, sunK) - st.expo) * Math.min(1, dt * 1.1);
     { ccam.getWorldDirection(_d); const [ck] = sunAt(ccam); st.cexpo = (st.cexpo || 1) + (expoFor(Math.asin(Math.max(-1, Math.min(1, _d.y))), ccam.fov, ck * .7) - (st.cexpo || 1)) * Math.min(1, dt * 1.1); }
-    let freeze = false; if (ir) { st.irT += dt; if (st.irT > st.nucNext) { st.nucUntil = st.irT + .45; st.nucNext = st.irT + 60 + Math.random() * 30; } freeze = st.irT < st.nucUntil; }
+    let freeze = false; if (ir) { st.irT += dt; if (st.irT > st.nucNext) { st.nucUntil = st.irT + .45; st.nucNext = st.irT + 60 + Math.random() * 30; } freeze = false; }
     if (ir) { let hot = 0; for (const tg of targets) { if (!tg.route) continue; const d = tg.g.position.distanceTo(gcam.position); const pr = tg.g.position.clone().project(gcam); if (pr.z > 1 || Math.abs(pr.x) > 1 || Math.abs(pr.y) > 1) continue; hot += ((tg.kind === 'boat' ? 9 : tg.kind === 'vehicle' ? 4 : 1.6) / Math.max(1, d)) / (gcam.fov * Math.PI / 180); }
       hot = Math.min(1, hot * 1.2); U.uLo.value += (.03 + .07 * hot - U.uLo.value) * Math.min(1, dt * 2); U.uHi.value += (.72 - .08 * hot - U.uHi.value) * Math.min(1, dt * 2); }
     const irDig = ir && st.zoom > 8;
