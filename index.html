@@ -178,6 +178,9 @@ const CSS = `
 #defly.cmPh .dfCmd .zb{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:14;display:flex;flex-direction:column;gap:8px}#defly.cmPh .dfCmd .zb button{width:44px;height:44px;border-radius:50%;background:rgba(10,18,24,.85);border:1px solid rgba(207,224,234,.5);color:#fff;font:700 22px system-ui,sans-serif}
 #defly.cmPh .dfCmd .card{width:min(92vw,520px);max-height:92%;overflow:auto;padding:8px}#defly.cmPh .dfCmd .card img{max-height:52vh;object-fit:contain}
 #defly.cmPh .dfHelp{max-height:92%;overflow-y:auto}#defly.cmPh .dfPair{transform:translate(-50%,-50%) scale(.8)}
+#defly.cmPh .dfCmd .win i.rz{display:none}#defly.cmPh .dfCmd .win span{font-size:8px}
+#defly.cmPh .dfCmd .self{left:calc(var(--ml,0px) + 6px)}#defly.cmPh .dfCmd .misn{left:calc(var(--ml,0px) + 6px);max-width:calc(100% - var(--ml,0px) - 190px)}#defly.cmPh .dfCmd .zb{left:calc(var(--ml,0px) + 8px)}
+#defly.cmPh .dfCmd .uavw{left:calc(var(--ml,0px) + (100% - var(--ml,0px) - 50px) / 2)}
 #defly .dfPadSt{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;background:rgba(8,10,12,.85);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 14px;border-radius:8px;font:600 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 #defly.clean .dfHud,#defly.clean .dfPip,#defly.clean canvas.dfOsd,#defly.clean canvas.dfRadar,#defly.clean canvas.dfMap,#defly.clean .dfMB,#defly.clean .dfScore,#defly.clean .dfSlot,#defly.clean .dfTut,#defly.clean .dfTop,#defly.clean .dfDownO,#defly.clean .dfCred{display:none!important}#defly .dfBar button[data-a=clean][aria-pressed=true]{background:#c14829;border-color:#c14829;color:#fff}
 #defly.dir .dfHud,#defly.dir .dfBar,#defly.dir canvas.dfOsd,#defly.dir canvas.dfRadar,#defly.dir .dfZoom,#defly.dir .dfShot,#defly.dir .dfSlot,#defly.dir .dfTut{display:none!important}
@@ -192,7 +195,7 @@ const CSS = `
 #defly .dfDir .lb.on{display:block}#defly .dfDir .lb h3{margin:0 0 4px;font-size:22px}#defly .dfDir .lb p{margin:0 0 14px;color:#ff8a65;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em}
 #defly .dfDir .lb ol{margin:0;padding-left:22px;font:600 15px/1.8 ui-monospace,Menlo,monospace}#defly .dfDir .lb li.me{color:#ffd54f}
 #defly.cmdr .dfHud,#defly.cmdr canvas.dfOsd,#defly.cmdr canvas.dfRadar,#defly.cmdr .dfZoom,#defly.cmdr .dfShot,#defly.cmdr .dfSlot,#defly.cmdr .dfTut,#defly.cmdr .dfBar,#defly.cmdr .dfScore,#defly.cmdr .dfTop,#defly.cmdr .dfVig,#defly.cmdr .dfGrain,#defly.cmdr canvas.dfMap,#defly.cmdr .dfPv,#defly.cmdr .dfCred{display:none!important}
-#defly .dfCmd{display:none}#defly.cmdr .dfCmd{display:block}#defly.cmdr.intro .dfCmd{display:none}
+#defly.cmdr .dfMB{display:none!important}#defly .dfCmd{display:none}#defly.cmdr .dfCmd{display:block}#defly.cmdr.intro .dfCmd{display:none}
 #defly .dfCmd canvas{position:absolute;touch-action:none}#defly .dfCmd canvas.map{cursor:grab}#defly .dfCmd canvas.gun{cursor:crosshair}
 #defly .dfCmd .self{position:absolute;left:calc(50% - 37px);transform:translateX(-50%);top:10px;z-index:14;white-space:nowrap;background:rgba(10,18,24,.86);border:1px solid rgba(160,200,220,.3);padding:8px 12px;font:600 12px/1.6 ui-monospace,Menlo,monospace;color:#cfe0ea;display:flex;flex-direction:column}
 #defly .dfCmd .self b{color:#80e0ff;font-size:13px;letter-spacing:.08em}
@@ -211,7 +214,7 @@ const CSS = `
 #defly .dfCmd .radial button{position:absolute;pointer-events:auto;border-radius:16px;text-align:center;width:72px;padding:6px 0}
 #defly .dfCmd .radial button:nth-child(1){left:39px;top:0}#defly .dfCmd .radial button:nth-child(2){right:-20px;top:60px}#defly .dfCmd .radial button:nth-child(3){left:-20px;top:60px}#defly .dfCmd .radial button:nth-child(4){left:39px;bottom:0;background:#6b1d1d;border-color:#ff8a8a}
 #defly .dfCmd .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;background:rgba(10,18,24,.96);border:1px solid #ffb74d;padding:12px;width:min(460px,70vw)}
-#defly .dfCmd .card button[hidden]{display:none}#defly .dfCmd .card img{width:100%;display:block;border:1px solid rgba(255,255,255,.2);min-height:60px;background:#000}#defly .dfCmd .card .ct{color:#e6f1f7;font:600 13px/1.5 system-ui,sans-serif;margin:10px 0}
+#defly .dfCmd .card button[hidden]{display:none}#defly .dfCmd .umenu{position:absolute;z-index:16;transform:translate(-50%,8px);background:rgba(10,18,24,.96);border:1px solid #ffd23c;padding:8px;display:flex;flex-direction:column;gap:5px;min-width:200px}#defly .dfCmd .umenu b{color:#ffd23c;font:700 12px ui-monospace,Menlo,monospace}#defly .dfCmd .umenu button{background:#1a2a34;color:#e6f1f7;border:1px solid rgba(160,200,220,.35);padding:8px 10px;font:600 12px system-ui,sans-serif;text-align:left;cursor:pointer}#defly .dfCmd .umenu button[data-u=s]{background:#6b1d1d;border-color:#ff8a8a}#defly .dfCmd .card img{width:100%;display:block;border:1px solid rgba(255,255,255,.2);min-height:60px;background:#000}#defly .dfCmd .card .ct{color:#e6f1f7;font:600 13px/1.5 system-ui,sans-serif;margin:10px 0}
 #defly .dfCmd .card .cb{display:flex;gap:8px}#defly .dfCmd .card button[data-v=h]{background:#6b1d1d;border-color:#ff8a8a}#defly .dfCmd .card button[data-v=f]{background:#1d4d2a;border-color:#9be79b}
 #defly .dfCmd .fireb{position:absolute;left:calc(50% - 37px);bottom:60px;transform:translateX(-50%);z-index:8;background:#a1241c;color:#fff;border:2px solid #ffb0a8;font:800 16px ui-monospace,Menlo,monospace;letter-spacing:.2em;padding:12px 34px;border-radius:30px;cursor:pointer}
 #defly .dfCmd .wsel{position:absolute;left:calc(50% - 37px);bottom:118px;transform:translateX(-50%);z-index:8;display:flex;gap:6px}#defly .dfCmd .wsel button{background:rgba(10,18,24,.86);color:#cfe0ea;border:1px solid rgba(160,200,220,.4);padding:6px 12px;font:600 12px system-ui,sans-serif;border-radius:16px;cursor:pointer}#defly .dfCmd .wsel button.on{border-color:#ff8a65;color:#ff8a65}
@@ -917,7 +920,7 @@ async function open(o = {}) {
   const impactNow = () => { const p2 = new T3.Vector3(st.x, st.y - .6, st.z), v = new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz); for (let i = 0; i < 600; i++) { v.y -= 9.81 * .05; v.multiplyScalar(1 - .02 * .05); p2.addScaledVector(v, .05); if (p2.y <= Math.max(0, heightAt(p2.x, p2.z))) break; } return p2; };
   const bombTick = dt => { for (let i = bombs.length - 1; i >= 0; i--) { const b2 = bombs[i]; b2.v.y -= 9.81 * dt; b2.v.multiplyScalar(1 - .02 * dt); b2.m.position.addScaledVector(b2.v, dt); b2.m.lookAt(b2.m.position.clone().add(b2.v));
       const p2 = b2.m.position, gh = heightAt(p2.x, p2.z); if (p2.y <= Math.max(0, gh)) { const wet = gh < 0; scene.remove(b2.m); bombs.splice(i, 1); explode(p2.x, Math.max(0, gh), p2.z, wet); exList.push([Math.round(p2.x * 10) / 10, Math.round(Math.max(0, gh) * 10) / 10, Math.round(p2.z * 10) / 10, ++exK, wet ? 1 : 0]); if (exList.length > 6) exList.shift();
-        let hit = null; for (const e of enemies) if (!e.dead && Math.hypot(e.x - p2.x, e.z - p2.z) < 7) hit = e;
+        unkBomb(p2); let hit = null; for (const e of enemies) if (!e.dead && Math.hypot(e.x - p2.x, e.z - p2.z) < 7) hit = e;
         if (hit) { killEnemy(hit); score.pts += 500; showScore(score.pts, score.n, score.seen.size); msg('Direct hit! +500', 3000); } else { const nearE = enemies.filter(e => !e.dead).map(e => Math.hypot(e.x - p2.x, e.z - p2.z)).sort((a, c) => a - c)[0]; msg(nearE < 60 ? `Missed by ${Math.round(nearE)} m` : 'Missed', 2200); } } } };
   for (const tg of targets) if (tg.kind === 'boat' && tg.route && tg.name !== 'Drifting USV') mkTrail(tg, tg.name === 'USV' ? 2.2 : tg.name === 'Fast USV' ? 2.4 : 2.2);
   const routeLen = r => { if (r._L) return r._L; let L = 0; r._s = [0]; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); r._s.push(L); } return (r._L = L); };
@@ -1076,7 +1079,7 @@ async function open(o = {}) {
     q.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('deQ', b.dataset.q); } catch (x) { }
       q.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); msg(b.dataset.q === QSET ? 'Picture quality unchanged' : 'Saved. The new picture quality is used the next time you start the game', 4000); });
     const sb = [...help.querySelectorAll('button')].pop(); help.insertBefore(q, sb); }
-  on(help, 'click', e => { if (!e.target.closest('button') || e.target.closest('.dfQ')) return; help.hidden = true; if (AUTH && ms.p === 'none') startLevel(1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
+  on(help, 'click', e => { if (!e.target.closest('button') || e.target.closest('.dfQ')) return; help.hidden = true; if (AUTH && !CMD && ms.p === 'none') startLevel(1); msg('Get within 200 m of a boat, vehicle or person and take a photo to score', 5000); if (HOST && peerSeen) { if (st.landed) doFly(); return; } if (CAM) { if (!st.started) { st.started = true; netFly++; } return; } if (st.landed && !st.started) { st.started = true; st.landed = false; st.auto = { climb: groundAt(st.x, st.z) + 45 }; msg('Taking off…'); } });
   on(bar, 'click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'ir') cycleIR();
@@ -1276,7 +1279,7 @@ async function open(o = {}) {
   // Any of the four can be the big screen; the other three sit in windows and swap in with a click.
   const CMD = HOST, PHC = HOST && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820; if (PHC) root.classList.add('cmPh');
   const tIdx = tg => targets.indexOf(tg), cName = tg => { const i = targets.filter(isContact).indexOf(tg) + 1, v = cmV(tg); return (v === 'h' ? 'H' : v === 'f' ? 'N' : 'U') + '-' + String(i).padStart(2, '0'); };
-  const cm = { phQ: [], phSnap: [], lastPhK: 0, vt: {}, calls: true, wpn: '57', mga: 400, mgh: 0, mgT: 0, mgBuf: [], fall: [], aimK: new Set(), firing: false, lastT: 0, mgSnd: 0, main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
+  const cm = { phSl: ['eye', 'gun'], phQ: [], phSnap: [], lastPhK: 0, vt: {}, calls: true, wpn: '57', mga: 400, mgh: 0, mgT: 0, mgBuf: [], fall: [], aimK: new Set(), firing: false, lastT: 0, mgSnd: 0, main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
     dmg: 0, sweep: 0, seen: new Map(), cnt: new Map(), snaps: new Map(), card: -1, queue: [], radial: null, mc: null, mz: 1, calls: false, prevP: new Map(), vel: new Map(), may: -1, mayT: 0, lastSpotK: 0, over: null };
   const cmV = tg => { const i = tIdx(tg); if (HOST) return cm.watch ? null : cm.v[i]; if (CAM && netS && netS.cm && typeof netS.cm.v === 'string') return netS.cm.v[i] || 'u'; return null; };
   const evPush = o => { o.id = ++cm.evN; cm.ev.push(o); if (cm.ev.length > 16) cm.ev.shift(); };
@@ -1376,17 +1379,44 @@ async function open(o = {}) {
   const uavGhosts = list => { const seen = new Set(); for (const a of (Array.isArray(list) ? list : [])) { if (!Array.isArray(a)) continue; const id = num(a[0]); seen.add(id); let m = ghostU.get(id); if (!m) { m = uavMesh(); ghostU.set(id, m); }
       m.position.set(num(a[1]), num(a[2]), num(a[3])); m.rotation.y = -num(a[4]); m.userData.prop.rotation.z += .9; m.userData.lt.visible = (performance.now() / 400 % 1) < .5; if (!num(a[5])) m.rotation.z += .2; }
     for (const [id, m] of ghostU) if (!seen.has(id)) { scene.remove(m); ghostU.delete(id); } };
+  // ---- commander's missions (2 players): unknown radar contacts on land, marked "?" ----
+  // the commander sends the CX10 to look, accepts the photo, then decides: strike it or leave it
+  cm.unk = []; cm.unkN = 0; cm.nextUnk = 10; cm.utask = 0;
+  const unkPos = u => u.e ? [u.e.x, u.e.z] : [u.t.g.position.x, u.t.g.position.z];
+  const unkShown = u => { const p = unkPos(u); return u.st === 'unk' || u.st === 'task' ? [p[0] + u.ox, p[1] + u.oz] : p; };
+  const unkName = u => u.e ? 'ENEMY TRUCK' : u.t.kind === 'vehicle' ? 'CIVILIAN CAR' : 'CIVILIAN PERSON';
+  const unkLive = () => cm.unk.filter(u => u.st !== 'left' && u.st !== 'done');
+  const unkSpawn = () => { const used = new Set(cm.unk.filter(u => u.st !== 'done' && u.st !== 'left').map(u => u.e || u.t));
+    const trucks = enemies.filter(e => !used.has(e)), civ = targets.filter(t => (t.kind === 'person' || t.kind === 'vehicle') && t.route && !used.has(t) && heightAt(t.g.position.x, t.g.position.z) > 0);
+    let u = null; if (trucks.length && (Math.random() < .5 || !civ.length)) { const e = trucks[(Math.random() * trucks.length) | 0]; reviveEnemy(e); u = { e }; } else if (civ.length) u = { t: civ[(Math.random() * civ.length) | 0] }; if (!u) return;
+    const a = Math.random() * 6.3, r = 25 + Math.random() * 45; Object.assign(u, { id: ++cm.unkN, ox: Math.cos(a) * r, oz: Math.sin(a) * r, st: 'unk', t0: tAll }); cm.unk.push(u); sfx('ping');
+    const p = unkShown(u); evPush({ k: 'call', t: `New unknown contact ?-${u.id} on land, bearing ${String(Math.round(brg(VIS ? VIS.x : sx, VIS ? VIS.z : sz, p[0], p[1]))).padStart(3, '0')}.` }); };
+  // which unknown is in the picture the pilot just took (the computer sees the same camera)
+  const unkInPhoto = () => { gcam.updateMatrixWorld(); let best = null, bd = 9; const v = new T3.Vector3();
+    for (const u of cm.unk) { if (u.st === 'left' || u.st === 'done') continue; const [x, z] = unkPos(u); v.set(x, groundAt(x, z) + 1.2, z); const dist = v.distanceTo(gcam.position); if (dist > 350) continue; v.project(gcam); if (v.z > 1 || Math.abs(v.x) > .95 || Math.abs(v.y) > .95) continue; const c = Math.hypot(v.x, v.y); if (c < bd) { bd = c; best = u; } } return best; };
+  const unkTask = (u, why) => { cm.utask = u.id; cm.task = -1; const p = unkShown(u); evPush({ k: 'utask', id: u.id, x: Math.round(p[0]), z: Math.round(p[1]) });
+    ms = { p: 'run', kind: 'unk', lv: 0, ti: -1, t0: tAll, c0: 0, ax: p[0], az: p[1], ar: u.st === 'strike' ? 0 : 70, k: ++sayK, s: why }; };
+  const unkTick = dt => { if (!CMD) return; for (const u of cm.unk) { if (u.e && u.e.dead && u.st !== 'done') { const was = u.st; u.st = 'done'; u.tE = tAll; if (was === 'strike') { cm.pts += 150; speak('Target destroyed.'); evPush({ k: 'call', t: `?-${u.id} destroyed. Good drop.` }); } } }
+    cm.unk = cm.unk.filter(u => !((u.st === 'left' || u.st === 'done') && tAll - (u.tE || 0) > 25));
+    const tu = cm.unk.find(u => u.id === cm.utask); if (tu && (tu.st === 'left' || tu.st === 'done')) { cm.utask = 0; ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: ms.k, s: '' }; }
+    else if (tu) { const p = unkShown(tu); ms.ax = p[0]; ms.az = p[1]; }
+    if (!peerSeen || cm.watch) return; cm.nextUnk -= dt; if (cm.nextUnk <= 0) { cm.nextUnk = 45 + Math.random() * 35; if (unkLive().length < 3) unkSpawn(); } };
+  // bombs on a civilian
+  const unkBomb = p2 => { if (!CMD) return; for (const u of cm.unk) { if (u.e || u.st === 'done') continue; const [x, z] = unkPos(u); if (Math.hypot(x - p2.x, z - p2.z) < 9) { u.st = 'done'; u.tE = tAll; u.t.g.visible = false; setTimeout(() => { u.t.g.visible = true; }, 60000); cm.pts -= 300; sfx('hostile'); warn('CIVILIAN HIT · −300', 6); evPush({ k: 'call', t: `Cease fire! ?-${u.id} was a civilian.` }); } } };
+  const unkDecide = (u, strike) => { if (strike) { u.st = 'strike'; unkTask(u, `Commander: destroy contact ${u.id}. Drop on it.`); evPush({ k: 'call', t: `Destroy ?-${u.id}. Drop on it.` }); speak('Strike approved.'); }
+    else { u.st = 'left'; u.tE = tAll; if (u.e) { cm.pts -= 100; warn('ENEMY TRUCK LEFT ALONE · −100', 4); } else { cm.pts += 40; } evPush({ k: 'call', t: `?-${u.id}: leave it. Carry on.` }); if (cm.utask === u.id) { cm.utask = 0; ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: ms.k, s: '' }; } } };
+  cm.unkState = () => cm.unk.filter(u => u.st !== 'done' && u.st !== 'left').map(u => { const p = unkShown(u); return [u.id, Math.round(p[0]), Math.round(p[1]), u.st === 'strike' ? 2 : u.st === 'seen' ? 1 : 0]; });
   // ---- threats and random events ----
   const hostiles = () => targets.filter(t => isContact(t) && !t.fish);
-  const cmTick = dt => { if (!CMD) return; cm.heat = Math.max(0, cm.heat - 4 * dt); cm.mgh = Math.max(0, cm.mgh - 10 * dt); mgTick(dt); uavTick(dt); projTick(dt); cm.fall = cm.fall.filter(f => tAll - f[2] < 14); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
+  const cmTick = dt => { if (!CMD) return; unkTick(dt); cm.heat = Math.max(0, cm.heat - 4 * dt); cm.mgh = Math.max(0, cm.mgh - 10 * dt); mgTick(dt); uavTick(dt); projTick(dt); cm.fall = cm.fall.filter(f => tAll - f[2] < 14); cm.sweep = (cm.sweep + dt * 60) % 360; shellTick();
     for (const t of targets) { if (t.ovr) ovrMove(t, dt); const p = t.g.position, q = cm.prevP.get(t); if (q && dt > 0) cm.vel.set(t, [(p.x - q[0]) / dt, (p.z - q[1]) / dt]); cm.prevP.set(t, [p.x, p.z]); }
     // the photo comes in from the phone: the contact waits for the commander's call
     for (const t of targets) { if (!isContact(t)) continue; const c = cntOf(t), c0 = cm.cnt.get(t) ?? c; cm.cnt.set(t, c); const i = tIdx(t);
       if (c > c0) { if (cm.v[i] === 'u') { cm.v[i] = 'p'; cm.queue.push(i); snapFor(i); speak('New photo from C X 10. Confirm the contact.'); }
         if (cm.may === i) { cm.pts += 100; cm.may = -1; speak('Mayday boat found. Well done.'); evPush({ k: 'call', t: 'Mayday boat found. Well done.' }); delete t.ovr; } } }
-    if (netC && netC.ph && num(netC.ph.k) > cm.lastPhK && !cm.watch) { cm.lastPhK = num(netC.ph.k); const ti = num(netC.ph.ti, -1), q = { k: cm.lastPhK, ti: targets[ti] ? ti : -1, p: Math.max(0, num(netC.ph.p)) }; cm.phQ.push(q); if (cm.phQ.length > 12) cm.phQ.shift(); cm.phSnap.push('p' + q.k); sfx('shutter'); }
+    if (netC && netC.ph && num(netC.ph.k) > cm.lastPhK && !cm.watch) { cm.lastPhK = num(netC.ph.k); const ti = num(netC.ph.ti, -1), uu = unkInPhoto(), q = { k: cm.lastPhK, ti: targets[ti] ? ti : -1, p: Math.max(0, num(netC.ph.p)), u: uu ? uu.id : 0 }; cm.phQ.push(q); if (cm.phQ.length > 12) cm.phQ.shift(); cm.phSnap.push('p' + q.k); sfx('shutter'); }
     if (snapWant < 0 && cm.phSnap.length) snapFor(cm.phSnap.shift());
-    if (!peerSeen || ms.p !== 'run' || cm.watch) return;
+    if (!peerSeen || cm.watch) return;
     cm.nextUav -= dt; if (cm.nextUav <= 0) { cm.nextUav = 55 + Math.random() * 45; uavSpawn(); }
     cm.nextThreat -= dt; cm.nextEvt -= dt; if (cm.jam > 0) { cm.jam -= dt; if (cm.jam <= 0) speak('Radar back online.'); }
     if (cm.nextThreat <= 0) { cm.nextThreat = 80 + Math.random() * 50; const c = hostiles().filter(t => !t.ovr); if (c.length && VIS) { const t = c[(Math.random() * c.length) | 0], p = t.g.position; t.ovr = { x: p.x, z: p.z, h: -t.g.rotation.y, m: 'att', t: tAll }; speak('Warning. Hostile U S V inbound to Visby.'); evPush({ k: 'thr', ti: tIdx(t) }); } }
@@ -1398,7 +1428,7 @@ async function open(o = {}) {
     // the pilot's spotting calls
     if (netC && netC.spot && num(netC.spot.k) > cm.lastSpotK) { cm.lastSpotK = num(netC.spot.k); cm.spot = String(netC.spot.v || '').slice(0, 12); cm.spotT = tAll; speak('C X 10: ' + cm.spot); } };
   // what the phone needs to know
-  const cmState = () => cm.watch ? null : ({ uav: cm.uavState(), v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
+  const cmState = () => cm.watch ? null : ({ unk: cm.unkState(), uav: cm.uavState(), v: cm.v.join(''), ev: cm.ev, jam: cm.jam > 0 ? 1 : 0, task: cm.task, pts: cm.pts,
     ax: targets.map((t, i) => t.ovr ? [i, Math.round(t.ovr.x * 10) / 10, Math.round(t.ovr.z * 10) / 10, +t.ovr.h.toFixed(3), t.ovr.m] : null).filter(Boolean) });
   // ---- snapshot of the DragonEye picture for the ID card ----
   const snapC = document.createElement('canvas'); snapC.width = 480; snapC.height = 270; const snapG = snapC.getContext('2d'); let snapWant = -1;
@@ -1409,11 +1439,11 @@ async function open(o = {}) {
   const cEl = document.createElement('div'); cEl.className = 'dfCmd'; root.appendChild(cEl);
   cEl.innerHTML = `<canvas class="map"></canvas><canvas class="gun"></canvas>
   <div class="self"><b>VISBY-ACTUAL</b><span class="sc"></span><span class="st"></span></div>
-  <div class="tb">${[['map', 'Chart', 'M'], ['eye', 'CX10 eye', 'E'], ['gun', 'Guns', 'G'], ['tv', 'TV', 'T'], ['call', 'Calls', 'C'], ['watch', 'Watch only', 'W']].map(([k, n, s]) => `<button type="button" data-k="${k}"><i>${s}</i><span>${n}</span></button>`).join('')}</div>
+  <div class="tb">${[['map', 'Chart', 'M'], ['eye', 'CX10 eye', 'E'], ['gun', 'Guns', 'G'], ['tv', 'TV', 'T'], ['time', 'Dusk', 'D'], ['call', 'Calls', 'C'], ['watch', 'Watch only', 'W']].map(([k, n, s]) => `<button type="button" data-k="${k}"><i>${s}</i><span>${n}</span></button>`).join('')}</div>
   <div class="wins"></div><div class="coord"></div>
   <div class="uavw" hidden></div><div class="misn"></div><div class="calls">${['Return to ship', 'Go higher', 'Go lower', 'Zoom in', 'Hold position', 'Good photo', 'Lase the target', 'Check the radar contact'].map(t => `<button type="button">${t}</button>`).join('')}</div>
   <div class="radial" hidden><button data-r="task">Task</button><button data-r="id">ID</button><button data-r="rb">R and B</button><button data-r="fire">Fire</button></div>
-  <div class="card" hidden><img alt=""><div class="ct"></div><div class="cb"><button data-v="h">Hostile</button><button data-v="f">Friendly</button><button data-v="ok">Accept photo</button><button data-v="no">Reject</button><button data-v="later">Later</button></div></div>
+  <div class="card" hidden><img alt=""><div class="ct"></div><div class="cb"><button data-v="h">Hostile</button><button data-v="f">Friendly</button><button data-v="ok">Accept photo</button><button data-v="no">Reject</button><button data-v="s">Strike it</button><button data-v="l">Leave it</button><button data-v="later">Later</button></div></div>
   <button type="button" class="fireb">${PHC ? 'FIRE' : 'FIRE · SPACE'}</button><div class="wsel"><button type="button" data-w="57" class="on">57 mm</button><button type="button" data-w="mg">12.7 mm MG</button><button type="button" data-w="lead">Lay on lead (L)</button></div><div class="gunk"></div>`;
   const cq = s => cEl.querySelector(s), mapC = cq('.map'), mapG = mapC.getContext('2d'), gunC = cq('.gun'), gunG = gunC.getContext('2d'), winsEl = cq('.wins');
   const WNAME = { map: 'CHART', eye: 'CX10 · DRAGONEYE', gun: 'VISBY · 57 MM', tv: 'TV' }, ALLW = ['map', 'eye', 'gun', 'tv'];
@@ -1430,36 +1460,43 @@ async function open(o = {}) {
     const end = e => { if (!wDrag || wDrag.k !== k) return; e.stopPropagation(); b.classList.remove('drag'); const moved = wMoved >= 5; wDrag = null; if (moved) wSave(); else setMain(k); };
     b.addEventListener('pointerup', end); b.addEventListener('pointercancel', e => { wDrag = null; b.classList.remove('drag'); }); b.addEventListener('click', e => e.stopPropagation()); b.addEventListener('dblclick', e => { e.stopPropagation(); cm.wpos[k] = WDEF()[k]; wSave(); });
     winsEl.appendChild(b); winEls[k] = b; }
-  const setMain = k => { cm.main = k; cEl.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); cq('.radial').hidden = true; };
+  const setMain = k => { if (PHC && k !== cm.main) { const j = cm.phSl.indexOf(k); if (j >= 0) cm.phSl[j] = cm.main; } cm.main = k; cEl.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); cq('.radial').hidden = true; };
   if (PHC) { cm.calls = false; cq('.calls').hidden = true; const zb = document.createElement('div'); zb.className = 'zb'; zb.innerHTML = '<button type="button" data-z="1">+</button><button type="button" data-z="-1">−</button>'; cEl.appendChild(zb);
     zb.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); e.preventDefault(); const z = num(b.dataset.z); if (cm.main === 'map') cm.mz = Math.max(.6, Math.min(12, cm.mz * (z > 0 ? 1.4 : 1 / 1.4))); else if (cm.main === 'gun') cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * (z > 0 ? .7 : 1 / .7))); }); }
   else cq('.tb button[data-k=call]').classList.add('on');
-  cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else if (b.dataset.k === 'watch') setWatch(true); else setMain(b.dataset.k); });
+  cq('.tb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.k === 'time') { setTime((timeMode + 1) % 3); b.querySelector('span').textContent = ['Dusk', 'Night', 'Day'][timeMode]; msg(['Sunset', 'Night: thermal helps', 'Daylight'][timeMode], 1800); return; } if (b.dataset.k === 'call') { cm.calls = !cm.calls; cq('.calls').hidden = !cm.calls; b.classList.toggle('on', cm.calls); } else if (b.dataset.k === 'watch') setWatch(true); else setMain(b.dataset.k); });
   cq('.calls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); evPush({ k: 'call', t: b.textContent }); msg('Sent to CX10: ' + b.textContent, 1800); });
   { const fb = cq('.fireb'); fb.addEventListener('pointerdown', e => { e.stopPropagation(); cm.fbHeld = true; fire(); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) fb.addEventListener(ev, () => { cm.fbHeld = false; }); }
   on(window, 'blur', () => { cm.fireHeld = cm.fbHeld = false; cm.burst = 0; }); on(window, 'pointerup', () => { cm.fbHeld = false; });
   cq('.wsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.w === 'lead') layLead(); else setWpn(b.dataset.w); });
   const card = cq('.card');
   const cardBtns = ks => card.querySelectorAll('.cb button').forEach(b => b.hidden = !ks.includes(b.dataset.v));
-  const showCard = () => { if (cm.card >= 0 || cm.phCard) return;
+  const showDec = u => { cm.dec = u; card.querySelector('.ct').textContent = `?-${u.id} is ${unkName(u).startsWith('E') ? 'an' : 'a'} ${unkName(u)}. Strike it or leave it?`; cardBtns(['s', 'l']); card.hidden = false; };
+  const showCard = () => { if (cm.card >= 0 || cm.phCard || cm.dec) return;
     if (!cm.queue.length) { // a photo from the pilot: accept or reject it (an unidentified contact in it is identified on the same card)
       while (cm.phQ.length && cm.phQ[0].ti >= 0 && tAll - (cm.vt[cm.phQ[0].ti] || -99) < 10) cm.phQ.shift();
-      const q = cm.phQ[0]; if (!q || !cm.snaps.has('p' + q.k)) return; cm.phQ.shift(); cm.phCard = q; const t = targets[q.ti], idq = t && isContact(t) && (cm.v[q.ti] === 'u' || cm.v[q.ti] === 'p');
+      const q = cm.phQ[0]; if (!q || !cm.snaps.has('p' + q.k)) return; cm.phQ.shift(); cm.phCard = q; const uq = q.u ? cm.unk.find(x => x.id === q.u && (x.st === 'unk' || x.st === 'task')) : null; q.uq = uq; const t = uq ? null : targets[q.ti], idq = t && isContact(t) && (cm.v[q.ti] === 'u' || cm.v[q.ti] === 'p');
       if (idq) { cm.queue = cm.queue.filter(j => j !== q.ti); cm.v[q.ti] = 'p'; }
-      card.querySelector('img').src = cm.snaps.get('p' + q.k) || ''; card.querySelector('.ct').textContent = t ? `PHOTO ${q.k} from CX10 · ${cName(t)} · ${Math.round(Math.hypot(t.g.position.x - st.x, t.g.position.z - st.z))} m · +${q.p} pts. ${idq ? 'Hostile or friendly?' : 'Accept or reject?'}` : `PHOTO ${q.k} from CX10 · no target in it. Accept or reject?`;
+      card.querySelector('img').src = cm.snaps.get('p' + q.k) || ''; card.querySelector('.ct').textContent = uq ? `PHOTO ${q.k} from CX10 · ?-${uq.id} is ${unkName(uq).startsWith('E') ? 'an' : 'a'} ${unkName(uq)} · ${Math.round(Math.hypot(unkPos(uq)[0] - st.x, unkPos(uq)[1] - st.z))} m. Accept the photo?` : t ? `PHOTO ${q.k} from CX10 · ${cName(t)} · ${Math.round(Math.hypot(t.g.position.x - st.x, t.g.position.z - st.z))} m · +${q.p} pts. ${idq ? 'Hostile or friendly?' : 'Accept or reject?'}` : `PHOTO ${q.k} from CX10 · no target in it. Accept or reject?`;
       cardBtns(idq ? ['h', 'f', 'no'] : ['ok', 'no']); card.hidden = false; return; }
     const i = cm.queue.shift(); if (cm.v[i] !== 'p') return showCard(); cm.card = i; const t = targets[i]; cardBtns(['h', 'f', 'later']);
     card.querySelector('img').src = cm.snaps.get(i) || ''; card.querySelector('.ct').textContent = `${cName(t)} · photo from CX10 · ${Math.round(Math.hypot(t.g.position.x - st.x, t.g.position.z - st.z))} m from the drone. Hostile or friendly?`; card.hidden = false; };
   card.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+    if (cm.dec) { const u = cm.dec; cm.dec = null; card.hidden = true; if (b.dataset.v === 's' || b.dataset.v === 'l') unkDecide(u, b.dataset.v === 's'); return; }
     if (cm.phCard) { const q = cm.phCard; cm.phCard = null; card.hidden = true; cm.snaps.delete('p' + q.k);
       if (b.dataset.v === 'no') { if (q.ti >= 0 && cm.v[q.ti] === 'p') cm.v[q.ti] = 'u'; evPush({ k: 'phno', pk: q.k, p: q.p }); speak('Photo rejected.'); return; }
-      evPush({ k: 'phok', pk: q.k }); cm.pts += 5; if (b.dataset.v === 'ok') { speak('Photo accepted.'); return; }
+      evPush({ k: 'phok', pk: q.k }); cm.pts += 5; if (q.uq && b.dataset.v === 'ok') { q.uq.st = 'seen'; cm.pts += 20; speak('Photo accepted. Decide.'); showDec(q.uq); return; } if (b.dataset.v === 'ok') { speak('Photo accepted.'); return; }
       const i = q.ti, t = targets[i], truth = t.fish ? 'f' : 'h', ok = b.dataset.v === truth; cm.v[i] = b.dataset.v; cm.vt[i] = tAll; cm.pts += ok ? (truth === 'h' ? 30 : 15) : -40;
       speak(ok ? (truth === 'h' ? 'Confirmed hostile.' : 'Confirmed friendly.') : 'Misidentified. That call was wrong.'); evPush({ k: 'verd', ti: i, v: b.dataset.v, ok: ok ? 1 : 0 }); sfx(ok ? 'id' : 'hostile'); return; }
     const i = cm.card, t = targets[i]; card.hidden = true; cm.card = -1;
     if (b.dataset.v === 'later') { cm.queue.push(i); return; }
     const truth = t.fish ? 'f' : 'h', ok = b.dataset.v === truth; cm.v[i] = b.dataset.v; cm.vt[i] = tAll; cm.pts += ok ? (truth === 'h' ? 30 : 15) : -40;
     speak(ok ? (truth === 'h' ? 'Confirmed hostile.' : 'Confirmed friendly.') : 'Misidentified. That call was wrong.'); evPush({ k: 'verd', ti: i, v: b.dataset.v, ok: ok ? 1 : 0 }); sfx(ok ? 'id' : 'hostile'); });
+  const umenu = document.createElement('div'); umenu.className = 'umenu'; umenu.hidden = true; cEl.appendChild(umenu);
+  umenu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const u = cm.umenu; umenu.hidden = true; if (!u) return; const k = b.dataset.u;
+    if (k === 'go') { if (u.st === 'unk') u.st = 'task'; unkTask(u, `Commander: investigate unknown contact ${u.id} on land. Find it and take a photo.`); evPush({ k: 'call', t: `Investigate ?-${u.id}. Get me a photo.` }); msg(`CX10 sent to ?-${u.id}`, 1800); }
+    else if (k === 'go2') unkTask(u, `Commander: destroy contact ${u.id}. Drop on it.`);
+    else if (k === 's' || k === 'l') unkDecide(u, k === 's'); });
   const radial = cq('.radial');
   radial.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const t = cm.radial; radial.hidden = true; if (!t) return; const i = tIdx(t);
     if (b.dataset.r === 'task') { cm.task = i; evPush({ k: 'task', ti: i }); msg(`CX10 tasked to ${cName(t)}`, 1800); }
@@ -1469,6 +1506,7 @@ async function open(o = {}) {
   // ---- layout ----
   const TBW = PHC ? 50 : 74, CBH = PHC ? 0 : 26;
   const lay = (W, H) => { const mw = W - TBW, mh = H - CBH, R = { main: [0, 0, mw, mh] }; cm.area = [mw, mh];
+    if (PHC) { const lw = Math.round(mw * .34), g = 3, hh = Math.floor((mh - g) / 2); R.main = [lw + g, 0, mw - lw - g, mh]; R[cm.phSl[0]] = [0, 0, lw, hh]; R[cm.phSl[1]] = [0, hh + g, lw, mh - hh - g]; if (cEl.style.getPropertyValue('--ml') !== (lw + g) + 'px') cEl.style.setProperty('--ml', (lw + g) + 'px'); return R; }
     for (const k of ALLW) { const p = cm.wpos[k]; R[k] = [Math.round(p[0] * mw), Math.round(p[1] * mh), Math.max(120, Math.round(p[2] * mw)), Math.max(70, Math.round(p[3] * mh))]; } return R; };
   // ---- the chart: dark nautical, drawn once from the terrain ----
   let chartImg = null;
@@ -1531,6 +1569,12 @@ async function open(o = {}) {
       g.fillStyle = '#ffffff'; g.font = '700 12px ui-monospace,Menlo,monospace'; g.fillText(`${String(Math.round(brg(VIS.x, VIS.z, p.x, p.z))).padStart(3, '0')}° · ${Math.round(Math.hypot(p.x - VIS.x, p.z - VIS.z))} m`, (a1 + a2) / 2 + 6, (b1 + b2) / 2 - 6); }
     if (cm.jam > 0) { g.fillStyle = 'rgba(200,220,230,.05)'; for (let n2 = 0; n2 < (small ? 120 : 700); n2++) g.fillRect(Math.random() * w, Math.random() * h, 2, 2); if (!small) { g.fillStyle = '#ffb74d'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(`RADAR JAMMED · ${Math.ceil(cm.jam)} s`, w / 2, 70); g.textAlign = 'left'; } }
     if (!small && cm.holes) for (const hr of cm.holes) g.clearRect(hr[0] - x0 - 1, hr[1] - y0 - 1, hr[2] + 2, hr[3] + 2);   // let the camera windows show through
+    for (const u of cm.unk) { const [px2, py2] = unkShown(u), [ux, uy] = w2s(px2, py2), sz2 = small ? 7 : 11, on2 = u.st !== 'left' && u.st !== 'done';
+      g.globalAlpha = on2 ? 1 : .4; g.lineWidth = 2; g.font = `800 ${small ? 9 : 13}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (u.st === 'unk' || u.st === 'task') { const pul = .5 + .5 * Math.sin(tAll * 4 + u.id); g.fillStyle = 'rgba(255,210,60,.18)'; g.beginPath(); g.arc(ux, uy, Math.max(sz2 + 4, 70 * MV.k), 0, 7); g.fill(); g.strokeStyle = `rgba(255,210,60,${.5 + .5 * pul})`; g.stroke(); g.fillStyle = '#ffd23c'; g.beginPath(); g.arc(ux, uy, sz2, 0, 7); g.fill(); g.fillStyle = '#1a1300'; g.fillText('?', ux, uy + 1); }
+      else { const hos = !!u.e; g.fillStyle = u.st === 'strike' ? '#ff3b2f' : hos ? '#ff6b5f' : '#7ce38b'; g.beginPath(); g.rect(ux - sz2, uy - sz2, sz2 * 2, sz2 * 2); g.fill(); g.fillStyle = '#111'; g.fillText(hos ? 'T' : u.t.kind === 'vehicle' ? 'C' : 'P', ux, uy + 1); if (u.st === 'strike') { g.strokeStyle = '#ff3b2f'; g.beginPath(); g.arc(ux, uy, sz2 + 6 + 3 * Math.sin(tAll * 6), 0, 7); g.stroke(); } }
+      if (!small) { g.textAlign = 'left'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.fillStyle = '#ffe9a8'; g.fillText(`?-${u.id}${u.st === 'task' ? ' · CX10 TASKED' : u.st === 'seen' ? ' · ' + unkName(u) + ' · DECIDE' : u.st === 'strike' ? ' · STRIKE' : u.st === 'left' ? ' · LEFT' : u.st === 'done' ? ' · DONE' : ''}`, ux + sz2 + 6, uy); }
+      g.globalAlpha = 1; g.textBaseline = 'alphabetic'; }
     for (const u of cm.uav) { if (tAll < u.t0) continue; const [ux, uy] = w2s(u.x, u.z), on = (tAll * 2.5 % 1) < .6 || !u.alive, sz = 9;
       if (u.alive && VIS) { const [vx3, vy3] = w2s(VIS.x, VIS.z); g.strokeStyle = 'rgba(255,80,70,.6)'; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(ux, uy); g.lineTo(vx3, vy3); g.stroke(); g.setLineDash([]); }
       if (on) { g.save(); g.translate(ux, uy); g.rotate(u.h); g.fillStyle = u.alive ? '#ff3b2f' : '#888'; g.beginPath(); g.moveTo(0, -sz); g.lineTo(sz * .8, sz * .7); g.lineTo(-sz * .8, sz * .7); g.closePath(); g.fill(); g.restore();
@@ -1546,6 +1590,10 @@ async function open(o = {}) {
     cq('.coord').textContent = `${ll[0].toFixed(5)} N  ${ll[1].toFixed(5)} E${VIS ? `  ·  from VISBY ${String(Math.round(brg(VIS.x, VIS.z, wx, wz))).padStart(3, '0')}° ${Math.round(Math.hypot(wx - VIS.x, wz - VIS.z))} m` : ''}  ·  wind ${WIND} m/s SW  ·  depth ${heightAt(wx, wz) < 0 ? Math.round(-heightAt(wx, wz)) + ' m' : 'land'}  ·  simplified chart, coastlines © OpenStreetMap contributors`;
     if (!mDrag) return; const dx = e.clientX - mDrag.x, dy = e.clientY - mDrag.y; if (Math.hypot(dx, dy) > 4) mDrag.moved = true; if (mDrag.moved) cm.mc = [mDrag.c[0] - dx / MV.k, mDrag.c[1] - dy / MV.k]; });
   mapC.addEventListener('pointerup', e => { const d0 = mDrag; mDrag = null; if (!d0 || d0.moved || cm.main !== 'map') return; const rc = mapC.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top; let best = null, bd = 22;
+    { let bu = null, bud = 26; for (const u of cm.unk) { if (u.st === 'left' || u.st === 'done') continue; const [a, b] = w2s(...unkShown(u)), dd = Math.hypot(a - px, b - py); if (dd < bud) { bud = dd; bu = u; } }
+      if (bu) { radial.hidden = true; cm.umenu = bu; const rr = root.getBoundingClientRect(); umenu.style.left = (e.clientX - rr.left) + 'px'; umenu.style.top = (e.clientY - rr.top) + 'px';
+        umenu.innerHTML = `<b>?-${bu.id}${bu.st === 'seen' || bu.st === 'strike' ? ' · ' + unkName(bu) : ' · UNKNOWN'}</b>` + (bu.st === 'unk' || bu.st === 'task' ? '<button data-u="go">Investigate: send the CX10</button>' : '') + (bu.st === 'seen' ? '<button data-u="s">Strike it</button><button data-u="l">Leave it</button>' : '') + (bu.st === 'strike' ? '<button data-u="go2">Send the CX10 to drop</button><button data-u="l">Call off: leave it</button>' : '') + '<button data-u="x">Close</button>'; umenu.hidden = false; return; } }
+    umenu.hidden = true;
     for (const t of targets) { const sv = cm.seen.get(t); if (!sv) continue; const [a, b] = w2s(sv[0], sv[1]), dd = Math.hypot(a - px, b - py); if (dd < bd) { bd = dd; best = t; } }
     cm.radial = best; radial.hidden = !best; if (best) { radial.style.left = (e.clientX - root.getBoundingClientRect().left) + 'px'; radial.style.top = (e.clientY - root.getBoundingClientRect().top) + 'px'; } });
   mapC.addEventListener('wheel', e => { if (cm.main !== 'map') return; e.preventDefault(); cm.mz = Math.max(.6, Math.min(12, cm.mz * Math.exp(-e.deltaY * .0015))); }, { passive: false });
@@ -1604,34 +1652,34 @@ async function open(o = {}) {
       g.fillStyle = 'rgba(230,255,235,.6)'; g.font = '600 11px ui-monospace,Menlo,monospace'; if (!PHC) g.fillText('Hold the left button and push the mouse: further = faster · arrows/WASD fine aim · wheel zooms · Space fires · L lead · 1/2 gun', cx, h - 8); g.textAlign = 'left'; } };
   // ---- one frame of the commander's screen ----
   const wBack = document.createElement('button'); wBack.type = 'button'; wBack.className = 'dfWBack'; wBack.textContent = 'Back to commander'; wBack.hidden = true; root.appendChild(wBack);
-  const setWatch = on2 => { cm.watch = on2; if (on2) { for (const u of cm.uav) scene.remove(u.m); cm.uav.length = 0; cm.proj.length = 0; } wBack.hidden = !on2; cq('.calls').hidden = on2 || !cm.calls; cq('.misn').hidden = on2; card.hidden = true; cm.phCard = null; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
+  const setWatch = on2 => { cm.watch = on2; if (on2) { for (const u of cm.uav) scene.remove(u.m); cm.uav.length = 0; cm.proj.length = 0; } wBack.hidden = !on2; cq('.calls').hidden = on2 || !cm.calls; cq('.misn').hidden = on2; card.hidden = true; cm.phCard = null; cm.dec = null; cm.card = -1; for (const t of targets) if (t.ovr && t.ovr.m !== 'dead' && t.ovr.m !== 'gone') delete t.ovr; cm.jam = 0;
     msg(on2 ? 'Watch only: the phone plays alone, the computer shows the TV broadcast' : 'Commander mode', 2500); };
   wBack.addEventListener('click', e => { e.stopPropagation(); setWatch(false); });
   const cmdView = (W, H, now) => { if (cm.watch) { root.classList.remove('cmdr'); root.classList.add('dir'); mapC.hidden = true; gunC.hidden = true; poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true); dirView(W, H, now); return; } root.classList.add('cmdr'); root.classList.toggle('dir', cm.main === 'tv'); poseDcam(); mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
     doSnap(W, H); showCard();
-    const R = lay(W, H), glr = r => [r[0], H - r[1] - r[3], r[2], r[3]]; cm.holes = PHC ? [] : ALLW.map(k => R[k]);
+    const R = lay(W, H), glr = r => [r[0], H - r[1] - r[3], r[2], r[3]]; cm.holes = PHC ? cm.phSl.map(k => R[k]) : ALLW.map(k => R[k]);
     mapC.hidden = true; gunC.hidden = true;
     // the big screen first, then the windows
-    const order = PHC ? [cm.main] : [cm.main, ...cm.wz.filter(k => k !== cm.main)];
+    const order = PHC ? [cm.main, ...cm.phSl] : [cm.main, ...cm.wz.filter(k => k !== cm.main)];
     for (const k of order) { const small = k !== cm.main, r = small ? R[k] : R.main;
       if (k === 'map') drawChart(r, small, now);
       else if (k === 'eye') renderView(gcam, st.irPal >= 0, ...glr(r), { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] }, !small);
       else if (k === 'gun') gunView(r, glr(r), small, W, H);
       else if (k === 'tv') dirView(W, H, now, glr(r));
       }
-    if (PHC) ALLW.forEach(k => winEls[k].hidden = true); else {
+    if (PHC) ALLW.forEach(k => { const el = winEls[k], on = cm.phSl.includes(k), r = R[k]; el.hidden = !on; if (on) { el.querySelector('span').textContent = WNAME[k]; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;z-index:7`; } }); else {
     { const r = R[cm.main], cv = glr(r); dcam.aspect = r[2] / r[3]; dcam.updateProjectionMatrix(); renderView(dcam, st.irPal >= 0, ...cv, null, false); }   // the main view's own window shows the CX10's down camera
     cm.wz.forEach((k, i) => { const el = winEls[k], r = R[k]; el.hidden = false; el.querySelector('span').textContent = k === cm.main ? 'CX10 · DOWN CAMERA' : WNAME[k]; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;z-index:${7 + i}`; }); }
     cq('.fireb').hidden = cm.main !== 'gun'; cq('.wsel').hidden = cm.main !== 'gun'; cq('.gunk').hidden = true;
     const team = num(netC && netC.sp) + cm.pts, nid = targets.filter(t => isContact(t) && (cmV(t) === 'h' || cmV(t) === 'f')).length, nc = targets.filter(isContact).length;
-    { const l1 = lvLine() || (peerSeen ? 'Waiting for the next mission' : 'Waiting for the CX10 phone to join'), tg = cm.task >= 0 && targets[cm.task] ? cName(targets[cm.task]) : '', nh = targets.filter(t => isContact(t) && !t.fish && !(t.ovr && (t.ovr.m === 'dead' || t.ovr.m === 'gone'))).length;
+    { const l1 = (lvLine() || (peerSeen ? 'Stand by' : 'Waiting for the CX10 phone to join')) + ` · ${unkLive().length} unknown on land · ${['DUSK', 'NIGHT', 'DAY'][timeMode]}`, tg = cm.task >= 0 && targets[cm.task] ? cName(targets[cm.task]) : '', nh = targets.filter(t => isContact(t) && !t.fish && !(t.ovr && (t.ovr.m === 'dead' || t.ovr.m === 'gone'))).length;
       const html = `<b>MISSION</b> · ${l1}<br>Defend HMS Visby: identify every contact, destroy hostile USVs (${nh} left)${tg ? ' · CX10 tasked to ' + tg : ''}`; if (html !== cm.misH) { cm.misH = html; cq('.misn').innerHTML = html; } }
     { const al = cm.uav.filter(u => u.alive && tAll >= u.t0); const wEl = cq('.uavw'); const fw = !al.length && tAll < (cm.warnT || 0); cEl.classList.toggle('warn', al.length > 0 || fw); wEl.hidden = !al.length && !fw; if (fw && wEl.textContent !== '⚠ ' + cm.warnX) wEl.textContent = '⚠ ' + cm.warnX;
       if (al.length && VIS) { const u = al.reduce((m, q) => Math.hypot(q.x - VIS.x, q.z - VIS.z) < Math.hypot(m.x - VIS.x, m.z - VIS.z) ? q : m), d = Math.hypot(u.x - VIS.x, u.z - VIS.z), tx = `⚠ ${al.length > 1 ? al.length + ' DRONES' : 'DRONE'} INBOUND · BRG ${String(Math.round(brg(VIS.x, VIS.z, u.x, u.z))).padStart(3, '0')}° · ${(d / 1000).toFixed(1)} km · IMPACT ${clock(d / u.sp)}`; if (wEl.textContent !== tx) wEl.textContent = tx; } }
     cq('.sc').textContent = `TEAM ${team}  ·  CX10 ${num(netC && netC.sp)}  ·  CMDR ${cm.pts}`;
     cq('.st').textContent = `CONTACTS ${nid}/${nc} ID  ·  VISBY HITS ${cm.dmg}${cm.jam > 0 ? '  ·  RADAR JAMMED' : ''}${peerSeen ? '' : '  ·  WAITING FOR THE CX10 PHONE'}`; };
   if (VIS) cm.gb = brg(mp.start[0], mp.start[1], VIS.x, VIS.z);   // start with the gun pointing out to sea
-  root._cm = cm; root._tg = () => targets; root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
+  root._cm = cm; root._tg = () => targets; root._unkSpawn = () => unkSpawn(); root._w2s = (x, z) => w2s(x, z); root._unkS = u => unkShown(u); root._st = st; root._setAlt = v => setAlt(v); root._gp = () => gunPos(); root._uavSpawn = () => uavSpawn(); root._fxn = () => fx.length;
   // ================= the CX10 pilot's phone in a 2-player game: tasking arrow, commander calls, spotting buttons =================
   const pEl = document.createElement('div'); pEl.className = 'dfPil'; pEl.innerHTML = '<div class="task" hidden><i></i><span></span></div><div class="call" hidden></div><div class="spot" hidden><b>Spot the fall of shot</b><button>Left</button><button>Right</button><button>Over</button><button>Short</button><button>Hit</button></div>'; root.appendChild(pEl);
   const pTask = pEl.querySelector('.task'), pCall = pEl.querySelector('.call'), pSpot = pEl.querySelector('.spot'); let lastEv = 0, callT = -99, spotShow = -99, spotK = 0, spotV = '', pTaskI = -1;
@@ -1660,7 +1708,8 @@ async function open(o = {}) {
     if (tAll - callT > 5) pCall.hidden = true;
     pSpot.hidden = !(tAll - spotShow < 9);
     // the tasking arrow: which way to turn the camera, and how far
-    const t = targets[pTaskI]; if (!t || (t.ovr && t.ovr.m === 'gone')) { pTask.hidden = true; return; } const p = t.g.position, d = Math.hypot(p.x - st.x, p.z - st.z);
+    const qm = netS.ms, uT = qm && qm.p === 'run' && qm.kind === 'unk' ? { x: num(qm.ax), z: num(qm.az) } : null; if (uT) pTaskI = -1;
+    const t = targets[pTaskI]; if (!uT && (!t || (t.ovr && t.ovr.m === 'gone'))) { pTask.hidden = true; return; } const p = uT || t.g.position, d = Math.hypot(p.x - st.x, p.z - st.z);
     const cam = st.main === 'gimbal' ? (st.ch ?? st.yaw + st.gy) : st.yaw, rel = (((brg(st.x, st.z, p.x, p.z) * Math.PI / 180 - cam) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     pTask.hidden = false; pTask.querySelector('i').style.transform = `rotate(${rel}rad)`; pTask.querySelector('span').textContent = `TASK · ${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'}${Math.abs(rel) < .3 ? ' · AHEAD' : ''}`; };
 
@@ -1730,6 +1779,8 @@ async function open(o = {}) {
       g.fillStyle = ctCol(tg); g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill();
       if (big || pr[2] > 200) { g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillStyle = ctCol(tg); g.fillText(isId(tg) ? (tg.fish ? 'FISHING' : 'USV') : '?', mx + 7, my + 4); }
       if (tg === st.track) { g.strokeStyle = '#ff3b2f'; g.lineWidth = 2; g.strokeRect(mx - 8, my - 8, 16, 16); } }
+    { const ul = CAM && netS && netS.cm && Array.isArray(netS.cm.unk) ? netS.cm.unk : []; for (const a of ul) { if (!Array.isArray(a)) continue; let [ux, uy] = P(num(a[1]), num(a[2])); ux = Math.max(10, Math.min(w - 10, ux)); uy = Math.max(10, Math.min(h - 10, uy)); const sc2 = num(a[3]);
+      g.fillStyle = sc2 === 2 ? '#ff3b2f' : sc2 === 1 ? '#ff9a6b' : '#ffd23c'; g.beginPath(); g.arc(ux, uy, big ? 11 : 8, 0, 7); g.fill(); g.fillStyle = '#1a1300'; g.font = `800 ${big ? 13 : 10}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sc2 === 2 ? '×' : '?', ux, uy + 1); g.textBaseline = 'alphabetic'; } }
     { const ob = objective(); if (ob) { let [ox, oy] = P(ob.x, ob.z); const pul = .5 + .5 * Math.sin(tAll * 5); g.lineWidth = 2;
       if (ox < 6 || oy < 6 || ox > w - 6 || oy > h - 6) { const a = Math.atan2(oy - cy, ox - cx), sx2 = Math.abs(Math.cos(a)) > 1e-3 ? (w / 2 - 10) / Math.abs(Math.cos(a)) : 1e9, sy2 = Math.abs(Math.sin(a)) > 1e-3 ? (h / 2 - 10) / Math.abs(Math.sin(a)) : 1e9, L = Math.min(sx2, sy2);
         ox = cx + Math.cos(a) * L; oy = cy + Math.sin(a) * L; g.fillStyle = '#ff5a36'; g.save(); g.translate(ox, oy); g.rotate(a); g.beginPath(); g.moveTo(8, 0); g.lineTo(-6, -6); g.lineTo(-6, 6); g.closePath(); g.fill(); g.restore(); }
@@ -1856,9 +1907,10 @@ async function open(o = {}) {
       if (ok) { ms.p = 'done'; ms.dt = Math.round(tAll - ms.t0); ms.t1 = performance.now(); ms.k = ++sayK; ms.s = ms.kind === 'strike' ? `Target destroyed in ${ms.dt} seconds. Good drop.` : `Target photographed in ${ms.dt} seconds. Well done.`; speak(ms.s); } }
     else if (ms.p === 'done' && performance.now() - ms.t1 > 4500) startLevel(ms.lv + 1); };
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const lvLine = () => { const tg = targets[ms.ti]; if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
+  const lvLine = () => { if (CMD) { const u = cm.unk.find(x => x.id === cm.utask); if (!u) return peerSeen ? 'VISBY-ACTUAL · STAND BY FOR TASKING' : ''; const p = unkShown(u), d = Math.hypot(p[0] - st.x, p[1] - st.z); return u.st === 'strike' ? `TASK · DESTROY ?-${u.id} ${unkName(u)} · DROP ON IT · ${Math.round(d)} m` : `TASK · INVESTIGATE ?-${u.id} · PHOTO IT · ${Math.round(d)} m`; }
+    const tg = targets[ms.ti]; if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
   // the objective for the radar: an exact target, or a search circle that moves with it
-  const objective = () => { const q = AUTH ? ms : netS && netS.ms; if (!q || q.p !== 'run') return null; if (q.kind === 'strike') { const e = enemies[num(q.ei, -1)]; return e ? { x: e.x, z: e.z, r: 0, enemy: true } : null; }
+  const objective = () => { const q = AUTH ? ms : netS && netS.ms; if (!q || q.p !== 'run') return null; if (q.kind === 'unk') return { x: num(q.ax), z: num(q.az), r: num(q.ar) }; if (q.kind === 'strike') { const e = enemies[num(q.ei, -1)]; return e ? { x: e.x, z: e.z, r: 0, enemy: true } : null; }
     const tg = targets[num(q.ti, -1)]; if (!tg) return null; const p2 = tg.g.position;
     return num(q.ar) > 0 ? { x: p2.x + num(q.ax), z: p2.z + num(q.az), r: num(q.ar) } : { x: p2.x, z: p2.z, r: 0 }; };
   // radar (computer screens and a phone flying alone; a paired phone shows it on its map)
@@ -1877,6 +1929,8 @@ async function open(o = {}) {
       else { g.fillStyle = '#ff5a36'; g.beginPath(); g.arc(ox, oy, 4, 0, 7); g.fill(); g.strokeStyle = `rgba(255,90,54,${1 - pul})`; g.beginPath(); g.arc(ox, oy, 4 + pul * 9, 0, 7); g.stroke(); }
       g.fillStyle = '#fff'; g.font = '600 10px ui-monospace,Menlo,monospace'; g.fillText(`${Math.round(Math.hypot(ob.x - st.x, ob.z - st.z))} m`, R, s - 12); }
     if (radarOn) { for (const tg of targets) { if (!isContact(tg)) continue; const [bx2, by2] = P(tg.g.position.x, tg.g.position.z); if (Math.hypot(bx2 - R, by2 - R) > R - 6) continue; g.fillStyle = ctCol(tg); g.beginPath(); g.arc(bx2, by2, 2.5, 0, 7); g.fill(); } }
+    { const ul = CAM && netS && netS.cm && Array.isArray(netS.cm.unk) ? netS.cm.unk : []; for (const a of ul) { if (!Array.isArray(a)) continue; let [ux, uy] = P(num(a[1]), num(a[2])); const dd = Math.hypot(ux - R, uy - R); if (dd > R - 8) { const an = Math.atan2(uy - R, ux - R); ux = R + Math.cos(an) * (R - 8); uy = R + Math.sin(an) * (R - 8); }
+      const sc2 = num(a[3]); g.fillStyle = sc2 === 2 ? '#ff3b2f' : sc2 === 1 ? '#ff9a6b' : '#ffd23c'; g.beginPath(); g.arc(ux, uy, 6, 0, 7); g.fill(); g.fillStyle = '#1a1300'; g.font = '800 9px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sc2 === 2 ? '×' : '?', ux, uy + .5); } }
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(R, R - 7); g.lineTo(R - 5, R + 5); g.lineTo(R + 5, R + 5); g.closePath(); g.fill(); };
   if (HOST) root.classList.add('host');
   // ---- trade-show mode (?show): the computer loops the intro and a demo flight until a phone pairs, and resets after a minute with no input ----
@@ -1894,7 +1948,7 @@ async function open(o = {}) {
     // paired: watch for a player who walked away
     const c2 = netC; if (c2) { const sig = [c2.f, c2.r, c2.u, c2.yw, c2.z, c2.tr, c2.sp, c2.fly].map(v => typeof v === 'number' ? v.toFixed(2) : v).join(); if (sig !== showLast || Math.abs(num(c2.f)) + Math.abs(num(c2.r)) + Math.abs(num(c2.u)) + Math.abs(num(c2.yw)) > .1) { showLast = sig; showAct = now; } }
     if (now - showAct > 60000 || now - peerSeen > 30000) { try { location.reload(); } catch (e) { } } };
-  const showPaired = () => { if (introOn) endIntro(); toPad(); demoT = 0; showAct = performance.now(); setTimeout(() => { if (!alive) return; help.hidden = true; if (ms.p === 'none') startLevel(1); }, 300); };
+  const showPaired = () => { if (introOn) endIntro(); toPad(); demoT = 0; showAct = performance.now(); setTimeout(() => { if (!alive) return; help.hidden = true; if (ms.p === 'none' && !CMD) startLevel(1); }, 300); };
   // ---- opening shot: HMS Visby, and the tethered radar CX10 climbing to 50 m ----
   const icam = new T3.PerspectiveCamera(40, 1, .1, 12000), ITOT = 21, afterIntro = [];
   const iEl = document.createElement('div'); iEl.className = 'dfIntro'; iEl.innerHTML = '<div class="bars"></div><div class="cap"></div><div class="ron">RADAR ONLINE</div><button type="button" class="skip"><i></i><span>Hold to skip</span></button>'; root.appendChild(iEl);
