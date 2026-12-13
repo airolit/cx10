@@ -231,7 +231,7 @@ const CSS = `
 #defly.touch .dfStick{bottom:14px;width:118px;height:118px}#defly.touch .dfStick span{display:none}
 #defly.touch .dfLeft,#defly.touch .dfRight{font-size:10px;padding:3px 8px;white-space:nowrap}
 #defly.touch .dfLeft{top:auto;bottom:0;left:0;right:0;text-align:center;background:rgba(0,0,0,.5)}
-#defly.touch .dfTop{display:none}#defly.touch .dfScore{top:8px;right:206px;left:auto;transform:none}#defly.touch .dfMB{top:8px}
+#defly.touch .dfTop{display:none}#defly.touch .dfScore{top:8px;right:200px;left:auto;transform:none;font-size:0;padding:4px 10px}#defly.touch .dfScore span{display:none}#defly.touch .dfScore b{font-size:16px}#defly.touch .dfMB{top:8px;max-width:calc(100% - 520px);min-width:180px;white-space:normal;text-align:center;line-height:1.35}
 #defly.touch .dfStick{bottom:30px}#defly.touch .dfBar{bottom:26px}#defly.touch .dfShot{bottom:44px}
 #defly.touch .dfLeft{left:12px}
 #defly.touch .dfCred{display:none}#defly.touch .dfTop{top:10px;left:12px}#defly.touch .dfTag{font-size:10px;padding:5px 8px}
@@ -691,21 +691,21 @@ async function open(o = {}) {
   const [visbyM, usvM] = await shipsP; if (!alive) return { close };
   const useModel = (src, parent, temp) => { const m = src.clone(true); m.traverse(n => { if (n.isMesh) { const eo = n.material; eo.side = T3.FrontSide; dual(n, eo, irMat(/super/.test(n.name) ? temp + .08 : temp)); } }); parent.add(m); return m; };
   // fast USV (SeaBaby, uncrewed)
-  if (usvM) { const g = new T3.Group(); useModel(usvM, g, .62); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g).visible = true; wake(g, 2.6, 34, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
+  if (usvM) { const g = new T3.Group(); useModel(usvM, g, .62); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g).visible = true; wake(g, 2.6, 34, 2.7);
     if (mp.routes[0]) addTarget(g, 'Fast USV', mp.routes[0], 12, 0, 'boat'); }
   else { const g = new T3.Group(); part(hull(2.5, .9, 7.5, 2.2), '#3a3d42', .42, [0, .2, 0], g); part(new T3.BoxGeometry(.9, 1, .8), '#d8d8d4', .5, [0, 1, .4], g);
-    part(new T3.BoxGeometry(.5, .9, .5), '#151515', .97, [0, .7, 3.7], g); wake(g, 3.5, 40, 3.6); navLights(g, 1.15, -1.8, 1.0, 2.3, 2.8);
+    part(new T3.BoxGeometry(.5, .9, .5), '#151515', .97, [0, .7, 3.7], g); wake(g, 3.5, 40, 3.6);
     if (mp.routes[0]) addTarget(g, 'Fast USV', mp.routes[0], 12, 0, 'boat'); }
   // USV on patrol (SeaBaby, uncrewed)
-  if (usvM) { const g = new T3.Group(); useModel(usvM, g, .62); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.6, 30, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
+  if (usvM) { const g = new T3.Group(); useModel(usvM, g, .62); part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.6, 30, 2.7);
     if (mp.routes[1]) addTarget(g, 'USV', mp.routes[1], 8, 900, 'boat'); }
   else { const g = new T3.Group(); part(hull(4, 1.8, 16, 4.5), '#5d6467', .44, [0, .5, 0], g); part(new T3.BoxGeometry(3.2, 2.2, 5.5), '#6c7477', .5, [0, 2.4, 1], g);
     part(new T3.BoxGeometry(3.25, .7, 1), '#1b2226', .45, [0, 2.9, -1.8], g); part(new T3.CylinderGeometry(.08, .08, 3, 5), '#333', .5, [0, 5, 1.5], g);
-    part(new T3.BoxGeometry(2.6, .8, .6), '#222', .99, [0, .5, 8], g); wake(g, 6, 70, 7.8); navLights(g, 1.9, -4, 2.2, 6.6, 1.5);
+    part(new T3.BoxGeometry(2.6, .8, .6), '#222', .99, [0, .5, 8], g); wake(g, 6, 70, 7.8);
     if (mp.routes[1]) addTarget(g, 'USV', mp.routes[1], 8, 900, 'boat'); }
   // slow USV (SeaBaby) on the third route
   { const g = new T3.Group(); if (usvM) useModel(usvM, g, .6); else part(hull(1.84, .9, 5.5, 1.6), '#3a3d42', .6, [0, .2, 0], g);
-    part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.4, 20, 2.7); navLights(g, .8, -2.4, .9, 1.3, 2.7);
+    part(new T3.BoxGeometry(.5, .3, .3), '#151515', .97, [0, .55, 2.6], g); wake(g, 2.4, 20, 2.7);
     if (mp.routes[2]) addTarget(g, 'Slow USV', mp.routes[2], 3.2, 300, 'boat'); }
   // people walking near the village
   const coats = ['#8e2b20', '#1f4e79', '#c9a227', '#2f4f2f', '#5b5b5b', '#e0e0e0'];
@@ -718,17 +718,34 @@ async function open(o = {}) {
       part(new T3.BoxGeometry(1.72, .3, 1.3), i ? '#cfcbc3' : '#2a3540', .93, [0, 1.32, -1.6], g);
       for (const [x, z] of [[-.95, -1.4], [.95, -1.4], [-.95, 1.4], [.95, 1.4]]) part(W2, '#111', .64, [x, .38, z], g);
       for (const x of [-.65, .65]) { lamp(g, 0xfff0c8, [x, .95, -2.35], .005); lamp(g, 0xff2010, [x, .95, 2.32], .0035); }
-      addTarget(g, 'Vehicle', loop, 4 + i * 1.5, i * 20, 'vehicle'); }); }
+      const t0 = addTarget(g, 'Vehicle', loop, 4 + i * 1.5, i * 20, 'vehicle'); t0.desc = i ? 'white car' : 'dark blue car'; });
+    // more cars, a van and a pickup on loops over open land further out
+    const VC = [['#8b1e1e', 'red car'], ['#e8e6e0', 'white van'], ['#3c5a2c', 'green pickup'], ['#c9c3b4', 'grey car']]; let made = 0, sd2 = 4242; const rnd2 = () => (sd2 = (sd2 * 16807) % 2147483647) / 2147483647;
+    for (let tries = 0; tries < 900 && made < VC.length; tries++) { const a0 = rnd2() * 6.28, d0 = 300 + rnd2() * 1300, cx = mp.start[0] + Math.cos(a0) * d0, cz = mp.start[1] + Math.sin(a0) * d0, R = 50 + rnd2() * 70, loop = [];
+      let ok = true; for (let k = 0; k < 28 && ok; k++) { const a = k / 28 * Math.PI * 2, x = cx + Math.cos(a) * R * (1 + .25 * Math.sin(a * 3)), z = cz + Math.sin(a) * R; const h = heightAt(x, z); if (h < .8 || h > 28) ok = false; else if (k && Math.abs(h - heightAt(loop[k - 1][0], loop[k - 1][1])) > 3) ok = false; loop.push([x, z]); }
+      if (!ok || targets.some(t => t.kind === 'vehicle' && Math.hypot(t.route[0][0] - cx, t.route[0][1] - cz) < 260)) continue;
+      const g = new T3.Group(), W2 = new T3.CylinderGeometry(.38, .38, .3, 10).rotateZ(Math.PI / 2), [col, nm] = VC[made], van = nm.includes('van'), pick = nm.includes('pickup');
+      part(new T3.BoxGeometry(1.9, van ? 1.6 : .9, 4.6), col, .5, [0, van ? 1.2 : .85, 0], g); if (!van) part(new T3.BoxGeometry(1.8, .75, pick ? 1.6 : 2), '#1b2228', .47, [0, 1.65, pick ? -.6 : .3], g);
+      for (const [x, z] of [[-.95, -1.4], [.95, -1.4], [-.95, 1.4], [.95, 1.4]]) part(W2, '#111', .64, [x, .38, z], g);
+      for (const x of [-.65, .65]) { lamp(g, 0xfff0c8, [x, .95, -2.35], .005); lamp(g, 0xff2010, [x, .95, 2.32], .0035); }
+      const t = addTarget(g, 'Vehicle', loop, 5 + made * 1.2, made * 30, 'vehicle'); t.desc = nm; made++; } }
   // a person hiding in the forest: hard to see by eye, bright in thermal
   { const C = 20, cnt = new Map(); for (let i = 0; i < nT; i++) { const x = tv[i * 5] / 8, z = -tv[i * 5 + 1] / 8, d = Math.hypot(x - mp.start[0], z - mp.start[1]); if (d < 250 || d > 750) continue; const k = Math.round(x / C) + ',' + Math.round(z / C); cnt.set(k, (cnt.get(k) || 0) + 1); }
     let bk = null, bn = 0; for (const [k, n] of cnt) if (n > bn) { bn = n; bk = k; }
     if (bk) { const [cx2, cz2] = bk.split(',').map(v => +v * C); const g = new T3.Group(); const pp = person(g, 0, 0, 0, '#2c3424'); pp.scale.setScalar(.8); pp.rotation.x = .25;
       addTarget(g, 'Hidden person', [[cx2, cz2], [cx2 + .4, cz2], [cx2 + .4, cz2 + .4]], .03, 0, 'person'); } }
+  // more people out in the forests: each wanders slowly among the trees; missions name them by their jacket
+  { const C = 24, cnt = new Map(); for (let i = 0; i < nT; i++) { const x = tv[i * 5] / 8, z = -tv[i * 5 + 1] / 8, d = Math.hypot(x - mp.start[0], z - mp.start[1]); if (d < 220 || d > 1600 || heightAt(x, z) < 1) continue; const k = Math.round(x / C) + ',' + Math.round(z / C); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const cells = [...cnt.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k.split(',').map(v => +v * C)), picked = [];
+    for (const c of cells) { if (picked.length >= 7) break; if (picked.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 180)) continue; if (heightAt(c[0], c[1]) < 1.5) continue; picked.push(c); }
+    const JK = [['#c0392b', 'red jacket'], ['#1f5fa8', 'blue jacket'], ['#e1b12c', 'yellow jacket'], ['#e67e22', 'orange jacket'], ['#7d3c98', 'purple jacket'], ['#ecf0f1', 'white jacket'], ['#2c3424', 'dark green jacket']];
+    picked.forEach(([cx2, cz2], i) => { const g = new T3.Group(); person(g, 0, 0, 0, JK[i][0]); const loop = []; const r = 5 + (i % 3) * 3; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; loop.push([cx2 + Math.cos(a) * r * (1 + .3 * Math.sin(k * 1.7)), cz2 + Math.sin(a) * r]); }
+      const t = addTarget(g, 'Forest person', loop, .35 + (i % 3) * .1, i * 3, 'person'); t.desc = 'person in the ' + JK[i][1]; }); }
   // a boat drifting with its engine off (no wake, cold engine)
   if (mp.routes[1]) { const r1 = mp.routes[1]; let bp = r1[0], bd2 = 1e9; for (const q of r1) { const d = Math.hypot(q[0] - mp.start[0], q[1] - mp.start[1]); if (d > 200 && d < bd2) { bd2 = d; bp = q; } }
     const loop = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; loop.push([bp[0] + Math.cos(a) * 22, bp[1] + Math.sin(a) * 22]); }
     const g = new T3.Group(); if (usvM) useModel(usvM, g, .42); else part(hull(1.84, .9, 5.5, 1.6), '#3a3d42', .42, [0, .2, 0], g);
-    navLights(g, .8, -2.4, .9, 1.3, 2.7); addTarget(g, 'Drifting USV', loop, .35, 0, 'boat'); }
+ addTarget(g, 'Drifting USV', loop, .35, 0, 'boat'); }
   // fishing boats: friendly radar contacts working slow loops in open water
   const fishingBoat = ([hc, wc]) => { const g = new T3.Group();
     part(hull(4.2, 2.4, 13, 4), hc, .4, [0, -.2, 0], g);
@@ -1466,11 +1483,11 @@ async function open(o = {}) {
   cm.unk = []; cm.unkN = 0; cm.nextUnk = 10; cm.utask = 0;
   const unkPos = u => u.e ? [u.e.x, u.e.z] : [u.t.g.position.x, u.t.g.position.z];
   const unkShown = u => { const p = unkPos(u); return u.st === 'unk' || u.st === 'task' ? [p[0] + u.ox, p[1] + u.oz] : p; };
-  const unkName = u => u.e ? 'ENEMY TRUCK' : u.t.kind === 'vehicle' ? 'CIVILIAN CAR' : 'CIVILIAN PERSON';
+  const unkName = u => u.e ? 'ENEMY TRUCK' : u.t.kind === 'vehicle' ? 'CIVILIAN ' + (u.t.desc || 'car').toUpperCase() : u.t.name === 'Forest person' || u.t.name === 'Hidden person' ? 'PERSON IN THE FOREST' + (u.t.desc ? ' · ' + u.t.desc.replace('person in the ', '').toUpperCase() : '') : 'CIVILIAN PERSON';
   const unkLive = () => cm.unk.filter(u => u.st !== 'left' && u.st !== 'done');
   const unkSpawn = () => { const used = new Set(cm.unk.filter(u => u.st !== 'done' && u.st !== 'left').map(u => u.e || u.t));
     const trucks = enemies.filter(e => !used.has(e)), civ = targets.filter(t => (t.kind === 'person' || t.kind === 'vehicle') && t.route && !used.has(t) && heightAt(t.g.position.x, t.g.position.z) > 0);
-    let u = null; if (trucks.length && (Math.random() < .5 || !civ.length)) { const e = trucks[(Math.random() * trucks.length) | 0]; reviveEnemy(e); u = { e }; } else if (civ.length) u = { t: civ[(Math.random() * civ.length) | 0] }; if (!u) return;
+    let u = null; if (trucks.length && (Math.random() < .5 || !civ.length)) { const e = trucks[(Math.random() * trucks.length) | 0]; reviveEnemy(e); u = { e }; } else if (civ.length) { const fo = civ.filter(t => t.name === 'Forest person' || t.name === 'Hidden person'), pool = fo.length && Math.random() < .6 ? fo : civ; u = { t: pool[(Math.random() * pool.length) | 0] }; } if (!u) return;
     const a = Math.random() * 6.3, r = 25 + Math.random() * 45; Object.assign(u, { id: ++cm.unkN, ox: Math.cos(a) * r, oz: Math.sin(a) * r, st: 'unk', t0: tAll }); cm.unk.push(u); sfx('ping');
     const p = unkShown(u); evPush({ k: 'call', t: `New unknown contact ?-${u.id} on land, bearing ${String(Math.round(brg(VIS ? VIS.x : sx, VIS ? VIS.z : sz, p[0], p[1]))).padStart(3, '0')}.` }); };
   // which unknown is in the picture the pilot just took (the computer sees the same camera)
@@ -1924,6 +1941,7 @@ async function open(o = {}) {
       if (dist > 200) { if (!far || dist < far.dist) far = { tg, dist }; continue; }
       const sF = Math.min(1, size / .15), sc = (BASE[tg.kind] || 100) * (.5 + .5 * sF) * (1 - .4 * centre);
       if (!best || sc > best.sc) best = { tg, sc, size, centre, dist }; }
+    { const mt = AUTH && ms.p === 'run' && ms.kind === 'photo' ? targets[ms.ti] : null; if (best && mt && best.tg !== mt && best.tg.kind === mt.kind && (mt.desc || best.tg.name === mt.name)) { msg(`✗ WRONG ${mt.kind === 'person' ? 'PERSON' : mt.kind === 'vehicle' ? 'VEHICLE' : 'BOAT'} · that is the ${best.tg.desc || best.tg.name.toLowerCase()} · find the ${mt.desc || mt.name.toLowerCase()}`, 3600); sfx('hostile'); return; } }
     if (!best) { msg(far ? `${far.tg.name} is ${Math.round(far.dist)} m away: get within 200 m to score` : 'Nothing in the photo. Aim at a boat, a vehicle or a person', 3200); return; }
     const first = !score.seen.has(best.tg); if (first) score.seen.add(best.tg); score.cnt.set(best.tg, (score.cnt.get(best.tg) || 0) + 1);
     const pts = Math.max(5, Math.round(best.sc * (first ? 1 : .25) * (st.irPal >= 0 ? 1.15 : 1) / 5) * 5);
@@ -1961,9 +1979,9 @@ async function open(o = {}) {
   // run by the computer (or by the phone when it flies alone); the phone mirrors it
   const misEl = $('.dfMis'), endEl = $('.dfEnd'), mbEl = $('.dfMB'); misEl.hidden = endEl.hidden = true;
   const AUTH = !CAM;
-  const LV = [{ n: 'USV', area: 0 }, { n: 'Hidden person', area: 140 }, { n: 'Fast USV', area: 0 }, { n: 'Drifting USV', area: 180 },
-    { n: 'Vehicle', area: 200 }, { n: 'Slow USV', area: 220 }, { n: 'Person', area: 200 }];
-  const SAYN = { 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting USV': 'a U S V drifting with its engine off', 'Vehicle': 'the car', 'Slow USV': 'the slow U S V', 'Person': 'the person walking near the village' };
+  const LV = [{ n: 'USV', area: 0 }, { n: 'Forest person', area: 160 }, { n: 'Hidden person', area: 140 }, { n: 'Vehicle', area: 180 }, { n: 'Forest person', area: 200 }, { n: 'Fast USV', area: 0 },
+    { n: 'Forest person', area: 220 }, { n: 'Drifting USV', area: 180 }, { n: 'Vehicle', area: 220 }, { n: 'Forest person', area: 240 }, { n: 'Slow USV', area: 220 }, { n: 'Person', area: 200 }, { n: 'Forest person', area: 260 }];
+  const SAYN = { 'Forest person': 'a person in the forest', 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting USV': 'a U S V drifting with its engine off', 'Vehicle': 'the car', 'Slow USV': 'the slow U S V', 'Person': 'the person walking near the village' };
   let pvN = 0, lastPv = 0, dropN = 0, lastDb = 0, seenEx = 0, ghostB = [];
   let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
   const SUN_DUSK = SUN.clone(), SUN_DAY = new T3.Vector3(-.42, .7, .58).normalize(); let timeMode = 0;
@@ -1989,18 +2007,18 @@ async function open(o = {}) {
       speak(ms.s); return; }
     const pl = HOST ? Math.ceil(lv / 2) : lv;
     const L = LV[(pl - 1) % LV.length], loop = Math.floor((pl - 1) / LV.length);
-    const pool = targets.filter(x => x.name === L.n && x.route); const tg = pool[(lv * 7) % Math.max(1, pool.length)] || targets.find(x => x.route);
+    const pool = targets.filter(x => x.name === L.n && x.route); const tg = pool[(lv * 7 + loop * 3) % Math.max(1, pool.length)] || targets.find(x => x.route);
     const ar = L.area ? Math.min(380, L.area + loop * 60) : (loop ? 160 : 0), ang = lv * 2.4, off = ar * .55;
     ms = { p: 'run', kind: 'photo', lv, ti: targets.indexOf(tg), t0: tAll, c0: cntOf(tg), ax: Math.cos(ang) * off, az: Math.sin(ang) * off, ar, k: ++sayK, s: '' };
     setTime(lvTm);
-    ms.s = `${lv === 1 ? 'Find this target.' : 'Find more targets.'} Level ${lv}. Find ${SAYN[L.n] || 'the target'} and take a photo from less than 200 metres.` + (lvTm === 1 ? ' It is dark. Use thermal.' : '') + (ar ? ' It is somewhere in the circle on the radar.' : ' It is marked on the radar.');
+    ms.s = `${lv === 1 ? 'Find this target.' : 'Find more targets.'} Level ${lv}. Find ${tg && tg.desc ? 'the ' + tg.desc + (L.n === 'Forest person' ? ' in the forest' : '') : SAYN[L.n] || 'the target'} and take a photo from less than 200 metres.` + (lvTm === 1 ? ' It is dark. Use thermal.' : '') + (ar ? ' It is somewhere in the circle on the radar.' : ' It is marked on the radar.');
     speak(ms.s); if (lvTm === 1 && st.irPal < 0) msg('Tip: press Thermal', 3500); };
   const lvTick = () => { if (ms.p === 'run') { const tg = targets[ms.ti], e = enemies[ms.ei], ok = ms.kind === 'strike' ? e && e.dead : tg && cntOf(tg) > ms.c0;
       if (ok) { ms.p = 'done'; ms.dt = Math.round(tAll - ms.t0); ms.t1 = performance.now(); ms.k = ++sayK; ms.s = ms.kind === 'strike' ? `Target destroyed in ${ms.dt} seconds. Good drop.` : `Target photographed in ${ms.dt} seconds. Well done.`; speak(ms.s); } }
     else if (ms.p === 'done' && performance.now() - ms.t1 > 4500) startLevel(ms.lv + 1); };
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const lvLine = () => { if (CMD) { const u = cm.unk.find(x => x.id === cm.utask); if (!u) return peerSeen ? 'VISBY-ACTUAL · STAND BY FOR TASKING' : ''; const p = unkShown(u), d = Math.hypot(p[0] - st.x, p[1] - st.z); return u.st === 'strike' ? `TASK · DESTROY ?-${u.id} ${unkName(u)} · DROP ON IT · ${Math.round(d)} m` : `TASK · INVESTIGATE ?-${u.id} · PHOTO IT · ${Math.round(d)} m`; }
-    const tg = targets[ms.ti]; if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
+    const tg = targets[ms.ti]; if (ms.p === 'run') return ms.kind === 'strike' ? `LEVEL ${ms.lv} · DESTROY THE ENEMY TRUCK · ${clock(tAll - ms.t0)}` : `LEVEL ${ms.lv} · FIND THE ${(tg ? tg.desc || tg.name : '').toUpperCase()} · ${clock(tAll - ms.t0)}`; if (ms.p === 'done') return `LEVEL ${ms.lv} COMPLETE · ${ms.dt} S`; return ''; };
   // the objective for the radar: an exact target, or a search circle that moves with it
   const objective = () => { const q = AUTH ? ms : netS && netS.ms; if (!q || q.p !== 'run') return null; if (q.kind === 'unk') return { x: num(q.ax), z: num(q.az), r: num(q.ar) }; if (q.kind === 'strike') { const e = enemies[num(q.ei, -1)]; return e ? { x: e.x, z: e.z, r: 0, enemy: true } : null; }
     const tg = targets[num(q.ti, -1)]; if (!tg) return null; const p2 = tg.g.position;
