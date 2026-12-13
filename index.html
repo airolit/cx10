@@ -296,7 +296,8 @@ async function open(o = {}) {
   { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
     for (let i = 0; i < d.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 140; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
     g.putImageData(d, 0, 0); root.querySelector('.dfGrain').style.backgroundImage = `url(${c.toDataURL()})`; }
-  const touch = CAM || (!HOST && matchMedia('(pointer: coarse)').matches); if (touch) root.classList.add('touch');
+  const TOUCHDEV = (matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
+  const touch = CAM || (!HOST && TOUCHDEV); if (touch) root.classList.add('touch');
   // phones show the map in the small window (paired or alone); only the computer has the outside view
   const MAPV = CAM || (touch && !NET), SOLOP = touch && !NET, DWN = SOLOP || CAM;
   let alive = true, raf = 0; const off = [];
@@ -309,8 +310,8 @@ async function open(o = {}) {
   };
   on($('.dfX'), 'click', close);
   try { const r = root.requestFullscreen && root.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (e) { }
-  on(document, 'fullscreenchange', () => { if (!document.fullscreenElement && alive && fsWas && !matchMedia('(pointer: coarse)').matches) close(); if (document.fullscreenElement === root) fsWas = true; });
-  on(root, 'pointerdown', () => { if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement) { try { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (r && r.catch) r.catch(() => { }); } catch (e) { } try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } } }, true);
+  on(document, 'fullscreenchange', () => { if (!document.fullscreenElement && alive && fsWas && !TOUCHDEV) close(); if (document.fullscreenElement === root) fsWas = true; });
+  on(root, 'pointerdown', () => { if (TOUCHDEV && !document.fullscreenElement) { try { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (r && r.catch) r.catch(() => { }); } catch (e) { } try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } } }, true);
   let fsWas = false, renderer = null;
 
   try {
@@ -1061,7 +1062,7 @@ async function open(o = {}) {
   const pairEl = $('.dfPair');
   if (HOST && o.qr) { pairEl.innerHTML = '<div class="qr"></div><div><h3>Use this QR code with your phone</h3><p>Point your phone camera at it, open the link, then press <b>Connect</b> on the phone.</p><p style="margin-top:8px">Pairing code</p><b class="code"></b><p>Your phone is the controller. Hold it sideways.</p>' + (o.invite ? '<p style="margin-top:10px"><b>Friend in another place?</b> Send them this link to open on their phone:</p><div class="inv"><input readonly><button type="button">Copy link</button></div>' : '') + '</div>';
     pairEl.querySelector('.qr').innerHTML = o.qr; pairEl.querySelector('.code').textContent = o.code || ''; pairEl.hidden = false;
-    const inv = pairEl.querySelector('.inv'); if (inv) { const ip = inv.querySelector('input'), ib = inv.querySelector('button'); ip.value = o.invite; ip.addEventListener('pointerdown', e => e.stopPropagation()); ib.addEventListener('click', async e => { e.stopPropagation(); let ok = false; try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Fly the DragonEye', text: 'Join my CX10 mission: open this on your phone', url: o.invite }); ok = true; } else { await navigator.clipboard.writeText(o.invite); ok = true; } } catch (x) { } if (!ok) { ip.focus(); ip.select(); try { ok = document.execCommand('copy'); } catch (x) { } } ib.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(() => ib.textContent = 'Copy link', 2500); }); } }
+    const inv = pairEl.querySelector('.inv'); if (inv) { const ip = inv.querySelector('input'), ib = inv.querySelector('button'); ip.value = o.invite; ip.addEventListener('pointerdown', e => e.stopPropagation()); ib.addEventListener('click', async e => { e.stopPropagation(); let ok = false; try { if (navigator.share && TOUCHDEV) { await navigator.share({ title: 'Fly the DragonEye', text: 'Join my CX10 mission: open this on your phone', url: o.invite }); ok = true; } else { await navigator.clipboard.writeText(o.invite); ok = true; } } catch (x) { } if (!ok) { ip.focus(); ip.select(); try { ok = document.execCommand('copy'); } catch (x) { } } ib.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(() => ib.textContent = 'Copy link', 2500); }); } }
   if (NET) { netEl.hidden = false; netEl.textContent = CAM ? 'Phone camera · connecting to the computer…' : `Phone camera · code ${o.code || ''} · waiting for the phone`;
   }
   let lastNetD = null, netN = 0;
@@ -1279,7 +1280,7 @@ async function open(o = {}) {
   // ================= 2 players: the computer is the commander (VISBY-ACTUAL), the phone flies the CX10 =================
   // The commander's screen is an ATAK-style tactical chart, plus the CX10's DragonEye feed, the Visby's 57 mm gun sight and the TV view.
   // Any of the four can be the big screen; the other three sit in windows and swap in with a click.
-  const CMD = HOST, PHC = HOST && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820; if (PHC) root.classList.add('cmPh');
+  const CMD = HOST, PHC = HOST && TOUCHDEV; if (PHC) root.classList.add('cmPh');
   const tIdx = tg => targets.indexOf(tg), cName = tg => { const i = targets.filter(isContact).indexOf(tg) + 1, v = cmV(tg); return (v === 'h' ? 'H' : v === 'f' ? 'N' : 'U') + '-' + String(i).padStart(2, '0'); };
   const cm = { phSl: ['eye', 'gun'], phQ: [], phSnap: [], lastPhK: 0, vt: {}, calls: true, wpn: '57', mga: 400, mgh: 0, mgT: 0, mgBuf: [], fall: [], aimK: new Set(), firing: false, lastT: 0, mgSnd: 0, main: 'map', v: targets.map(() => 'u'), ev: [], evN: 0, pts: 0, jam: 0, task: -1, rb: -1, gb: 0, gr: 1600, gfov: 7, heat: 0, ammo: 30, shells: [], spot: '', spotT: -99, nextThreat: 100, nextEvt: 70,
     dmg: 0, sweep: 0, seen: new Map(), cnt: new Map(), snaps: new Map(), card: -1, queue: [], radial: null, mc: null, mz: 1, calls: false, prevP: new Map(), vel: new Map(), may: -1, mayT: 0, lastSpotK: 0, over: null };
@@ -2275,7 +2276,7 @@ window.deFly={open};
  // the phone must open a public address: inside Airolab (or any local copy) the QR points at the GitHub page instead
  const here=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://airolit.github.io/cx10/';
  // computer
- const phone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820;
+ const phone=(matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
  const go=async asHost=>{if(busy)return;if(phone&&asHost){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}if(phone&&!asHost){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(false)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));return;}
   if(!window.Peer){alert('Could not load the phone link. Check the connection and try again.');return;}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();
   const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
@@ -2283,7 +2284,7 @@ window.deFly={open};
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
   peer=o.p;peer.on('connection',c=>c.on('open',()=>L.attach(c)));
   const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code),invite:here+'#cam='+o.code,onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));};
- btn&&btn.addEventListener('click',()=>go(false));{const ch=$('cmdPh');if(ch){ch.hidden=!phone;ch.addEventListener('click',()=>go(true));}}
+ btn&&btn.addEventListener('click',()=>go(false));{const q=$('pcSolo');if(q&&phone)q.style.display='none';}{const ch=$('cmdPh');if(ch){ch.hidden=!phone;ch.addEventListener('click',()=>go(true));}}
  if(SHOW&&!/cam=/.test(location.hash))setTimeout(()=>btn&&btn.click(),900);
  // phone (opened from the QR code)
  const m=/cam=(\d{6})/.exec(location.hash||'');
@@ -2301,6 +2302,6 @@ window.deFly={open};
      const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
 }
 </script>
-<script>if(matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820){const b=document.getElementById('deFly'),l=document.getElementById('lead');{const q=document.getElementById('pcSolo');if(q)q.hidden=true;}if(b)b.firstChild.textContent='Fly on this phone ';if(l)l.innerHTML='<b>1 player:</b> press Fly on this phone. <b>2 players:</b> one phone (or a computer) presses <i>Be the commander</i> and shows a QR code. The pilot scans it with this phone.';}</script>
+<script>if((matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))){const b=document.getElementById('deFly'),l=document.getElementById('lead');{const q=document.getElementById('pcSolo');if(q)q.hidden=true;}if(b)b.firstChild.textContent='Fly on this phone ';if(l)l.innerHTML='<b>1 player:</b> press Fly on this phone. <b>2 players:</b> one phone (or a computer) presses <i>Be the commander</i> and shows a QR code. The pilot scans it with this phone.';}</script>
 </body>
 </html>
