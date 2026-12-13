@@ -1717,7 +1717,7 @@ async function open(o = {}) {
   const cmV = tg => { const i = tIdx(tg); if (HOST) return cm.watch ? null : cm.v[i]; if (CAM && netS && netS.cm && typeof netS.cm.v === 'string') return netS.cm.v[i] || 'u'; return null; };
   const evPush = o => { o.id = ++cm.evN; cm.ev.push(o); if (cm.ev.length > 16) cm.ev.shift(); };
   const brg = (x0, z0, x1, z1) => ((Math.atan2(x1 - x0, -(z1 - z0)) * 180 / Math.PI) + 360) % 360;
-  const W57 = { pos: [0, 19.5, -7.5], v: 650, rmin: 150, rmax: 4500, fov: 7 }, WMG = { pos: [0, 19.2, -9.5], v: 880, rmin: 40, rmax: 1200, fov: 18 };
+  const W57 = { pos: [0, 19.5, -7.5], v: 650, rmin: 150, rmax: 9000, fov: 7 }, WMG = { pos: [0, 19.2, -9.5], v: 880, rmin: 40, rmax: 2000, fov: 18 };
   const WP = () => cm.wpn === 'mg' ? WMG : W57;
   const gunPos = () => { const w = WP(); return VIS ? visWorld3(w.pos[0], w.pos[1], w.pos[2]) : new T3.Vector3(sx, 6, sz); };
   const TOF = r => r / WP().v;
@@ -1732,7 +1732,7 @@ async function open(o = {}) {
   const gunBlocked = () => { if (!VIS) return ''; const rel = ((cm.gb * Math.PI / 180 - (-VIS.yaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; // 0 = straight ahead of the bow
     if (Math.abs(rel) > 3.2) return 'NO FIRE · OWN SHIP';
     const g = gunPos(), ax = Math.sin(cm.gb * Math.PI / 180), az = -Math.cos(cm.gb * Math.PI / 180), px = st.x - g.x, pz = st.z - g.z, along = px * ax + pz * az, off = Math.abs(px * az - pz * ax);
-    if (along > 0 && along < cm.gr + 50 && off < 45 && st.y < 120) return 'NO FIRE · CX10 IN LINE'; return ''; };
+    return ''; };
   // 12.7 mm: fires while the button is held, tracers every third round, small splashes, light damage
   const mgShot = () => { const w = WMG, g = gunPos(), a = cm.gb * Math.PI / 180, sd = .6 + cm.gr * .004, gx = () => (Math.random() + Math.random() - 1) * sd;
     const ix = g.x + Math.sin(a) * cm.gr + gx(), iz = g.z - Math.cos(a) * cm.gr + gx(), tof = cm.gr / w.v; cm.mga--; cm.mgh += 1.1; cm.mgN = (cm.mgN || 0) + 1;
@@ -1832,7 +1832,7 @@ async function open(o = {}) {
     if (b.dataset.r === 'task') { cm.task = i; evPush({ k: 'task', ti: i }); msg(`CX10 tasked to ${cName(t)}`, 1800); }
     else if (b.dataset.r === 'id') { if (cm.v[i] === 'p') { cm.queue = cm.queue.filter(x => x !== i); cm.queue.unshift(i); showCard(); } else msg(cm.v[i] === 'u' ? 'No photo yet: task the CX10 to photograph it' : 'Already identified', 2000); }
     else if (b.dataset.r === 'rb') cm.rb = cm.rb === i ? -1 : i;
-    else if (b.dataset.r === 'fire') { const g = gunPos(), p = t.g.position; cm.gb = brg(g.x, g.z, p.x, p.z); cm.gr = Math.hypot(p.x - g.x, p.z - g.z); setMain('gun'); } });
+    else if (b.dataset.r === 'fire') { const g = gunPos(), p = t.g.position; cm.gb = brg(g.x, g.z, p.x, p.z); cm.gr = Math.hypot(p.x - g.x, p.z - g.z); cm.gup = 0; setMain('gun'); } });
   // ---- layout ----
   const TBW = 74, CBH = 26;
   const lay = (W, H) => { const mw = W - TBW, mh = H - CBH, R = { main: [0, 0, mw, mh] }; cm.area = [mw, mh];
@@ -1927,15 +1927,17 @@ async function open(o = {}) {
   on(window, 'keyup', e => { const k = e.key.toLowerCase(); cm.aimK.delete(k); if (k === ' ') { cm.fireHeld = false; if (cm.wpn === 'mg' && !cm.held) cm.firing = false; } }, true);
   const layLead = () => { const L = leadPt(); if (!L) { msg('No laser: ask the CX10 to lock on the target', 1800); return; } const g = gunPos(); cm.gb = brg(g.x, g.z, L.q[0], L.q[1]); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(L.q[0] - g.x, L.q[1] - g.z))); };
   const setWpn = k => { if (cm.wpn === k) return; const g0 = gunPos(), a = cm.gb * Math.PI / 180, ax = g0.x + Math.sin(a) * cm.gr, az = g0.z - Math.cos(a) * cm.gr; cm.wpn = k; cm.firing = false; const g1 = gunPos();
-    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets, up to 1200 m' : '57 mm gun · up to 4.5 km', 1800); };
+    cm.gb = brg(g1.x, g1.z, ax, az); cm.gr = Math.max(WP().rmin, Math.min(WP().rmax, Math.hypot(ax - g1.x, az - g1.z))); cm.gup = 0; cm.gfov = WP().fov; cEl.querySelectorAll('.wsel button').forEach(b => b.classList.toggle('on', b.dataset.w === k)); msg(k === 'mg' ? '12.7 mm machine gun · close targets, up to 1200 m' : '57 mm gun · up to 4.5 km', 1800); };
   const aimTick = dt => { if (cm.main !== 'gun') return; const w = WP(), fs = cm.gfov / 7;
-    if (gDrag && gDrag.moved) { const dx = (gDrag.x - gDrag.x0) / 110, dy = (gDrag.y - gDrag.y0) / 110; const sx2 = Math.min(Math.pow(Math.abs(dx), 1.3), 2.2), sy2 = Math.min(Math.pow(Math.abs(dy), 1.3), 2.2); cm.gb = (cm.gb + Math.sign(dx) * sx2 * 3.2 * fs * dt + 360) % 360; cm.gr = Math.max(w.rmin, Math.min(w.rmax, cm.gr * Math.exp(-Math.sign(dy) * sy2 * .28 * dt))); }
+    if (gDrag && gDrag.moved) { const dx = (gDrag.x - gDrag.x0) / 110, dy = (gDrag.y - gDrag.y0) / 110; const sx2 = Math.min(Math.pow(Math.abs(dx), 1.3), 2.2), sy2 = Math.min(Math.pow(Math.abs(dy), 1.3), 2.2); cm.gb = (cm.gb + Math.sign(dx) * sx2 * 3.2 * fs * dt + 360) % 360; liftBy(-Math.sign(dy) * sy2 * .5 * dt, w); }
     const K2 = k => cm.aimK.has(k) ? 1 : 0, sp = cm.aimK.has('shift') ? 4 : 1, kx = K2('arrowright') + K2('d') - K2('arrowleft') - K2('a'), ky = K2('arrowup') + K2('w') - K2('arrowdown') - K2('s');
-    if (kx) cm.gb = (cm.gb + kx * 2.2 * fs * sp * dt + 360) % 360; if (ky) cm.gr = Math.max(w.rmin, Math.min(w.rmax, cm.gr * Math.exp(ky * .35 * sp * dt))); };
+    if (kx) cm.gb = (cm.gb + kx * 2.2 * fs * sp * dt + 360) % 360; if (ky) liftBy(ky * .35 * sp * dt, w); };
+  // up = further out; at full range the barrel keeps lifting (up to 40°) so you can look and fire high
+  const liftBy = (u, w) => { cm.gup = cm.gup || 0; if (u > 0) { const r = cm.gr * Math.exp(u); if (r <= w.rmax) cm.gr = r; else { cm.gr = w.rmax; cm.gup = Math.min(40, cm.gup + u * 60); } } else if (u < 0) { if (cm.gup > 0) cm.gup = Math.max(0, cm.gup + u * 60); else cm.gr = Math.max(w.rmin, cm.gr * Math.exp(u)); } };
   gunC.addEventListener('wheel', e => { if (cm.main !== 'gun') return; e.preventDefault(); cm.gfov = Math.max(1.5, Math.min(25, cm.gfov * Math.exp(e.deltaY * .0015))); }, { passive: false });
   const gunView = (r, glr, small, W, H) => { if (!small) { aimTick(Math.min(.1, tAll - (cm.lastT || tAll))); cm.lastT = tAll; } const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2), g0 = gunPos(), a = cm.gb * Math.PI / 180;
     gunCam.position.copy(g0); gunCam.fov = small ? Math.max(cm.gfov, 10) : cm.gfov; gunCam.aspect = w / h; gunCam.updateProjectionMatrix();
-    const wob = VG ? VG.rotation.z * 18 : 0; gunCam.lookAt(g0.x + Math.sin(a) * cm.gr, wob, g0.z - Math.cos(a) * cm.gr); renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009, noise: [.03, .11, .018][timeMode] }, !small);
+    const wob = VG ? VG.rotation.z * 18 : 0; gunCam.lookAt(g0.x + Math.sin(a) * cm.gr, wob + (cm.gup ? Math.tan(cm.gup * Math.PI / 180) * cm.gr : 0), g0.z - Math.cos(a) * cm.gr); renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009, noise: [.03, .11, .018][timeMode] }, !small);
     gunC.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;z-index:${small ? 6 : 2}`; gunC.hidden = false;
     if (gunC.width !== Math.round(w * d) || gunC.height !== Math.round(h * d)) { gunC.width = Math.round(w * d); gunC.height = Math.round(h * d); }
     const g = gunG; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const cx = w / 2, cy = h / 2, bl = gunBlocked(); g.strokeStyle = bl ? 'rgba(255,107,107,.9)' : 'rgba(230,255,235,.9)'; g.lineWidth = 1.4;
@@ -1947,7 +1949,7 @@ async function open(o = {}) {
       if (gDrag && gDrag.moved) { const rc = gunC.getBoundingClientRect(), ox = gDrag.x0 - rc.left, oy = gDrag.y0 - rc.top, mx = gDrag.x - rc.left, my = gDrag.y - rc.top; g.strokeStyle = 'rgba(255,213,79,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 5, 0, 7); g.moveTo(ox, oy); g.lineTo(mx, my); g.stroke(); g.beginPath(); g.arc(mx, my, 9, 0, 7); g.stroke(); } }
     const L = leadPt(); if (L && !small) { const v = new T3.Vector3(L.q[0], 0, L.q[1]).project(gunCam); if (v.z < 1) { const px = (v.x + 1) / 2 * w, py = (1 - v.y) / 2 * h; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py - 9); g.lineTo(px + 9, py); g.lineTo(px, py + 9); g.lineTo(px - 9, py); g.closePath(); g.stroke(); g.fillStyle = '#ffd54f'; g.font = '700 11px ui-monospace,Menlo,monospace'; g.fillText('LEAD', px + 12, py + 4); } }
     if (!small) { g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillStyle = 'rgba(230,255,235,.92)'; g.textAlign = 'center';
-      g.fillText(`VISBY · ${cm.wpn === 'mg' ? '12.7 MM MG' : '57 MM'} · BRG ${String(Math.round(cm.gb)).padStart(3, '0')}°  RNG ${Math.round(cm.gr)} m  TOF ${TOF(cm.gr).toFixed(1)} s`, cx, h - 172);
+      g.fillText(`VISBY · ${cm.wpn === 'mg' ? '12.7 MM MG' : '57 MM'} · BRG ${String(Math.round(cm.gb)).padStart(3, '0')}°  RNG ${Math.round(cm.gr)} m${cm.gup > .5 ? '  ELEV +' + cm.gup.toFixed(0) + '°' : ''}  TOF ${TOF(cm.gr).toFixed(1)} s`, cx, h - 172);
       g.fillText(`AMMO ${cm.wpn === 'mg' ? cm.mga : cm.ammo}  ·  BARREL ${(cm.wpn === 'mg' ? cm.mgh : cm.heat) > 100 ? 'HOT' : Math.round(cm.wpn === 'mg' ? cm.mgh : cm.heat) + '%'}  ·  ZOOM ${(25 / cm.gfov).toFixed(1)}x`, cx, h - 154);
       g.fillText(L ? `LASED BY CX10 · ${cName(L.t)} · ${Math.round(L.r)} m · ${L.kn.toFixed(0)} kn` : 'NO LASER: ask the CX10 to lock on the target for a lead marker', cx, h - 136);
       if (bl) { g.fillStyle = '#ff6b6b'; g.font = '700 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.fillText(bl, cx, cy + 80); g.textAlign = 'left'; }
