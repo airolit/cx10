@@ -125,7 +125,7 @@ const CSS = `
 #defly .dfScore{position:absolute;z-index:4;right:78px;top:20px;background:rgba(10,12,14,.6);padding:6px 14px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap}
 #defly .dfScore b{color:#db5c3d;font-size:15px;margin-left:6px}#defly .dfScore span{color:#cfcac3;margin-left:10px}
 #defly .dfFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
-#defly.touch .dfZoom{right:10px;top:64px;bottom:214px}#defly.touch .dfShot{right:142px;bottom:30px;width:56px;height:56px}#defly.touch .dfShot i{width:40px;height:40px}
+#defly.touch .dfZoom{right:10px;top:64px;bottom:164px}#defly.touch .dfShot{right:142px;bottom:30px;width:56px;height:56px}#defly.touch .dfShot i{width:40px;height:40px}
 #defly.touch .dfOpt{bottom:10px;padding:8px 16px}#defly.touch .dfBar{bottom:56px;max-width:calc(100% - 320px)}
 #defly.touch .dfScore{top:44px;font-size:10px;padding:4px 10px}#defly.touch .dfScore b{font-size:13px}
 #defly.touch .dfRight{display:none}
@@ -231,7 +231,7 @@ const CSS = `
 #defly.touch .dfStick{bottom:14px;width:118px;height:118px}#defly.touch .dfStick span{display:none}
 #defly.touch .dfLeft,#defly.touch .dfRight{font-size:10px;padding:3px 8px;white-space:nowrap}
 #defly.touch .dfLeft{top:auto;bottom:0;left:0;right:0;text-align:center;background:rgba(0,0,0,.5)}
-#defly.touch .dfTop{display:none}#defly.touch .dfScore{top:8px;right:auto;left:50%;transform:translateX(-50%)}
+#defly.touch .dfTop{display:none}#defly.touch .dfScore{top:8px;right:206px;left:auto;transform:none}#defly.touch .dfMB{top:8px}
 #defly.touch .dfStick{bottom:30px}#defly.touch .dfBar{bottom:26px}#defly.touch .dfShot{bottom:44px}
 #defly.touch .dfLeft{left:12px}
 #defly.touch .dfCred{display:none}#defly.touch .dfTop{top:10px;left:12px}#defly.touch .dfTag{font-size:10px;padding:5px 8px}
@@ -1885,7 +1885,7 @@ async function open(o = {}) {
   const resize = () => { renderer.setSize(VW(), VH(), false); const d = Math.min(devicePixelRatio || 1, 2); osd.width = VW() * d; osd.height = VH() * d; og.setTransform(d, 0, 0, d, 0, 0); };
   const CMP = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const drawOsd = (on2, now) => { og.clearRect(0, 0, VW(), VH()); if (!on2) return;
-    const W = VW(), H = VH(), cx = W / 2, ty = touch ? 122 : 54, tw = touch ? 300 : 440, ppd = tw / 90, hd = ((st.yaw + st.gy) * 180 / Math.PI % 360 + 360) % 360;
+    const W = VW(), H = VH(), cx = W / 2, ty = touch ? 44 : 54, tw = touch ? 300 : 440, ppd = tw / 90, hd = ((st.yaw + st.gy) * 180 / Math.PI % 360 + 360) % 360;
     og.save(); og.font = '600 11px ui-monospace,Menlo,Consolas,monospace'; og.textAlign = 'center'; og.lineWidth = 1.4; og.strokeStyle = og.fillStyle = 'rgba(244,255,244,.92)'; og.shadowColor = 'rgba(0,0,0,.9)'; og.shadowBlur = 3;
     og.beginPath(); og.rect(cx - tw / 2, ty - 4, tw, 34); og.clip();
     for (let a = Math.floor((hd - 50) / 5) * 5; a <= hd + 50; a += 5) { const x = cx + (a - hd) * ppd, n = ((a % 360) + 360) % 360, big = n % 15 === 0;
@@ -1899,8 +1899,8 @@ async function open(o = {}) {
     const ye = top2 + (20 - Math.max(-90, Math.min(20, el))) * ppe; og.fillStyle = '#ff3b2f'; og.beginPath(); og.moveTo(sx2 + 2, ye); og.lineTo(sx2 + 10, ye - 5); og.lineTo(sx2 + 10, ye + 5); og.fill();
     // recording time and UTC
     const sec = Math.floor((now - t0rec) / 1000), rec = `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, d = new Date();
-    og.textAlign = 'left'; og.fillStyle = (Math.floor(now / 600) % 2) ? '#ff3b2f' : 'rgba(255,59,47,.35)'; og.beginPath(); og.arc(cx - tw / 2 + 5, ty + 48, 4, 0, 7); og.fill();
-    og.fillStyle = 'rgba(244,255,244,.92)'; og.fillText('REC ' + rec, cx - tw / 2 + 14, ty + 52); og.textAlign = 'right'; og.fillText(d.toISOString().slice(11, 19) + 'Z', cx + tw / 2, ty + 52);
+    if (!touch) { og.textAlign = 'left'; og.fillStyle = (Math.floor(now / 600) % 2) ? '#ff3b2f' : 'rgba(255,59,47,.35)'; og.beginPath(); og.arc(cx - tw / 2 + 5, ty + 48, 4, 0, 7); og.fill();
+    og.fillStyle = 'rgba(244,255,244,.92)'; og.fillText('REC ' + rec, cx - tw / 2 + 14, ty + 52); og.textAlign = 'right'; og.fillText(d.toISOString().slice(11, 19) + 'Z', cx + tw / 2, ty + 52); }
     if (freezeNow) { og.textAlign = 'center'; og.font = '700 14px ui-monospace,Menlo,monospace'; og.fillText('NUC', cx, H / 2 - 60); }
     og.restore(); };
   let freezeNow = false;
@@ -2289,7 +2289,7 @@ async function open(o = {}) {
       dwin.hidden = false; dwin.style.cssText = `left:${R2[0]}px;top:${R2[1]}px;width:${R2[2]}px;height:${R2[3]}px`; dwin.firstChild.textContent = st.phMain === 'down' ? 'DRAGONEYE · tap to swap' : 'DOWN CAMERA · tap to swap'; }
     else dwin.hidden = true;
     if (!DWN && !HOST && !clean) renderView(pipCam, ir && pipCam === gcam, px, H - py - ph, pw, ph, pipCam === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : null);
-    if (MAPV || HOST) radar.style.display = 'none'; else { radar.style.display = ''; if (touch) drawRadar(VW() - 64 - 128, 54, 120); else { const rs = Math.round(Math.min(170, Math.max(120, H * .17))); drawRadar(vw.pip[0], Math.max(150, vw.pip[1] - rs - 12), rs); } }
+    if (MAPV || HOST) radar.style.display = 'none'; else { radar.style.display = ''; if (touch) drawRadar(VW() - 64 - 128, 8, 120); else { const rs = Math.round(Math.min(170, Math.max(120, H * .17))); drawRadar(vw.pip[0], Math.max(150, vw.pip[1] - rs - 12), rs); } }
     pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px` + (HOST || DWN ? ';display:none' : '');
     pipT.textContent = MAPV ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
     if (MAPV && !clean) { if (st.mapMain) drawMap([0, 0, W, H], true, SOLOP && !st.acro ? [vw.pip, [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)]] : vw.pip); else drawMap(vw.pip); }
