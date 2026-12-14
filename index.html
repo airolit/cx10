@@ -2473,7 +2473,7 @@ window.deFly={open};
  const link=()=>{const s={last:{},conn:null,send(k,v){if(s.conn&&s.conn.open)try{s.conn.send({k,v});}catch(e){}},get(k){return s.last[k]||null;}};
   s.attach=c=>{s.conn=c;c.on('data',m=>{if(m&&typeof m.k==='string'&&m.v&&typeof m.v==='object')s.last[m.k]={d:m.v,at:Date.now()};});};return s;};
  const waitFly=async()=>{for(let i=0;i<50&&!window.deFly;i++)await new Promise(r=>setTimeout(r,100));return window.deFly;};
- const done=()=>{busy=false;if(peer){try{peer.destroy();}catch(e){}peer=null;}if(mv)mv.autoRotate=true;};
+ const done=()=>{busy=false;if(peer){try{peer.destroy();}catch(e){}peer=null;}if(mv)mv.autoRotate=!document.getElementById('top').classList.contains('photo');};
  {const pcb=$('pcSolo');if(pcb)pcb.addEventListener('click',async()=>{if(busy)return;busy=true;if(vid)vid.pause();const F=await waitFly();await F.open(Object.assign({},OPTS,{onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});}
  const qrSvg=txt=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});}catch(e){return '';}};
  // the phone must open a public address: inside Airolab (or any local copy) the QR points at the GitHub page instead
