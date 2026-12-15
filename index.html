@@ -1066,7 +1066,7 @@ async function open(o = {}) {
       else { f.o.scale.set(6 + 6 * k, 14 * Math.sin(Math.PI * Math.min(1, k * 1.3)) + 1, 1); f.o.position.y = f.o.scale.y / 2; f.o.material.opacity = .9 * (1 - k); }
       if (f.sc && f.k !== 'crater') { f.o.scale.multiplyScalar(f.sc); if (f.k === 'splash') f.o.position.y = f.o.scale.y / 2; } }
     for (const e of enemies) if (e.dead) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > .6 && e.burnT < 40) { e.burnT -= .6; const sm = new T3.Sprite(smokeMat.clone()); sm.position.set(e.x + (Math.random() - .5) * 2, heightAt(e.x, e.z) + 3, e.z + (Math.random() - .5) * 2); scene.add(sm); fx.push({ o: sm, t: 0, life: 6, k: 'smoke', vy: 3 }); } } };
-  const bombG = new T3.CylinderGeometry(.09, .12, .7, 8).rotateX(Math.PI / 2), bombM = new T3.MeshLambertMaterial({ color: 0x3b3f34 });
+  const bombG = new T3.CylinderGeometry(.09, .12, .7, 8).rotateX(Math.PI / 2), bombM = new T3.MeshLambertMaterial({ color: 0x9aa08a });
   const bombs = []; let dropAt = -9, exK = 0, exList = [];
   const dropBomb = () => { if (pkg.st === 'carry') return pkgDrop(); if (st.landed || tAll - dropAt < 1.2) return false; dropAt = tAll; const m = new T3.Mesh(bombG, bombM); m.position.set(st.x, st.y - .6, st.z); scene.add(m);
     bombs.push({ m, v: new T3.Vector3(st.vx, Math.min(0, st.vy), st.vz) }); msg('Dropped', 1200); return true; };
@@ -1438,7 +1438,7 @@ async function open(o = {}) {
   const renderView = (cam, ir, x, y, w, h, post, big) => {
     cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; if (post && post.fish) cam.fov = 2 * Math.atan(Math.tan(FISH_S) / cam.aspect) * 180 / Math.PI;
     { // near clip grows with height: far shores then get enough depth precision not to flicker against the water
-      const agl = Math.max(0, cam.position.y - Math.max(0, groundAt(cam.position.x, cam.position.z))), nr = cam === gcam || cam === dcam ? Math.min(6, Math.max(.3, agl * .2)) : cam === fcam ? Math.min(1, Math.max(.1, agl * .05)) : cam === ccam ? Math.min(1.5, Math.max(.3, agl * .05)) : cam.near;
+      const agl = Math.max(0, cam.position.y - Math.max(0, groundAt(cam.position.x, cam.position.z))), nr = cam === gcam ? Math.min(2, Math.max(.3, agl * .06)) : cam === dcam ? .3 : cam === fcam ? Math.min(1, Math.max(.1, agl * .05)) : cam === ccam ? Math.min(1.5, Math.max(.3, agl * .05)) : cam.near;
       if (Math.abs(nr - cam.near) > .01) cam.near = nr; }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (!ir && !post) { const [k, uv] = HQ ? sunAt(cam) : [0, new T3.Vector2(.5, .5)]; post = { sunK: HQ && big ? k * .7 : 0, sunUV: uv, expo: HQ && big ? (st.cexpo || 1) : 1, noise: [.03, .11, .018][timeMode] }; }   // same sensor grain as the DragonEye on every colour view
@@ -1491,6 +1491,8 @@ async function open(o = {}) {
       g.fillStyle = g.strokeStyle; g.font = `600 ${Math.round(11 * (big ? 1 : .85))}px ui-monospace,Menlo,monospace`; g.textAlign = 'left'; g.fillText(e.dead ? 'DESTROYED' : `ENEMY ${Math.round(Math.hypot(e.x - st.x, e.z - st.z))} m`, q[0] - bs, q[1] - bs - 5); }
     if (!st.landed) { const ip = impactNow(), q = pj(ip); if (q) { const R2 = 9 * s; g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(q[0], q[1] - R2); g.lineTo(q[0] + R2, q[1]); g.lineTo(q[0], q[1] + R2); g.lineTo(q[0] - R2, q[1]); g.closePath(); g.stroke();
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]); if (big) { g.fillStyle = '#ffd54f'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.fillText('IMPACT', q[0] + 12, q[1] + 4); } } }
+    for (const b2 of bombs) { const p2 = b2.m.position, dz = dcam.position.y - p2.y; if (dz < .5) continue; const q = pj(p2); if (!q) continue;   // falling bombs: an orange ring that shrinks as each one falls away
+      const rr = Math.max(4, Math.min(18, 60 / dz)) * s; g.strokeStyle = '#ff8a3d'; g.lineWidth = 2; g.beginPath(); g.arc(q[0], q[1], rr, 0, 7); g.stroke(); g.fillStyle = '#ff8a3d'; g.beginPath(); g.arc(q[0], q[1], Math.max(1.5, rr * .25), 0, 7); g.fill(); }
     if (big) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 12px ui-monospace,Menlo,monospace'; g.textAlign = 'left'; g.fillText(`DOWN CAMERA${st.irPal >= 0 ? ' · IR ' + PALN[st.irPal].toUpperCase() : ''} · ALT ${Math.round(st.y - Math.max(0, heightAt(st.x, st.z)))} m · DROP: ${HOST ? 'phone button or B' : 'DROP button'}`, 16, h - 18); } };
   const poseDcam = () => { dcam.position.set(st.x, Math.max(st.y - 1.3, groundAt(st.x, st.z) + .6), st.z); dcam.up.set(Math.sin(st.yaw), 0, -Math.cos(st.yaw)); dcam.lookAt(st.x, st.y - 100, st.z); dcam.updateMatrixWorld(); };
   // ================= 2 players: the computer is the commander (VISBY-ACTUAL), the phone flies the CX10 =================
