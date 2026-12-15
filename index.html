@@ -524,7 +524,7 @@ async function open(o = {}) {
   const [colTex, tmpTex] = await Promise.all([ld(base + 'sh-color.jpg'), ld(base + 'sh-temp.png')]);
   colTex.colorSpace = T3.SRGBColorSpace; colTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const tg = new T3.PlaneGeometry(S, S, N - 1, N - 1); tg.rotateX(-Math.PI / 2);
-  { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, HT[i]); tg.computeVertexNormals(); }
+  { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, HT[i] < .3 ? HT[i] - 1.6 : HT[i]); tg.computeVertexNormals(); }   // sea bed kept well under the water so the two never fight for the same pixels far away (that flickered)
   const terrEO = new T3.MeshLambertMaterial({ map: colTex });
   terrEO.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;varying vec3 vWn;')
