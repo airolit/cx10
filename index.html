@@ -536,12 +536,8 @@ async function open(o = {}) {
      vec3 c=mix(deep*(1.-.45*uNight),skyc,fr);vec3 h=normalize(uSun+v);c+=vec3(1.,.66,.36)*(1.-uNight)*(pow(max(dot(n,h),0.),140.)*3.5+pow(max(dot(n,h),0.),20.)*.12);
      vec2 tuv=(vW.xz+uS*.5)/uS;float dep=6.;if(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)dep=texture2D(uDep,tuv).r*6.;
      float sh=1.-smoothstep(0.,4.5,dep);c=mix(c,mix(c,vec3(.20,.21,.15),.55*(1.-fr))*(1.-.5*uNight),sh*smoothstep(1500.,200.,d));
-     float near2=smoothstep(260.,60.,d);float fn=wvn(vW.xz*.9+uTime*.3)*(.6+.4*(1.-near2))+wvn(vW.xz*3.1-uTime*.5)*.4*near2;
-     float band=mix(.5,.5+.5*sin(dep*4.-uTime*1.1+fn*2.),near2);
-     float foam=smoothstep(.75,.05,dep)*smoothstep(.3,.8,fn*.7+band*.5)+smoothstep(.25,0.,dep)*.6;
-     foam*=smoothstep(520.,120.,d);c=mix(c,mix(vec3(.92,.80,.70),vec3(.95,.97,.98),uDay)*(1.-.6*uNight),clamp(foam,0.,1.)*.85);
      {vec2 cu=vW.xz*.0011-uWind*uTime*.0018;float cn=wvn(cu)*.62+wvn(cu*2.3+5.)*.38;c*=1.-.24*smoothstep(.5,.7,cn)*(1.-uNight);}
-     float a=mix(.86,.99,fr);a=max(a,foam);c=mix(c,pow(uFogC,vec3(1./2.2)),smoothstep(uFogN,uFogF,d));c=mix(c,pow(uFogC,vec3(1./2.2)),(1.-exp(-d*.00042))*.5);gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),a);
+     float a=mix(.86,.99,fr);c=mix(c,pow(uFogC,vec3(1./2.2)),smoothstep(uFogN,uFogF,d));c=mix(c,pow(uFogC,vec3(1./2.2)),(1.-exp(-d*.00042))*.5);gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),a);
 #include <colorspace_fragment>
 }` });
   const waterIR = new T3.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
@@ -2106,12 +2102,17 @@ async function open(o = {}) {
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); const vs = speechSynthesis.getVoices(); u.voice = vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; u.rate = 1.02; u.pitch = .95; speechSynthesis.speak(u); } catch (e) { } };
   const unlockVoice = () => { if (voiceOK) return; voiceOK = true; if (sayPending) { const s = sayPending; sayPending = ''; speak(s); } };
   on(root, 'pointerdown', unlockVoice); on(window, 'keydown', unlockVoice);
-  const startLevel = lv => { const lvTm = [0, 1, 2][(lv - 1) % 3];
+  // missions come in a random order each game (strikes still every other level); time of day is shuffled too, but level 1 is always at sunset
+  let PERM = [], TB = [];
+  const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const timeOf = lv => { if (lv === 1 || !TB.length) { TB = [0, ...shuf([1, 2])]; PERM = shuf(LV.map((_, i) => i)); }
+    while (TB.length < lv) { const b = shuf([0, 1, 2]); if (b[0] === TB[TB.length - 1]) b.push(b.shift()); TB.push(...b); } return TB[lv - 1]; };
+  const startLevel = lv => { const lvTm = timeOf(lv);
     if ((HOST || SOLOP) && enemies.length && lv % 2 === 0) { const ei = (lv / 2 - 1) % enemies.length, e = enemies[ei]; reviveEnemy(e); const stm = lvTm; setTime(stm);
       ms = { p: 'run', kind: 'strike', lv, ti: -1, ei, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: `Level ${lv}. Enemy vehicle spotted. It is marked on the map. ${HOST ? 'Switch the computer to the down camera' : 'Tap the down camera window'} and drop on it.` + (stm === 1 ? ' It is dark. Use thermal to find it.' : '') };
       speak(ms.s); return; }
     const pl = HOST || (SOLOP && enemies.length) ? Math.ceil(lv / 2) : lv;
-    const L = LV[(pl - 1) % LV.length], loop = Math.floor((pl - 1) / LV.length);
+    const L = LV[PERM[(pl - 1) % LV.length]], loop = Math.floor((pl - 1) / LV.length);
     if (!L.dl) pkgClear();
     if (L.ins !== undefined) { const si = Math.min(L.ins, INSP.length - 1); if (si >= 0) { setTime(lvTm === 1 ? 0 : lvTm); ms = { p: 'run', kind: 'inspect', lv, si, a0: Math.random() * 6.28, done: [0, 0, 0], stage: 'run', ti: -1, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: '' };
       ms.s = `Level ${lv}. Inspection. Photograph the ${INSP[si].n} from the three markers on the radar. Fly to each marker and keep the ${INSP[si].n} in the middle of the picture.`; speak(ms.s); return; } }
