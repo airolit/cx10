@@ -549,7 +549,7 @@ async function open(o = {}) {
   };
   const terrain = dual(new T3.Mesh(tg), terrEO, irMat(0, { tex: tmpTex })); scene.add(terrain);
   const floorEO = new T3.MeshBasicMaterial({ color: 0x0b1a1e });
-  const floor = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8).rotateX(-Math.PI / 2), floorEO), floorEO, irMat(.2)); floor.position.y = -22; scene.add(floor);
+  const floor = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8, 32, 32).rotateX(-Math.PI / 2), floorEO), floorEO, irMat(.2)); floor.position.y = -22; scene.add(floor);
 
   // water: depth below the surface (0-6 m) for shallow colour and foam at the shore
   const depthTex = (() => { const d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, -HT[i] / 6 * 255)); d[i * 4] = v; d[i * 4 + 3] = 255; }
@@ -564,7 +564,7 @@ async function open(o = {}) {
      float dz=h3*.13*cos(q.y*.157-q.x*.083+t*.9)+h2*.11*cos(q.y*.463-q.x*.297+t*1.5)+h2*.07*cos(q.y*1.217+q.x*.833+t*2.6)+h1*.05*cos(q.x*2.43-q.y*1.17+t*3.3)+h1*.03*cos(q.y*3.9-q.x*2.7+t*4.2)
        +h3*.05*sin(q.y*.067+q.x*.081+t*.7);
      return normalize(vec3(dx*.28,1.,dz*.28));}`;
-  const waterEO = new T3.ShaderMaterial({ transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, uniforms: waterU, vertexShader: WV,
+  const waterEO = new T3.ShaderMaterial({ transparent: true, toneMapped: false, uniforms: waterU, vertexShader: WV,
     fragmentShader: WN + `uniform vec3 uSun,uCam,uFogC;uniform float uFogN,uFogF,uNight,uS,uRefOn,uDay;uniform sampler2D uDep,uRef;varying vec3 vW;varying vec4 vR;
      float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
      float wvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y);}
@@ -582,11 +582,11 @@ async function open(o = {}) {
      float a=mix(.86,.99,fr);c=mix(c,pow(uFogC,vec3(1./2.2)),smoothstep(uFogN,uFogF,d));c=mix(c,pow(uFogC,vec3(1./2.2)),(1.-exp(-d*.00042))*.5);gl_FragColor=vec4(pow(max(c,0.),vec3(2.2)),a);
 #include <colorspace_fragment>
 }` });
-  const waterIR = new T3.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
+  const waterIR = new T3.ShaderMaterial({ uniforms: { ...waterU, uAmb: U.uAmb, uFar: U.uFar, uLo: U.uLo, uHi: U.uHi }, vertexShader: WV,
     fragmentShader: WN + PAL + `uniform vec3 uCam;uniform float uAmb,uFar;varying vec3 vW;void main(){
      float d=length(uCam-vW);vec3 n=wn(vW.xz,d);vec3 v=normalize(uCam-vW);float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.);
      float t=mix(.24,.06,fr);t=mix(t,uAmb,smoothstep(0.,uFar,d)*.6);t+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.035;gl_FragColor=vec4(pal(agc(t)),1.);}` });
-  const water = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8).rotateX(-Math.PI / 2)), waterEO, waterIR); water.renderOrder = 1; scene.add(water);
+  const water = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8, 128, 128).rotateX(-Math.PI / 2)), waterEO, waterIR);   // many small triangles: phone GPUs lose depth accuracy on huge ones and the sea level wobbled from frame to frame water.renderOrder = 1; scene.add(water);
 
   // ---------- trees (instanced) ----------
   const mergeGeos = list => { // non-indexed merge of [geometry, matrix] pairs; keeps position + normal
@@ -1436,7 +1436,11 @@ async function open(o = {}) {
       if (k > 0) for (let s = 20; s < 3000; s *= 1.25) { const q = cam.position.clone().addScaledVector(SUN, s); if (q.y < groundAt(q.x, q.z) + 8) { k = 0; break; } } }
     return [k, new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2)]; };
   const renderView = (cam, ir, x, y, w, h, post, big) => {
-    cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; if (post && post.fish) cam.fov = 2 * Math.atan(Math.tan(FISH_S) / cam.aspect) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.aspect = w / h; if (post && post.fov) cam.fov = post.fov; if (post && post.fish) cam.fov = 2 * Math.atan(Math.tan(FISH_S) / cam.aspect) * 180 / Math.PI;
+    { // near clip grows with height: far shores then get enough depth precision not to flicker against the water
+      const agl = Math.max(0, cam.position.y - Math.max(0, groundAt(cam.position.x, cam.position.z))), nr = cam === gcam || cam === dcam ? Math.min(6, Math.max(.3, agl * .2)) : cam === fcam ? Math.min(1, Math.max(.1, agl * .05)) : cam === ccam ? Math.min(1.5, Math.max(.3, agl * .05)) : cam.near;
+      if (Math.abs(nr - cam.near) > .01) cam.near = nr; }
+    cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (!ir && !post) { const [k, uv] = HQ ? sunAt(cam) : [0, new T3.Vector2(.5, .5)]; post = { sunK: HQ && big ? k * .7 : 0, sunUV: uv, expo: HQ && big ? (st.cexpo || 1) : 1, noise: [.03, .11, .018][timeMode] }; }   // same sensor grain as the DragonEye on every colour view
     waterU.uRefOn.value = 0; if (HQ && !ir && big && !nightOn) { setMode(false); reflect(cam, w, h); }
     // blast shake turns the camera a little instead of moving it, so a camera inside or under the drone never jumps out and shows the drone itself
