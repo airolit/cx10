@@ -9,3 +9,5 @@ A browser flight game: fly the Airolit CX10 over the Sandhamn archipelago and wo
 
 Everything is in `index.html` and `assets/`. The phone link uses the free PeerJS service (WebRTC).
 Simulated view: simplified 3D, not real DragonEye footage. Coastlines © OpenStreetMap contributors.
+
+* **Playground:** `playground.html` is a free-flight level over central Gothenburg in Google's photorealistic 3D map, in acro by default. Each player enters their own Google Maps key (Map Tiles API); it is stored in the browser, never in the repo.
