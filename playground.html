@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 
 #qt .bt{font-size:14px}#qt .bi{position:relative;width:11px;height:20px;border:1.5px solid #fff;border-radius:2px}#qt .bi:before{content:'';position:absolute;left:2px;right:2px;top:-4px;height:2px;background:#fff}#qt .bi u{position:absolute;left:1px;right:1px;bottom:1px;max-height:calc(100% - 2px);background:#fff}
 #qt .pl{margin-left:auto;font:400 12px 'Open Sans',sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);border-radius:4px;height:28px;padding:0 10px;cursor:pointer;white-space:nowrap}#qt .pl:before{content:'📍 '}#qt .pl:hover{background:rgba(255,255,255,.2)}
 #qt a.x{color:#fff;text-decoration:none;font-size:22px;width:32px;height:32px;display:grid;place-items:center;flex:none}
-#bar{position:fixed;z-index:5;left:calc(env(safe-area-inset-left) + 5px);top:calc(env(safe-area-inset-top) + 44px);bottom:6px;width:52px;display:flex;flex-direction:column;padding:4px 0;background:rgba(28,28,28,.55);border-radius:4px;overflow-y:auto;scrollbar-width:none}
+#bar{position:fixed;z-index:5;left:5px;top:calc(env(safe-area-inset-top) + 44px);bottom:6px;width:52px;display:flex;flex-direction:column;padding:4px 0;background:rgba(28,28,28,.55);border-radius:4px;overflow-y:auto;scrollbar-width:none}
 #bar:before{content:'Fly';display:block;text-align:center;font:400 9px 'Open Sans',sans-serif;color:#ddd;padding:1px 0 2px}
 #bar button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:50px;padding:0;margin:0;background:none;border:0;color:#eee;font:400 9px 'Open Sans',sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #bar button:hover{background:rgba(255,255,255,.06)}
@@ -51,13 +51,13 @@ canvas.dial{position:fixed;z-index:4;pointer-events:none;top:calc(env(safe-area-
 .stick{position:fixed;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 22px);width:140px;height:140px;display:none;touch-action:none}
 .stick:before{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(40,40,40,.25);pointer-events:none}
 .stick i{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#9a9a9a;box-shadow:0 0 0 2px rgba(255,255,255,.25);pointer-events:none}
-#sl{left:calc(env(safe-area-inset-left) + 64px)}#sr{right:calc(env(safe-area-inset-right) + 22px)}
+#sl{left:64px}#sr{right:calc(env(safe-area-inset-right) + 22px)}
 #keys{position:fixed;z-index:4;left:64px;right:0;bottom:54px;margin:0;text-align:center;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}
-#credit{position:fixed;z-index:4;left:calc(env(safe-area-inset-left) + 64px);bottom:calc(env(safe-area-inset-bottom) + 4px);font:11px 'Open Sans',sans-serif;text-shadow:0 1px 2px #000;pointer-events:none;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#credit{position:fixed;z-index:4;left:64px;bottom:calc(env(safe-area-inset-bottom) + 4px);font:11px 'Open Sans',sans-serif;text-shadow:0 1px 2px #000;pointer-events:none;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #credit b{font-size:13px}
 @media (pointer:coarse){#zm{top:150px;bottom:120px}.stick{display:block}#keys{display:none}#credit{left:50%;transform:translateX(-50%);bottom:52px;max-width:60vw}}
 body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys{display:none}
-.pan{position:fixed;z-index:7;left:calc(env(safe-area-inset-left) + 64px);top:calc(env(safe-area-inset-top) + 46px);width:min(330px,80vw);background:rgba(20,20,20,.85);padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-family:'Open Sans',sans-serif}
+.pan{position:fixed;z-index:7;left:64px;top:calc(env(safe-area-inset-top) + 46px);width:min(330px,80vw);background:rgba(20,20,20,.85);padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-family:'Open Sans',sans-serif}
 .pan label{font-weight:700}.pan p{margin:0;font-size:13px;opacity:.85}
 .pan input{width:100%;font:16px 'Open Sans',sans-serif;padding:10px;border:1px solid rgba(255,255,255,.3);background:#0d0d0e;color:#fff;min-height:44px;-webkit-user-select:text;user-select:text}
 .pan .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
