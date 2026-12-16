@@ -88,12 +88,16 @@ $('ll').value=decodeURIComponent(location.hash.slice(1));
 
 /* controllers: a plugged-in radio / gamepad (Gamepad API, with the layout learned on the game's start screen) and the Quest's own sticks */
 const dz=v=>Math.abs(v)<.06?0:v;
-function radio(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(p=>p&&p.connected&&p.axes.length>=4);if(!g)return null;const a=g.axes;
+// the Quest's Touch controllers can also show up here (Quest browser outside VR): they are NOT a radio; their thumbsticks are axes 2 and 3
+const isQuest=p=>p&&(p.mapping==='xr-standard'||/oculus|touch|meta|quest|openxr/i.test(p.id||''));
+const gps=()=>(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(p=>p&&p.connected);
+function questFlat(){const o={l:null,r:null};for(const p of gps())if(isQuest(p)){if(/left/i.test(p.id)||p.hand==='left')o.l=p;else if(/right/i.test(p.id)||p.hand==='right')o.r=p}return o}
+function radio(){const g=gps().find(p=>!isQuest(p)&&p.axes.length>=4);if(!g)return null;const a=g.axes;
   const o={id:g.id,yaw:dz(a[0]||0),thr:-dz(a[1]||0),roll:dz(a[2]||0),pitch:-dz(a[3]||0)};
   let pm=null;try{pm=(JSON.parse(ls('dePadMap','{}'))||{})[g.id]}catch(e){}
   if(pm){const A=k=>{const m=pm[k];if(!m)return null;const v=((a[m[0]]||0)-(m[2]||0))*m[1];return Math.abs(v)<.06?0:clamp(v)};for(const[k,f]of[['lx','yaw'],['ly','thr'],['rx','roll'],['ry','pitch']]){const v=A(k);if(v!==null)o[f]=v}}
   return o}
-function padList(){const ps=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(p=>p&&p.connected);if(!ps.length)return null;
+function padList(){const ps=gps();if(!ps.length)return null;
   return ps.map(p=>`${p.id.slice(0,60)}<br>`+p.axes.slice(0,8).map((v,i)=>`<span class="ax" title="axis ${i}"><i style="left:${(v+1)*50}%"></i></span>`).join('')).join('<br>')}
 setInterval(()=>{if($('set').hidden)return;const h=padList();if(h)$('pads').innerHTML=h},120);
 
@@ -167,7 +171,7 @@ const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')retur
 const K=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);
 /* the Quest's own controllers (inside VR they are not in navigator.getGamepads) */
 let lastBtn={};
-function xrPads(){const s=renderer.xr.getSession();const o={l:null,r:null};if(!s)return o;for(const src of s.inputSources){if(src.gamepad&&(src.handedness==='left'||src.handedness==='right'))o[src.handedness[0]]=src.gamepad}return o}
+function xrPads(){const s=renderer.xr.getSession();if(!s)return questFlat();const o={l:null,r:null};for(const src of s.inputSources){if(src.gamepad&&(src.handedness==='left'||src.handedness==='right'))o[src.handedness[0]]=src.gamepad}return o}
 const press=(g,i,k)=>{const p=!!(g&&g.buttons[i]&&g.buttons[i].pressed),was=lastBtn[k];lastBtn[k]=p;return p&&!was};
 
 $('open').addEventListener('click',()=>{$('set').hidden=false;$('open').hidden=true;$('go').textContent=navigator.xr?'Enter VR':'Fly (flat)'});
@@ -175,20 +179,20 @@ async function enterVR(){if(!navigator.xr||!(await navigator.xr.isSessionSupport
   try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});renderer.xr.setFramebufferScaleFactor(1);await renderer.xr.setSession(s);
     $('set').hidden=true;s.addEventListener('end',()=>{$('set').hidden=false;$('open').hidden=true;tilesCam(fcam,innerWidth,innerHeight)})}catch(e){msg('The headset would not start VR: '+e.message,5000)}}
 window._vr={get pos(){return pos},get q(){return q},enterVR};
-$('set').hidden=true;$('open').hidden=false;
-msg(navigator.xr?'Loading the world… then press Settings and Enter VR':'Loading the world…',4000);
+$('set').hidden=true;$('open').hidden=false;msg('Loading the world…',3000);
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;$('set').hidden=false;$('open').hidden=true;$('go').textContent='Enter VR';msg('Press Enter VR, then fly with the Quest controllers or your radio',5000)}).catch(()=>{});
 
 const clock=new THREE.Timer(),TILT=new THREE.Quaternion(),X=new V(1,0,0);let hudT=0,last='';
 function frame(){
   clock.update();const dt=Math.min(clock.getDelta(),.04);crashT=Math.max(0,crashT-dt);hudMsgT-=dt;
   const xr=renderer.xr.isPresenting,R=radio(),P=xrPads();
   let pitch=K('KeyW','KeyS'),roll=K('KeyD','KeyA'),yIn=K('KeyE','KeyQ'),thr=K('KeyR','KeyF');
-  const grip=P.l&&((P.l.buttons[1]&&P.l.buttons[1].pressed)||(P.r&&P.r.buttons[1]&&P.r.buttons[1].pressed));
+  const bp=(g,i)=>!!(g&&g.buttons[i]&&g.buttons[i].pressed),grip=xr&&(bp(P.l,1)||bp(P.r,1));   // button numbers below are WebXR's (outside VR the Quest numbers them differently)
   if(R){pitch+=R.pitch;roll+=R.roll;yIn+=R.yaw;thr+=R.thr}
-  else if(!grip){if(P.l){yIn+=dz(P.l.axes[2]||0);thr+=-dz(P.l.axes[3]||0)}if(P.r){roll+=dz(P.r.axes[2]||0);pitch+=-dz(P.r.axes[3]||0)}}
+  if(!grip){if(P.l){yIn+=dz(P.l.axes[2]||0);thr+=-dz(P.l.axes[3]||0)}if(P.r){roll+=dz(P.r.axes[2]||0);pitch+=-dz(P.r.axes[3]||0)}}
   if(grip&&P.r){const cy=-dz(P.r.axes[3]||0),cx=dz(P.r.axes[2]||0);if(cy||cx){S.ca=Math.round(clamp(S.ca+cy*30*dt,0,60)*10)/10;S.fl=Math.round(clamp(S.fl+cx*40*dt,40,150)*10)/10;hudMsg=`CAMERA ${Math.round(S.ca)}° UP · FOCAL ${Math.round(S.fl)}° (${mmOf(S.fl).toFixed(0)} mm)`;hudMsgT=1.5;lset('deVrCam',Math.round(S.ca));lset('deVrFov',Math.round(S.fl))}}
-  if(press(P.r,4,'a')||press(P.l,4,'x')){reset();msg('Back to the start point',1500)}
-  if(press(P.r,5,'b')||press(P.l,5,'y')){S.mode=S.mode==='3d'?'scr':'3d';lset('deVrMode',S.mode);msg(S.mode==='3d'?'3D in the drone':'Big screen',1500)}
+  if(xr&&(press(P.r,4,'a')||press(P.l,4,'x'))){reset();msg('Back to the start point',1500)}
+  if(xr&&(press(P.r,5,'b')||press(P.l,5,'y'))){S.mode=S.mode==='3d'?'scr':'3d';lset('deVrMode',S.mode);msg(S.mode==='3d'?'3D in the drone':'Big screen',1500)}
   pitch=clamp(pitch);roll=clamp(roll);yIn=clamp(yIn);thr=clamp(thr);
   if(spawning){vel.set(0,0,0);if(loaded&&(++spawnN%10===0)){const h=hit(tv.set(0,12000,0),DOWN,30000);if(h){groundY=h.point.y;pos.set(0,groundY+.5,0);home.copy(pos);safe.copy(pos);spawning=false;settle=8;msg('On the ground · throttle up to take off',3000)}}}
   else acroStep(dt,pitch,roll,thr,yIn);
@@ -210,7 +214,7 @@ function frame(){
   const agl=groundY===null?0:pos.y-groundY;
   /* readouts */
   hudT-=dt;if(hudT<=0){hudT=.1;const s=Math.floor(air),line1=spawning?(failed?'NO MAP: check the Google key':'LOADING THE WORLD…'):`ACRO   ALT ${Math.round(agl)} m   SPD ${sp.toFixed(1)} m/s   ${landed?'LANDED':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}`;
-    const line2=hudMsgT>0&&hudMsg?hudMsg:`THR ${Math.round((thr+1)*50)}%   CAMERA ${Math.round(S.ca)}° UP   ${S.mode==='scr'||!xr?'FOCAL '+Math.round(S.fl)+'°':'3D'}   ${R?'RADIO':xr&&(P.l||P.r)?'QUEST STICKS':'NO CONTROLLER'}`;
+    const line2=hudMsgT>0&&hudMsg?hudMsg:`THR ${Math.round((thr+1)*50)}%   CAMERA ${Math.round(S.ca)}° UP   ${S.mode==='scr'||!xr?'FOCAL '+Math.round(S.fl)+'°':'3D'}   ${R&&(P.l||P.r)?'RADIO + QUEST':R?'RADIO':P.l||P.r?'QUEST CONTROLLERS':'NO CONTROLLER'}`;
     const txt=line1+'|'+line2;if(txt!==last){last=txt;HG.clearRect(0,0,1024,192);HG.fillStyle='rgba(10,10,12,.6)';HG.fillRect(0,0,1024,192);HG.fillStyle='#fff';HG.font='600 44px Consolas,monospace';HG.textAlign='center';HG.textBaseline='middle';HG.fillText(line1,512,62);HG.fillStyle='#ffb08f';HG.font='600 36px Consolas,monospace';HG.fillText(line2,512,134);HT.needsUpdate=true}
     $('osd').textContent=line1+'\n'+line2}
   /* draw */
