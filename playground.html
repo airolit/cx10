@@ -290,7 +290,7 @@ addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.pan'))retur
 {let id=null,lx=0,ly=0;const v=$('view'),tp=new Map();let pd=0,pz=1;   // drag the big picture to point the camera, two fingers zoom
   const pdist=()=>{const a=[...tp.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
   v.addEventListener('pointerdown',e=>{tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){id=null;pd=pdist();pz=zoom;return}id=e.pointerId;lx=e.clientX;ly=e.clientY;v.setPointerCapture(e.pointerId)});
-  v.addEventListener('pointermove',e=>{if(tp.has(e.pointerId))tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){if(pd>0)setZoom(pz*pdist()/pd);return}if(e.pointerId!==id)return;const k=(dcam.fov*D2R)/innerHeight;gPan+=(e.clientX-lx)*k;gTilt=clamp(gTilt+(e.clientY-ly)*k,-90*D2R,20*D2R);lx=e.clientX;ly=e.clientY});
+  v.addEventListener('pointermove',e=>{if(tp.has(e.pointerId))tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){if(pd>0)setZoom(pz*pdist()/pd);return}if(e.pointerId!==id)return;const k=(dcam.fov*D2R)/innerHeight;gPan-=(e.clientX-lx)*k;gTilt=clamp(gTilt+(e.clientY-ly)*k,-90*D2R,20*D2R);lx=e.clientX;ly=e.clientY});
   const up=e=>{tp.delete(e.pointerId);if(e.pointerId===id)id=null};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up)}
 
 let acro=false,altm=false,deBig=true;try{acro=localStorage.getItem('dePlayAcro')==='1'}catch(e){}

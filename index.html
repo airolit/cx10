@@ -354,7 +354,8 @@ async function open(o = {}) {
   const TOUCHDEV = (matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
   const touch = CAM || (!HOST && TOUCHDEV); if (touch) root.classList.add('touch', 'qgc'); else if (FREE) root.classList.add('touch', 'qgc', 'gspc'); if (FREE) root.classList.add('free');
   // phones show the map in the small window (paired or alone); only the computer has the outside view
-  const SOLOP = touch && !NET, DWN = SOLOP || CAM || (GB && !NET), MAPV = false;   // Gothenburg on a computer too: the second view is the down (drop) camera
+  const SOLOP = touch && !NET, DWN = SOLOP || CAM || (GB && !NET);
+  let MAPV = false;   // Cameron 16 Dec 22:27: tapping the radar opens the map full screen with the DragonEye in the second screen; tapping that goes back   // Gothenburg on a computer too: the second view is the down (drop) camera
   let alive = true, raf = 0; const off = [];
   const on = (t, e, f, opt) => { t.addEventListener(e, f, opt); off.push(() => t.removeEventListener(e, f, opt)); };
   const close = () => {
@@ -1394,7 +1395,9 @@ async function open(o = {}) {
     pinch.delete(e.pointerId); if (pinch.size < 2) pinch.d = 0;
     if (drag) clearTimeout(drag.timer); 
     if (drag && drag.id === e.pointerId && !drag.moved && !drag.held) {
-      if (inPip(e.clientX, e.clientY)) { if (!MAPV) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal'; }
+      const rb = radar.style.display !== 'none' && radar.getBoundingClientRect();
+      if (rb && rb.width && e.clientX >= rb.left && e.clientX <= rb.right && e.clientY >= rb.top && e.clientY <= rb.bottom) mapOn();
+      else if (inPip(e.clientX, e.clientY)) { if (!MAPV) st.main = st.main === 'gimbal' ? 'chase' : 'gimbal'; }
       else if (st.main === 'gimbal' && !(DWN && st.phMain === 'down')) { const t = pickAt(e.clientX, e.clientY); if (t) setTrack(t); else if (st.track) msg('Touch and hold to stop tracking'); else if (CAM) msg('Tap a boat, vehicle or person to track it'); }
     }
     drag = null;
@@ -1527,7 +1530,8 @@ async function open(o = {}) {
   const osd = root.querySelector('canvas.dfOsd'), og = osd.getContext('2d'); const t0rec = performance.now();
   // ---- phone: map in the small window ----
   const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + MP + 'color.jpg'; let mapR = 600;
-  on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) st.mapMain = false; });
+  const mapOff = () => { MAPV = false; st.mapMain = false; mapEl.hidden = true; }, mapOn = () => { MAPV = true; st.mapMain = true; };
+  on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) mapOff(); });
   const KC = { boat: '#4fc3f7', vehicle: '#ffd54f', person: '#ffffff' };
   const isContact = tg => tg.kind === 'boat' && !!tg.route, isId = tg => { const v = cmV(tg); return v ? (v === 'h' || v === 'f') : cntOf(tg) > 0; }, ctCol = tg => { const v = cmV(tg); if (v === 'p') return '#ffb74d'; if (v === 'h') return '#ff5252'; if (v === 'f') return '#69f0ae'; return isId(tg) ? (tg.fish ? '#69f0ae' : '#ff5252') : '#ffd54f'; };
   const dcam = new T3.PerspectiveCamera(58, 1, 0.3, 6000);
@@ -1536,7 +1540,7 @@ async function open(o = {}) {
   const downO = document.createElement('canvas'); downO.className = 'dfDownO'; downO.hidden = true; root.appendChild(downO); const dg = downO.getContext('2d');
   const slotEls = ['L', 'R'].map(k => { const el = document.createElement('button'); el.type = 'button'; el.className = 'dfSlot'; el.hidden = true; el.innerHTML = '<span></span>'; root.appendChild(el); on(el, 'click', () => { const key = k === 'L' ? 'slotL' : 'slotR'; const v = st[key]; st[key] = st.pcMain; st.pcMain = v; }); return el; });
   const dwin = document.createElement('button'); dwin.type = 'button'; dwin.className = 'dfSlot'; dwin.hidden = true; dwin.innerHTML = '<span></span>'; root.appendChild(dwin);
-  on(dwin, 'click', e => { e.stopPropagation(); st.phMain = st.phMain === 'down' ? 'gimbal' : 'down'; if (st.track && st.phMain === 'down') setTrack(null); });
+  on(dwin, 'click', e => { e.stopPropagation(); if (MAPV && st.mapMain) { mapOff(); return; } st.phMain = st.phMain === 'down' ? 'gimbal' : 'down'; if (st.track && st.phMain === 'down') setTrack(null); });
   const VN = { dir: 'DIRECTOR', chase: 'DRONE', down: 'DOWN CAMERA', map: 'MAP', gimbal: 'DRAGONEYE', front: 'FRONT CAMERA' };
   const cyclePcView = () => { const order = ['dir', 'chase', 'down', 'gimbal', 'front'], nv = order[(order.indexOf(st.pcMain) + 1) % order.length];
     st.slotL = 'map'; st.slotR = nv === 'down' ? 'chase' : 'down';
@@ -2631,7 +2635,8 @@ async function open(o = {}) {
     else if (MAPV && st.mapMain) { renderView(gcam, ir, px, H - py - ph, pw, ph, Object.assign({}, post, { blur: 0, sunK: 0 })); freezeNow = false; drawOsd(false, now); }
     else { if (DWN) poseDcam(); renderView(mainCam, ir && (mainCam === gcam || mainCam === dcam), 0, 0, W, H, mainCam === gcam ? post : mainCam === dcam ? FISHP : null, true); freezeNow = freeze && mainCam === gcam; drawOsd(mainCam === gcam && !CAM, now); }
     if (!HOST) downO.hidden = true;
-    if (DWN && !st.acro && !clean) { const R2 = vw.pip, other = st.phMain === 'down' ? gcam : dcam, pr = renderer.getPixelRatio(), bx = Math.round(R2[0] * pr), by = Math.round((H - R2[1] - R2[3]) * pr), bw = Math.round(R2[2] * pr), bh = Math.round(R2[3] * pr);
+    if (MAPV && st.mapMain && DWN && !clean) { const R2 = vw.pip; dwin.hidden = false; dwin.style.cssText = `left:${R2[0]}px;top:${R2[1]}px;width:${R2[2]}px;height:${R2[3]}px;z-index:6`; dwin.firstChild.textContent = 'DRAGONEYE · tap to go back'; }
+    else if (DWN && !st.acro && !clean) { const R2 = vw.pip, other = st.phMain === 'down' ? gcam : dcam, pr = renderer.getPixelRatio(), bx = Math.round(R2[0] * pr), by = Math.round((H - R2[1] - R2[3]) * pr), bw = Math.round(R2[2] * pr), bh = Math.round(R2[3] * pr);
       const key = other === gcam ? 1 : 2, fresh = pipC.tex && pipC.tex.image.width === bw && pipC.tex.image.height === bh && pipC.key === key && pipC.ir === ir;
       if (fresh && (pipC.n++ & 1)) { renderer.setViewport(R2[0], H - R2[1] - R2[3], R2[2], R2[3]); renderer.setScissor(R2[0], H - R2[1] - R2[3], R2[2], R2[3]); renderer.setScissorTest(true); renderer.render(pipC.s, pipC.c); }
       else { renderView(other, ir, R2[0], H - R2[1] - R2[3], R2[2], R2[3], other === gcam ? Object.assign({}, post, { blur: 0, soft: 0, sunK: 0 }) : FISHP, false);
@@ -2643,7 +2648,7 @@ async function open(o = {}) {
     if (MAPV || HOST) radar.style.display = 'none'; else { radar.style.display = ''; if (touch) { const W2 = VW(), ds = 72; drawRadar(W2 - 8 - ds, 44, ds); drawAtt(W2 - 14 - ds * 2, 44, ds); } else { const rs = Math.round(Math.min(170, Math.max(120, H * .17))); drawRadar(vw.pip[0], Math.max(150, vw.pip[1] - rs - 12), rs); } }
     pipEl.style.cssText = `left:${vw.pip[0]}px;top:${vw.pip[1]}px;width:${vw.pip[2]}px;height:${vw.pip[3]}px` + (HOST || DWN ? ';display:none' : '');
     pipT.textContent = MAPV ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
-    if (MAPV && !clean) { if (st.mapMain) drawMap([0, 0, W, H], true, SOLOP && !st.acro ? [vw.pip, [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)]] : vw.pip); else drawMap(vw.pip); }
+    if (MAPV && !clean) { if (st.mapMain) drawMap([0, 0, W, H], true, SOLOP && !st.acro && !DWN ? [vw.pip, [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)]] : vw.pip); else drawMap(vw.pip); }
     }
     $('.dfVig').style.display = $('.dfGrain').style.display = GB || (MAPV && st.mapMain) ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
     $('.dfCross').style.display = (HOST ? st.pcMain === 'gimbal' : mainCam === gcam) && !st.acro && !(MAPV && st.mapMain) ? '' : 'none';
