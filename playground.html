@@ -220,7 +220,9 @@ tiles.errorTarget=mobile?20:10;
 Object.assign(tiles.lruCache,mobile?{minSize:3500,maxSize:5500,minBytesSize:.25*2**30,maxBytesSize:.35*2**30}:{minSize:9000,maxSize:13000,minBytesSize:.6*2**30,maxBytesSize:.9*2**30});
 tiles.parseQueue.maxJobs=mobile?4:10;tiles.downloadQueue.maxJobsPerOrigin=mobile?20:40;
 for(const c of[dcam]){tiles.setCamera(c);tiles.setResolutionFromRenderer(c,renderer)}
-scene.add(tiles.group);
+/* Cameron 16 Dec 19:46 'the maps dont line up': the ReorientationPlugin puts north on +Z and east on -X, but the map, compass and
+   waypoints use north = -Z, east = +X (toXZ). Turning the world half a turn makes them agree (checked: a point 2 km north lands at z -2000). */
+const tilesTurn=new THREE.Group();tilesTurn.rotation.y=Math.PI;scene.add(tilesTurn);tilesTurn.add(tiles.group);
 let loaded=false,failed=false;
 for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEventListener(ev,()=>{loaded=true});
 tiles.addEventListener('load-error',async()=>{if(loaded||failed)return;failed=true;const why=await explain();msg('Google refused the map'+(why?': '+why:'')+'. Check the key and that the Map Tiles API is on.',0);
@@ -405,9 +407,17 @@ $('mzIn').addEventListener('click',()=>mapZoom(1));$('mzOut').addEventListener('
 for(const ev of['pointerdown','touchstart','wheel'])$('mapz').addEventListener(ev,e=>e.stopPropagation(),{passive:true});
 function tile(z,x,y){const k=z+'/'+x+'/'+y;let t=MT.get(k);if(t)return t;
   if(MT.size>500)for(const kk of[...MT.keys()].slice(0,150))MT.delete(kk);
-  t=new Image();t.onload=()=>t.ok=1;t.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;MT.set(k,t);return t}
+  t=new Image();t.onload=()=>t.ok=1;
+  t.src=GS.s?`https://tile.googleapis.com/v1/2dtiles/${z}/${x}/${y}?session=${GS.s}&key=${encodeURIComponent(KEY)}`:`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  if(GS.s)t.onerror=()=>{if(++GS.bad>8){GS.s='';MT.clear()}};MT.set(k,t);return t}
+/* Google satellite (Cameron 16 Dec 19:46 'why esri when we have a google key'): Map Tiles API 2D session with the same key as the 3D city;
+   Esri only if Google says no (key without 2D tiles, session refused). Sessions last about two weeks: a new one at every page start. */
+const GS={s:'',bad:0,tried:false};
+function gSession(){if(GS.tried||!KEY)return;GS.tried=true;
+  fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'en-GB',region:'SE'})})
+    .then(r=>r.json()).then(j=>{if(j&&j.session){GS.s=j.session;MT.clear()}}).catch(()=>{})}
 const merc=(la,lo,n)=>{const s=Math.sin(la*D2R);return[(lo+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
-function drawMap(r,big,hdg,agl){const d=Math.min(devicePixelRatio||1,2),w=r.w,h=r.h;
+function drawMap(r,big,hdg,agl){gSession();const d=Math.min(devicePixelRatio||1,2),w=r.w,h=r.h;
   if(MC.width!==Math.round(w*d)||MC.height!==Math.round(h*d)){MC.width=Math.round(w*d);MC.height=Math.round(h*d)}
   const st=MC.style;st.left=r.x+'px';st.top=r.y+'px';st.width=w+'px';st.height=h+'px';
   const g=MG;g.setTransform(d,0,0,d,0,0);g.fillStyle='#1b1f24';g.fillRect(0,0,w,h);
@@ -435,7 +445,7 @@ function drawMap(r,big,hdg,agl){const d=Math.min(devicePixelRatio||1,2),w=r.w,h=
   g.fillStyle='#fff';g.font='700 11px Open Sans,sans-serif';g.textAlign='center';g.textBaseline='top';g.shadowColor='#000';g.shadowBlur=3;if(!big)g.fillText('N ▲',w-22,6);
   if(big){let m=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].find(m=>m/mpp>70)||50000;const bw=m/mpp,bx=w/2-bw/2,by=64;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(bx,by-5);g.lineTo(bx,by);g.lineTo(bx+bw,by);g.lineTo(bx+bw,by-5);g.stroke();
     g.textAlign='center';g.textBaseline='bottom';g.fillText(m>=1000?m/1000+' km':m+' m',bx+bw/2,by-3)}
-  g.font='10px Open Sans,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillStyle='rgba(255,255,255,.85)';g.fillText(big?'Map: Esri, Maxar, Earthstar Geographics':'© Esri',w-4,h-3);g.shadowBlur=0}
+  g.font='10px Open Sans,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillStyle='rgba(255,255,255,.85)';g.fillText(GS.s?(big?'Map data © Google':'© Google'):(big?'Map: Esri, Maxar, Earthstar Geographics':'© Esri'),w-4,h-3);g.shadowBlur=0}
 
 /* ---------- loop ---------- */
 const WIND={x:5*Math.SQRT1_2,z:-5*Math.SQRT1_2};   // 5 m/s from the south-west, as in the game
