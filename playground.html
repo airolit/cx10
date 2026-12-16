@@ -69,7 +69,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
   <span class="ic"><svg width="20" height="20" viewBox="0 0 22 22" fill="#fff"><rect x="8" y="5" width="6" height="12" rx="1" transform="rotate(45 11 11)"/><rect x="1" y="2" width="6" height="4" transform="rotate(45 4 4)"/><rect x="15" y="16" width="6" height="4" transform="rotate(45 18 18)"/><path d="M3 15q0 4 4 4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span id="qgs">30<br>0.6</span></span>
   <span class="ic"><svg width="18" height="16" viewBox="0 0 20 18"><rect x="1" y="7" width="18" height="10" rx="2" fill="#bbb"/><circle cx="6" cy="12" r="2" fill="#1c1c1c"/><circle cx="14" cy="12" r="2" fill="#1c1c1c"/><path d="M10 7V1" stroke="#bbb" stroke-width="1.6"/></svg><svg width="14" height="13" viewBox="0 0 16 14" fill="#fff"><rect x="0" y="10" width="2.5" height="4"/><rect x="4.5" y="7" width="2.5" height="7"/><rect x="9" y="4" width="2.5" height="10"/><rect x="13.5" y="0" width="2.5" height="14"/></svg></span>
   <span class="ic bt"><i class="bi"><u id="qbu"></u></i><b id="qbt">100%</b></span>
-  <button type="button" class="ic" id="hlp" aria-label="Controls">?</button>
+  <button type="button" class="ic" id="hlp" aria-label="Controls">?</button><button type="button" class="ic" id="fsb" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
   <span class="pl" id="qpl">Playground</span>
   <a class="x" href="index.html" aria-label="Back to the game">✕</a>
 </div>
@@ -141,8 +141,14 @@ let msgT=0;const msg=(t,ms=3000)=>{$('msg').textContent=t;clearTimeout(msgT);if(
 $('qpl').textContent=HASH?`Playground · ${HASH.lat.toFixed(4)}, ${HASH.lon.toFixed(4)}`:'Playground · Gothenburg';
 $('hlp').addEventListener('click',()=>{if(mobile)msg('Left stick: climb and turn. Right stick: fly. Drag the picture to point the camera, slider to zoom, tap the small window to swap views.',6000);else $('keys').hidden=!$('keys').hidden});
 
+// full screen: browsers only allow it from a tap or key press, so ask on Take off, on the first tap or key, and with the button
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function goFull(){if(fsOn())return;const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;try{const r=rf&&rf.call(de,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+let fsAsked=false;const firstFs=e=>{if(fsAsked||(e.target&&e.target.closest&&e.target.closest('#gate,#fsb,input')))return;fsAsked=true;goFull()};
+addEventListener('pointerdown',firstFs,true);addEventListener('keydown',firstFs,true);
+$('fsb').addEventListener('click',()=>{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFull()});
 let KEY='';try{KEY=localStorage.getItem('deGoogleKey')||''}catch(e){}
-$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;try{localStorage.setItem('deGoogleKey',KEY)}catch(e){}$('gate').remove();start()});
+$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;fsAsked=true;goFull();try{localStorage.setItem('deGoogleKey',KEY)}catch(e){}$('gate').remove();start()});
 if(KEY){$('gate').remove();start()}
 async function explain(){try{const r=await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(KEY));const j=await r.json();return j&&j.error?j.error.message:''}catch(e){return''}}
 
