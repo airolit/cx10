@@ -350,6 +350,7 @@ async function open(o = {}) {
   { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
     for (let i = 0; i < d.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 140; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
     g.putImageData(d, 0, 0); root.querySelector('.dfGrain').style.backgroundImage = `url(${c.toDataURL()})`; }
+  if (GB) for (const q of ['.dfGrain', '.dfVig']) { const el = root.querySelector(q); if (el) el.style.display = 'none'; }   // Gothenburg (Cameron 16 Dec): no film grain or dark lens corners over the photo city
   const TOUCHDEV = (matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
   const touch = CAM || (!HOST && TOUCHDEV); if (touch) root.classList.add('touch', 'qgc'); else if (FREE) root.classList.add('touch', 'qgc', 'gspc'); if (FREE) root.classList.add('free');
   // phones show the map in the small window (paired or alone); only the computer has the outside view
@@ -1028,8 +1029,11 @@ async function open(o = {}) {
     const okAt = (x, z) => { const h = heightAt(x, z); if (h < 1.5 || h > 30) return false; if (Math.abs(heightAt(x + 4, z) - h) + Math.abs(heightAt(x, z + 4) - h) > 2.2) return false;
       for (let a = -1; a <= 1; a++) for (let b2 = -1; b2 <= 1; b2++) if (treeNear.has((Math.round(x / 14) + a) + ',' + (Math.round(z / 14) + b2))) return false;
       for (const bd of mp.buildings) if (Math.hypot(bd[0] - x, bd[1] - z) < 35) return false; return true; };
-    for (let n = 0; n < 4000 && enemies.length < 4; n++) { const a = rnd() * Math.PI * 2, r = 280 + rnd() * 700, x = mp.start[0] + Math.cos(a) * r, z = mp.start[1] + Math.sin(a) * r;
-      if (!okAt(x, z) || enemies.some(e => Math.hypot(e.x - x, e.z - z) < 250)) continue;
+    // Gothenburg has no house list (the buildings are in Google's 3D city), so random spots put trucks inside houses where nobody could see them:
+    // there they stand on the open squares the map knows (parks 0-5 and 14-23; 6-13 have the walking people), nearest first
+    const GBP = GB && mp.parks ? [...mp.parks.slice(0, 6), ...mp.parks.slice(14)].sort((p, q) => Math.hypot(p[0] - mp.start[0], p[1] - mp.start[1]) - Math.hypot(q[0] - mp.start[0], q[1] - mp.start[1])) : null;
+    for (let n = 0; n < 4000 && enemies.length < 4; n++) { const pk = GBP ? GBP[n] : null; if (GBP && !pk) break; const a = rnd() * Math.PI * 2, r = 280 + rnd() * 700, x = pk ? pk[0] : mp.start[0] + Math.cos(a) * r, z = pk ? pk[1] : mp.start[1] + Math.sin(a) * r;
+      if ((!pk && !okAt(x, z)) || enemies.some(e => Math.hypot(e.x - x, e.z - z) < 250)) continue;
       const g = new T3.Group(); const ol = '#4b5132', ol2 = '#3d422a';
       part(new T3.BoxGeometry(2.4, 1.1, 6.2), ol, .55, [0, 1.15, 0], g); part(new T3.BoxGeometry(2.3, 1.2, 1.9), ol2, .6, [0, 2.1, -2.1], g); part(new T3.BoxGeometry(2.35, 1.5, 3.8), '#5a5a3c', .4, [0, 2.4, 1], g);
       part(new T3.BoxGeometry(2.2, .5, .9), '#1c2018', .5, [0, 2.3, -3.05], g);
@@ -1507,7 +1511,7 @@ async function open(o = {}) {
     const p = post || {};
     if (!(ir && p.freeze)) { renderer.setScissorTest(false); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); }
     quad.material = ir ? postIR : postEO; PU.t.value = rt.texture; PU.uRes.value.set(rt.width, rt.height);
-    PU.uBlur.value = Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = p.shim || 0; PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uSat.value = p.sat || 1; PU.uLift.value = p.lift || 0; PU.uCrop.value = p.crop || 1; PU.uFish.value = p.fish ? FISH_H : 0; PU.uFishT.value = Math.tan(FISH_S); PU.uHQ.value = HQ && big && !ir ? 1 : 0; PU.uNoise.value = ir ? .085 : (p.noise || 0); PU.uBreath.value = p.breath || 1; if (p.mb) PU.uMB.value.copy(p.mb); else PU.uMB.value.set(0, 0);
+    PU.uBlur.value = GB ? 0 : Math.max(p.blur || 0, p.soft || 0); PU.uShim.value = GB ? 0 : p.shim || 0;   /* Gothenburg (Cameron 16 Dec): none of Sandhamn's camera realism - no grain, shimmer, softness, breathing or motion blur */ PU.uSunK.value = ir ? 0 : (p.sunK || 0); if (p.sunUV) PU.uSunUV.value.copy(p.sunUV); PU.uExpo.value = p.expo || 1; PU.uSat.value = p.sat || 1; PU.uLift.value = p.lift || 0; PU.uCrop.value = p.crop || 1; PU.uFish.value = p.fish ? FISH_H : 0; PU.uFishT.value = Math.tan(FISH_S); PU.uHQ.value = HQ && big && !ir ? 1 : 0; PU.uNoise.value = GB ? 0 : ir ? .085 : (p.noise || 0); PU.uBreath.value = GB ? 1 : p.breath || 1; if (p.mb && !GB) PU.uMB.value.copy(p.mb); else PU.uMB.value.set(0, 0);
     renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(quadS, quadC);
     if (post && post.fov) { cam.fov = 50 / st.zoom; cam.updateProjectionMatrix(); } if (shk) { cam.quaternion.copy(shk); cam.updateMatrixWorld(); };
   };
@@ -2281,7 +2285,7 @@ async function open(o = {}) {
     while (TB.length < lv) { const b = shuf([0, 1, 2]); if (b[0] === TB[TB.length - 1]) b.push(b.shift()); TB.push(...b); } return TB[lv - 1]; };
   const startLevel = lv => { if (FREE) return; const lvTm = timeOf(lv);
     if ((HOST || SOLOP) && enemies.length && lv % 2 === 0) { const ei = (lv / 2 - 1) % enemies.length, e = enemies[ei]; reviveEnemy(e); const stm = lvTm; setTime(stm);
-      ms = { p: 'run', kind: 'strike', lv, ti: -1, ei, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: `Level ${lv}. Enemy vehicle spotted. It is marked on the map. ${HOST ? 'Switch the computer to the down camera' : 'Tap the down camera window'} and drop on it.` + (stm === 1 ? ' It is dark. Use thermal to find it.' : '') };
+      ms = { p: 'run', kind: 'strike', lv, ti: -1, ei, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: `Level ${lv}. ${GB ? 'Enemy truck spotted: an olive green army truck, standing still. It is marked on the map with a red cross.' : 'Enemy vehicle spotted. It is marked on the map.'} ${HOST ? 'Switch the computer to the down camera' : 'Tap the down camera window'} and drop on it.` + (stm === 1 ? ' It is dark. Use thermal to find it.' : '') };
       speak(ms.s); return; }
     const pl = HOST || (SOLOP && enemies.length) ? Math.ceil(lv / 2) : lv;
     const L = LV[PERM[(pl - 1) % LV.length]], loop = Math.floor((pl - 1) / LV.length);
@@ -2412,7 +2416,7 @@ async function open(o = {}) {
   on(window, 'keydown', e => { if (!introOn) { if (skKey && e.key === skKey) { e.stopImmediatePropagation(); e.preventDefault(); } return; } e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat && (e.key === 'Escape' || e.key === ' ')) { skKey = e.key; skGo(); } }, true);
   on(window, 'keyup', e => { if (e.key === skKey) { skKey = ''; if (introOn) skStop(); e.stopImmediatePropagation(); } }, true);
   on(root, 'click', e => { if (introOn) { e.stopPropagation(); e.preventDefault(); } }, true);
-  root._setTime = setTime; root._lv = startLevel; root._enemy = () => { const e = enemies.find(q => !q.dead && eShow(q)) || enemies[0]; return e ? { x: e.x, z: e.z, y0: heightAt(e.x, e.z), shown: eShow(e) } : null; };
+  root._setTime = setTime; root._lv = startLevel; root._bombs = () => bombs.map(b2 => b2.m.position.toArray().map(v => Math.round(v * 10) / 10)); root._ens = () => enemies.map(e => [Math.round(e.x), Math.round(e.z), +e.g.position.y.toFixed(1), e.dead]); root._enemy = () => { const e = enemies.find(q => !q.dead && eShow(q)) || enemies[0]; return e ? { x: e.x, z: e.z, y0: heightAt(e.x, e.z), shown: eShow(e) } : null; };
   root._enemies = enemies; root._ms = () => ms;
   let dtNow = 0;
   // ---- Gothenburg: keep the 3D city loaded for every camera, learn its heights with downward rays, keep Google's credit on screen ----
@@ -2640,9 +2644,9 @@ async function open(o = {}) {
     pipT.textContent = MAPV ? (st.mapMain ? 'DRAGONEYE · tap to swap' : 'MAP · tap to swap') : st.main === 'gimbal' ? 'DRONE · tap to swap' : 'DRAGONEYE · tap to swap';
     if (MAPV && !clean) { if (st.mapMain) drawMap([0, 0, W, H], true, SOLOP && !st.acro ? [vw.pip, [vw.pip[0], vw.pip[1] + vw.pip[3] + 6, Math.round(vw.pip[2] * .78), Math.round(vw.pip[3] * .78)]] : vw.pip); else drawMap(vw.pip); }
     }
-    $('.dfVig').style.display = $('.dfGrain').style.display = MAPV && st.mapMain ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
+    $('.dfVig').style.display = $('.dfGrain').style.display = GB || (MAPV && st.mapMain) ? 'none' : ''; root.classList.toggle('dfGim', mainCam === gcam);
     $('.dfCross').style.display = (HOST ? st.pcMain === 'gimbal' : mainCam === gcam) && !st.acro && !(MAPV && st.mapMain) ? '' : 'none';
-    { const gr = $('.dfGrain'); const eoMain = !(ir && st.main === 'gimbal'); gr.style.display = eoMain ? '' : 'none'; if (eoMain) gr.style.backgroundPosition = `${(Math.random() * 256) | 0}px ${(Math.random() * 256) | 0}px`; }
+    { const gr = $('.dfGrain'); const eoMain = !GB && !(ir && st.main === 'gimbal'); gr.style.display = eoMain ? '' : 'none'; if (eoMain) gr.style.backgroundPosition = `${(Math.random() * 256) | 0}px ${(Math.random() * 256) | 0}px`; }
     // track box
     if (st.track && mainCam === gcam && !st.acro && !(MAPV && st.mapMain)) {
       const b = st.track.box, g2 = st.track.g; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
