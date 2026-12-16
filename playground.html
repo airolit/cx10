@@ -1,6 +1,376 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Playground · Gothenburg · Fly the DragonEye</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0; url=index.html#play">
-<script>location.replace('index.html#play');</script></head>
-<body style="background:#0d0d0e;color:#f2efe9;font:16px system-ui,sans-serif;padding:24px">The Playground is now part of the game: <a href="index.html#play" style="color:#ff8a65">open it here</a>.</body></html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Playground · Fly the DragonEye</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 Poppins,system-ui,sans-serif;color:#f2efe9;touch-action:none;-webkit-user-select:none;user-select:none}
+#view,#view canvas{position:fixed;inset:0;display:block}
+/* ground-station look: the same top bar, side bar, dials and telemetry as Fly the DragonEye */
+#qt{position:fixed;z-index:6;left:0;right:0;top:0;height:38px;background:rgba(28,28,28,.55);display:flex;align-items:center;gap:13px;padding-right:6px;color:#fff;font:400 12px 'Open Sans',Poppins,system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;padding-top:env(safe-area-inset-top)}
+#qt .st{display:flex;align-items:center;gap:9px;height:100%;padding:0 16px 0 5px;background:linear-gradient(90deg,var(--qs,#2f7a3a) 0,var(--qs,#2f7a3a) 55%,transparent 100%)}
+#qt.w30{--qs:#9a6a14}#qt.w10{--qs:#a3281b}
+#qt .lg{width:28px;height:28px;border-radius:6px;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAA4ADgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDlIil5ajzY/wADThEqcDA+goXCBQOMU8dK+KlK5+n4bD+yiubWVkm+rsN+tGec+ld38LPA6eOPGi2FwWW1Rd0rL6Yr3DVf2dPDEWi3ctlNMZ1jJjz/AHsfWuqjgqlaHPHY58VmuHw1RUqj1PlTIzTHhjkUq6Bh71avLV7LUJbWVSHjYqQfaoq5Hoei4xnGzV0znNRsfssgZOY2/wDHaK2b+ETWbofT8qK76Fe8fePzHiDIPZYrmwy92WtuzLWAaYPQdafVzRtOl1XXrSwhBLyyBeK4Iq7sfp0pKKuz6e/Zw8MfYPB03iCaPEl221M/3QSK9Y0vxBp+s6rf6fauDJZyBJB9Rmq1nbR+FPh5FDbxDFnbZ2KOrAf1NeI/BbUdfHxf1E6jYXUUGo7pN0iEAEZIr6eEvq6p0ktz8/qQeNdbEt7bf16Hnnxw8NHQPijcuke2C5/ep+PWvN6+r/2i/Co1XwPHrsKZnsW+bA5KnH8q+TiSvWvDx9H2dZrufW5NifrGFi+q0Y2cf6LJ/umiif8A49JP900VFHZnLnHxx9B5bFeu/s+eGf7Z+In9pSpugsV3nPTJ4rx6N1kjVwa9P+HPxaf4f6RPa2mlJO8zbnkZsE9cdvejCuEaqdTZHfj/AGlbDNYfVyX4M98+Oni6fw34CCWUnl3Fy4VSvUAYNeXeAPj9dafcQ2Hia2W4jZgPtKgBl+uBzXBfEb4mX3xAureSe3FvHAMLGpyCa4XODn0rqxGPk63PTeh5+CyamsL7LER95/gfoDqtrZ+KvBU8CkSQXcOUPrmvg7W9Pl0rxBdafMhVopCuDXrHhj9oLU/D/hi10g6YlwLddodm6j8q818Y+I08V+LLjWhai2abDMinIzTx+Ip14xcdycmwWIwdScZr3Xsc7Kf9FkHsaKr6nOIbJsH5jwKK5aEW1dHBxDmdHD1405vWxDFM0DYAzH6DtVuK5idchgPrRRVVqcfiPA4ZzzFK2Gk04ra+6JBLH/z0X86Xzos4MifnRRWHIj7n69U7IQzwj/lon51Xl1G2iz8wY/3RRRVwpJuzPNzTOa+GoOdNK/p/wTDvLp7qYM/QfdWiiivSjFRVkflmIxNTE1HVqu8mf//Z) center/cover;flex:none}
+#qt .fs{color:#9be39f;font-size:12px}#qt.w30 .fs{color:#ffd27a}#qt.w10 .fs{color:#ffb3a8}
+#qt .md{display:flex;align-items:center;gap:4px;font-size:16px}#qt .md b{font-weight:400}
+#qt .ic{display:flex;align-items:center;gap:4px;font-size:10.5px;line-height:1.05;flex:none}#qt svg{display:block}
+#qt button.ic{background:none;border:0;color:#fff;padding:0;cursor:pointer;font:700 15px 'Open Sans',sans-serif;width:30px;height:32px;justify-content:center}
+#qt .bt{font-size:14px}#qt .bi{position:relative;width:11px;height:20px;border:1.5px solid #fff;border-radius:2px}#qt .bi:before{content:'';position:absolute;left:2px;right:2px;top:-4px;height:2px;background:#fff}#qt .bi u{position:absolute;left:1px;right:1px;bottom:1px;max-height:calc(100% - 2px);background:#fff}
+#qt .pl{margin-left:auto;font-size:12px;color:#ddd;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#qt a.x{color:#fff;text-decoration:none;font-size:22px;width:32px;height:32px;display:grid;place-items:center;flex:none}
+#bar{position:fixed;z-index:5;left:calc(env(safe-area-inset-left) + 5px);top:calc(env(safe-area-inset-top) + 44px);bottom:6px;width:52px;display:flex;flex-direction:column;padding:4px 0;background:rgba(28,28,28,.55);border-radius:4px;overflow-y:auto;scrollbar-width:none}
+#bar:before{content:'Fly';display:block;text-align:center;font:400 9px 'Open Sans',sans-serif;color:#ddd;padding:1px 0 2px}
+#bar button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:50px;padding:0;margin:0;background:none;border:0;color:#eee;font:400 9px 'Open Sans',sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#bar button:hover{background:rgba(255,255,255,.06)}
+#bar button svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bar button[aria-pressed=true]{background:rgba(214,84,44,.25);box-shadow:inset 2px 0 #d6542c;color:#ffb08f}#bar button[aria-pressed=true] svg{stroke:#ffb08f}
+#bar button:focus-visible,#qt button:focus-visible,.pan button:focus-visible,.pan input:focus-visible{outline:2px solid #ffb08f}
+canvas.dial{position:fixed;z-index:4;pointer-events:none;top:calc(env(safe-area-inset-top) + 46px);width:84px;height:84px}
+#att{right:calc(env(safe-area-inset-right) + 104px)}#cmp{right:calc(env(safe-area-inset-right) + 10px)}
+#tel{position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);background:rgba(20,20,20,.55);border-radius:4px;padding:3px 10px;display:grid;grid-template-columns:repeat(3,auto);column-gap:14px;font:400 13px/1.3 'Open Sans',sans-serif;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}#tel b{font-weight:400}
+#osd{position:fixed;z-index:4;right:calc(env(safe-area-inset-right) + 60px);top:calc(env(safe-area-inset-top) + 138px);font:600 11px/1.5 ui-monospace,Consolas,monospace;color:#fff;text-align:right;text-shadow:0 1px 2px #000;pointer-events:none;white-space:pre}
+#xh{position:fixed;left:50%;top:50%;width:150px;height:150px;margin:-75px;pointer-events:none;z-index:3}
+#xh:before,#xh:after{content:'';position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px rgba(0,0,0,.6)}
+#xh:before{left:0;right:0;top:50%;height:2px;margin-top:-1px;-webkit-mask:linear-gradient(90deg,#000 0 30%,transparent 30% 46%,#000 46% 54%,transparent 54% 70%,#000 70%);mask:linear-gradient(90deg,#000 0 30%,transparent 30% 46%,#000 46% 54%,transparent 54% 70%,#000 70%)}
+#xh:after{top:0;bottom:0;left:50%;width:2px;margin-left:-1px;-webkit-mask:linear-gradient(#000 0 30%,transparent 30% 70%,#000 70%);mask:linear-gradient(#000 0 30%,transparent 30% 70%,#000 70%)}
+#pip{position:fixed;z-index:4;border:1px solid rgba(255,255,255,.5);cursor:pointer;background:transparent}
+#pip span{position:absolute;left:4px;top:2px;font:600 9px ui-monospace,Consolas,monospace;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.04em}
+#zm{position:fixed;z-index:4;right:calc(env(safe-area-inset-right) + 20px);top:170px;bottom:170px;width:30px;touch-action:none;cursor:pointer}
+#zm:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:rgba(255,255,255,.35)}
+#zm i{position:absolute;left:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#c14829;border:2px solid #fff}
+#zm b{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:600 12px 'Open Sans',sans-serif;text-shadow:0 1px 2px #000}
+.stick{position:fixed;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 22px);width:140px;height:140px;display:none;touch-action:none}
+.stick:before{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(40,40,40,.25);pointer-events:none}
+.stick i{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#9a9a9a;box-shadow:0 0 0 2px rgba(255,255,255,.25);pointer-events:none}
+#sl{left:calc(env(safe-area-inset-left) + 64px)}#sr{right:calc(env(safe-area-inset-right) + 22px)}
+#keys{position:fixed;z-index:4;left:64px;right:0;bottom:54px;margin:0;text-align:center;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}
+#credit{position:fixed;z-index:4;left:calc(env(safe-area-inset-left) + 64px);bottom:calc(env(safe-area-inset-bottom) + 4px);font:11px 'Open Sans',sans-serif;text-shadow:0 1px 2px #000;pointer-events:none;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#credit b{font-size:13px}
+@media (pointer:coarse){#zm{top:150px;bottom:120px}.stick{display:block}#keys{display:none}#credit{left:50%;transform:translateX(-50%);bottom:52px;max-width:60vw}}
+body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys{display:none}
+.pan{position:fixed;z-index:7;left:calc(env(safe-area-inset-left) + 64px);top:calc(env(safe-area-inset-top) + 46px);width:min(330px,80vw);background:rgba(20,20,20,.85);padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-family:'Open Sans',sans-serif}
+.pan label{font-weight:700}.pan p{margin:0;font-size:13px;opacity:.85}
+.pan input{width:100%;font:16px 'Open Sans',sans-serif;padding:10px;border:1px solid rgba(255,255,255,.3);background:#0d0d0e;color:#fff;min-height:44px;-webkit-user-select:text;user-select:text}
+.pan .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pan button,#gate button,#gate a{font:600 14px 'Open Sans',sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pan button.go,#gate button{background:#c14829;border-color:#c14829}
+#msg{position:fixed;z-index:6;left:50%;top:30%;transform:translate(-50%,-50%);background:rgba(20,20,20,.8);padding:10px 16px;font:600 13px 'Open Sans',sans-serif;text-align:center;max-width:80vw;pointer-events:none}
+#msg:empty{display:none}
+#gate{position:fixed;inset:0;display:grid;place-items:center;background:#0d0d0e url(assets/fly-bg-poster.jpg) center/cover;z-index:9;padding:20px}
+#gate form{max-width:460px;width:100%;display:grid;gap:12px;background:rgba(13,13,14,.78);padding:24px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#gate img{height:26px;justify-self:start}#gate h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}#gate h1 em{font-style:normal;color:#ff8a65}#gate p{margin:0;opacity:.85}
+#gate input{font:16px Poppins,system-ui,sans-serif;padding:12px;border:1px solid rgba(255,255,255,.3);background:#0d0d0e;color:#fff;min-height:44px;-webkit-user-select:text;user-select:text}
+</style></head><body>
+<div id="view"></div>
+<div id="xh"></div>
+<div id="qt">
+  <div class="st"><i class="lg"></i><span class="fs" id="qfs">Flying</span><span class="md"><svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#fff" stroke-width="1.4"><path d="M1 11V3M4 11V1M7 11V5M10 11V2M13 11V6"/></svg><b id="qmd">Position</b></span></div>
+  <span class="ic"><svg width="20" height="20" viewBox="0 0 22 22" fill="#fff"><rect x="8" y="5" width="6" height="12" rx="1" transform="rotate(45 11 11)"/><rect x="1" y="2" width="6" height="4" transform="rotate(45 4 4)"/><rect x="15" y="16" width="6" height="4" transform="rotate(45 18 18)"/><path d="M3 15q0 4 4 4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span id="qgs">30<br>0.6</span></span>
+  <span class="ic"><svg width="18" height="16" viewBox="0 0 20 18"><rect x="1" y="7" width="18" height="10" rx="2" fill="#bbb"/><circle cx="6" cy="12" r="2" fill="#1c1c1c"/><circle cx="14" cy="12" r="2" fill="#1c1c1c"/><path d="M10 7V1" stroke="#bbb" stroke-width="1.6"/></svg><svg width="14" height="13" viewBox="0 0 16 14" fill="#fff"><rect x="0" y="10" width="2.5" height="4"/><rect x="4.5" y="7" width="2.5" height="7"/><rect x="9" y="4" width="2.5" height="10"/><rect x="13.5" y="0" width="2.5" height="14"/></svg></span>
+  <span class="ic bt"><i class="bi"><u id="qbu"></u></i><b id="qbt">100%</b></span>
+  <button type="button" class="ic" id="hlp" aria-label="Controls">?</button>
+  <span class="pl" id="qpl">Playground</span>
+  <a class="x" href="index.html" aria-label="Back to the game">✕</a>
+</div>
+<nav id="bar" aria-label="Flight">
+  <button type="button" id="bPos" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M6 2l-3 3h6zM6 18l-3-3h6zM6 5v10"/><path d="M11 17h7M11 12h5M11 7h7M11 3h3"/></svg>Position</button>
+  <button type="button" id="bAcro" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M4 14a6 6 0 1 1 3 3"/><path d="M2 11l2 3 3-2"/><path d="M10 7v3l2 2"/></svg>Acro</button>
+  <button type="button" id="bView" aria-pressed="false"><svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="1.5"/><rect x="4" y="10" width="6" height="4"/></svg>Swap view</button>
+  <button type="button" id="bHud" aria-pressed="false"><svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="1.5"/><path d="M5 8h4M5 12h7M14 8v4"/></svg>HUD</button>
+  <button type="button" id="bCtr" aria-pressed="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="1.3" fill="#fff"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4"/></svg>Recentre</button>
+  <button type="button" id="bPlc" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M10 18s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></svg>Place</button>
+  <button type="button" id="bRst"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5"/><path d="M3 3v4h4"/></svg>Reset</button>
+</nav>
+<canvas class="dial" id="att"></canvas><canvas class="dial" id="cmp"></canvas>
+<div id="osd"></div>
+<div id="pip"><span id="pipT">CX10 · tap to swap</span></div>
+<div id="zm" aria-label="Zoom"><b id="zmT">1×</b><i></i></div>
+<div id="tel"><span>↑ <b>0</b> m</span><span>↕ <b>0.0</b> m/s</span><span>⏱ <b>00:00:00</b></span><span>⇡ <b>0</b>°</span><span>→ <b>0.0</b> m/s</span><span>⌂ <b>0</b> m</span></div>
+<div class="stick" id="sl"><i></i></div>
+<div class="stick" id="sr"><i></i></div>
+<p id="keys" hidden>W S A D fly · Q E turn · R / Space climb · F descend · arrows or drag point the camera · wheel or + − zoom · V swap view · M acro · B boost · gamepad works</p>
+<div id="credit"></div>
+<div id="msg"></div>
+<div id="plcp" class="pan" hidden>
+  <label for="ll">Fly somewhere else</label>
+  <p>Paste coordinates (in Google Maps, long-press a spot and copy the numbers) or a Google Maps link. Anywhere Google has 3D buildings works best.</p>
+  <input id="ll" inputmode="text" autocomplete="off" placeholder="57.7118, 11.9672">
+  <div class="row"><button id="llGo" class="go" type="button">Fly here</button></div>
+  <div class="row" id="presets"></div>
+</div>
+<div id="gate"><form id="gf">
+  <img src="assets/airolit-logo.png" alt="Airolit">
+  <h1>Playground: <em>fly anywhere</em></h1>
+  <p>Free flight with the CX10 and the DragonEye camera over Google's real 3D world. No missions. Paste your Google Maps key with the Map Tiles API turned on. It is saved on this device only.</p>
+  <input id="gk" type="password" autocomplete="off" placeholder="Google Maps API key" required>
+  <button type="submit">Take off</button>
+  <a href="index.html">Back to the game</a>
+</form></div>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/",
+  "3d-tiles-renderer":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.js",
+  "3d-tiles-renderer/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.plugins.js",
+  "3d-tiles-renderer/core/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.core-plugins.js"
+}}
+</script>
+<script type="module">
+// Fly the DragonEye · Playground: free flight anywhere in Google Photorealistic 3D Tiles, with the game's CX10 + DragonEye camera views
+// and the ground-station screen. No missions, no extra objects, a plain day sky. The Google key is typed in by the player and kept in localStorage.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { TilesRenderer } from '3d-tiles-renderer';
+import { GoogleCloudAuthPlugin } from '3d-tiles-renderer/core/plugins';
+import { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin } from '3d-tiles-renderer/plugins';
+
+const V=THREE.Vector3,$=id=>document.getElementById(id),D2R=Math.PI/180;
+const mobile=matchMedia('(pointer:coarse)').matches;
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const HOME={lat:57.7118,lon:11.9672};   // Lilla Bommen, Gothenburg
+function parseLL(t){if(!t)return null;t=String(t).trim();let m=t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);let lat,lon;
+  if(m){lat=+m[1];lon=+m[2]}else{m=t.match(/(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([NSns])?\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([EWew])?/);if(!m)return null;
+    lat=+m[1];lon=+m[3];if(/s/i.test(m[2]||''))lat=-Math.abs(lat);if(/w/i.test(m[4]||''))lon=-Math.abs(lon)}
+  return Math.abs(lat)<=85&&Math.abs(lon)<=180?{lat,lon}:null}
+const HASH=parseLL(decodeURIComponent(location.hash.slice(1)));
+const START=HASH||HOME;
+const PLACES=[['Gothenburg',null],['Mölndal',[57.6551,12.0173]],['Sandhamn',[59.2879,18.9108]],['Stockholm',[59.3251,18.0711]]];
+let msgT=0;const msg=(t,ms=3000)=>{$('msg').textContent=t;clearTimeout(msgT);if(ms)msgT=setTimeout(()=>$('msg').textContent='',ms)};
+$('qpl').textContent=HASH?`Playground · ${HASH.lat.toFixed(4)}, ${HASH.lon.toFixed(4)}`:'Playground · Gothenburg';
+$('hlp').addEventListener('click',()=>{if(mobile)msg('Left stick: climb and turn. Right stick: fly. Drag the picture to point the camera, slider to zoom, tap the small window to swap views.',6000);else $('keys').hidden=!$('keys').hidden});
+
+let KEY='';try{KEY=localStorage.getItem('deGoogleKey')||''}catch(e){}
+$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;try{localStorage.setItem('deGoogleKey',KEY)}catch(e){}$('gate').remove();start()});
+if(KEY){$('gate').remove();start()}
+async function explain(){try{const r=await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(KEY));const j=await r.json();return j&&j.error?j.error.message:''}catch(e){return''}}
+
+function start(){
+/* ---------- renderer, scene, plain day sky ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.4:1.6));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.NoToneMapping;renderer.autoClear=false;
+$('view').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const ccam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.3,60000);   // CX10 view: behind the drone
+const dcam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.3,60000);   // DragonEye camera under the drone, stabilised
+dcam.rotation.order='YXZ';
+const FOGC=new THREE.Color().setRGB(.76,.83,.90,THREE.SRGBColorSpace);
+scene.fog=new THREE.Fog(FOGC,6000,45000);
+scene.add(new THREE.HemisphereLight(0xdfe9f5,0x4a4a40,1.7));
+const sunL=new THREE.DirectionalLight(0xfff2e0,2.4);sunL.position.set(-.5,.6,.6);scene.add(sunL);
+const U={uTime:{value:0}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(50000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:U,
+  vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float uTime;varying vec3 vD;
+  float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+  float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+  void main(){vec3 d=normalize(vD);float h=max(d.y,0.);vec3 sun=normalize(vec3(-.5,.6,.6));float s=max(dot(d,sun),0.);
+  vec3 c=mix(vec3(.76,.83,.90),vec3(.29,.47,.76),pow(h,.55))+vec3(1.,.95,.85)*(pow(s,8.)*.2+pow(s,900.)*4.);
+  if(d.y>.015){vec2 u=d.xz/(d.y+.08)*1.1+vec2(uTime*.009,-uTime*.006);float n=fb(u)*.75+fb(u*3.1+4.)*.25;float cl=smoothstep(.48,.74,n)*smoothstep(.01,.08,d.y);c=mix(c,vec3(.97,.97,.95)*(.85+.15*n),cl*.85);}
+  if(d.y<0.)c=vec3(.76,.83,.90);
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+  }`}));
+sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
+
+/* ---------- Google photorealistic 3D tiles ---------- */
+const tiles=new TilesRenderer();
+tiles.registerPlugin(new GoogleCloudAuthPlugin({apiToken:KEY,autoRefreshToken:true,useRecommendedSettings:false}));
+const draco=new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+tiles.registerPlugin(new GLTFExtensionsPlugin({dracoLoader:draco}));
+tiles.registerPlugin(new TileCompressionPlugin());
+tiles.registerPlugin(new TilesFadePlugin());
+tiles.registerPlugin(new ReorientationPlugin({lat:START.lat*D2R,lon:START.lon*D2R,height:0}));
+tiles.errorTarget=mobile?20:10;
+Object.assign(tiles.lruCache,mobile?{minSize:3500,maxSize:5500,minBytesSize:.25*2**30,maxBytesSize:.35*2**30}:{minSize:9000,maxSize:13000,minBytesSize:.6*2**30,maxBytesSize:.9*2**30});
+tiles.parseQueue.maxJobs=mobile?4:10;tiles.downloadQueue.maxJobsPerOrigin=mobile?20:40;
+for(const c of[dcam,ccam]){tiles.setCamera(c);tiles.setResolutionFromRenderer(c,renderer)}
+scene.add(tiles.group);
+let loaded=false,failed=false;
+for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEventListener(ev,()=>{loaded=true});
+tiles.addEventListener('load-error',async()=>{if(loaded||failed)return;failed=true;const why=await explain();msg('Google refused the map'+(why?': '+why:'')+'. Check the key and that the Map Tiles API is on.',0);
+  const b=document.createElement('button');b.textContent='Enter the key again';b.style.cssText='position:fixed;z-index:8;left:50%;top:40%;transform:translateX(-50%);background:#c14829;border:0;color:#fff;min-height:44px;padding:0 16px;font:600 14px Open Sans,sans-serif';b.onclick=()=>{try{localStorage.removeItem('deGoogleKey')}catch(e){}location.reload()};document.body.appendChild(b)});
+
+/* ---------- the CX10 with the DragonEye under it (same models and mount as the game) ---------- */
+const drone=new THREE.Group();drone.rotation.order='YXZ';scene.add(drone);
+const discs=[];
+const stand=new THREE.Group();{const dm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.3});
+  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);stand.add(o);return o};
+  add(new THREE.BoxGeometry(.5,.16,.6),dm(0x2a2d31),0,0,0);for(const r of[Math.PI/4,-Math.PI/4])add(new THREE.BoxGeometry(1.5,.06,.08),dm(0x2a2d31),0,0,0).rotation.y=r;
+  for(const[x,z]of[[.53,.53],[-.53,.53],[.53,-.53],[-.53,-.53]])discs.push(add(new THREE.CylinderGeometry(.34,.34,.01,24),new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:.28,depthWrite:false}),x,.1,z))}
+drone.add(stand);
+const gl=new GLTFLoader();
+Promise.all([gl.loadAsync('assets/cx10.gltf.json'),gl.loadAsync('assets/de2.gltf.json').catch(()=>null)]).then(([cx,de])=>{
+  const model=cx.scene,inner=new THREE.Group();inner.add(model);inner.rotation.y=Math.PI;
+  model.updateMatrixWorld(true);const q={};
+  model.traverse(n=>{const m=/^BLADE_(\w\w)_\d/.exec(n.name||'');if(m){const b=new THREE.Box3().setFromObject(n);(q[m[1]]=q[m[1]]||new THREE.Box3()).union(b);n.visible=false}});
+  const mb=new THREE.Box3().setFromObject(model),size=mb.getSize(new V()),k=1.7/Math.max(size.x,size.z);
+  const discMat=new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
+  const nd=[];for(const key in q){const b=q[key],c=b.getCenter(new V()),s=b.getSize(new V());const d=new THREE.Mesh(new THREE.CircleGeometry(Math.max(s.x,s.z)/2,28).rotateX(-Math.PI/2),discMat);d.position.copy(c);model.add(d);nd.push(d)}
+  const mc=new V();let mn=0;for(const key in q){mc.add(q[key].getCenter(new V()));mn++}if(mn)mc.divideScalar(mn);
+  const A=model.getObjectByName('ARM_pp');
+  if(de&&A){const h=new THREE.Group();de.scene.traverse(m=>{if(m.isMesh&&m.material&&/^(WEB_|Label)/.test(m.material.name||''))h.add(m.clone())});h.position.set(-.025,-.06,.65);h.rotation.y=-Math.PI/2;A.parent.add(h)}
+  model.position.set(-mc.x,-mc.y,-mc.z);inner.scale.setScalar(k);
+  drone.remove(stand);drone.add(inner);discs.length=0;discs.push(...nd);
+}).catch(()=>{});
+
+/* ---------- controls: keyboard, touch sticks, drag to aim, zoom slider, gamepad (same keys as the game) ---------- */
+const T={thr:0,yaw:0,pitch:0,roll:0},keys={};
+const typing=e=>e.target&&e.target.tagName==='INPUT';
+addEventListener('keydown',e=>{if(typing(e))return;keys[e.code]=true;
+  if(e.code==='KeyV')swap();if(e.code==='KeyM')setAcro(!acro);if(e.code==='KeyH')setHud();
+  if(e.code==='Equal'||e.code==='NumpadAdd')setZoom(zoom*1.25);if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoom/1.25);
+  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false});
+const K=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);
+function stick(el,cb){let id=null,cx=0,cy=0;const knob=el.querySelector('i'),RD=50;
+  const move=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy);if(l>RD){dx*=RD/l;dy*=RD/l}knob.style.transform=`translate(${dx}px,${dy}px)`;cb(dx/RD,-dy/RD)};
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;move(e)});
+  el.addEventListener('pointermove',move);const up=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform='';cb(0,0)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+stick($('sl'),(x,y)=>{T.yaw=x;T.thr=y});stick($('sr'),(x,y)=>{T.roll=x;T.pitch=y});
+const dz=v=>Math.abs(v)<.08?0:v;
+function pad(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(p=>p&&p.connected&&p.axes.length>=4);if(!g)return null;const a=g.axes,B=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
+  return{yaw:dz(a[0]||0),thr:-dz(a[1]||0),roll:dz(a[2]||0),pitch:-dz(a[3]||0),boost:B(5),zin:B(7),zout:B(6)||B(4),cu:B(12),cd:B(13),cl:B(14),cr:B(15)}}
+
+/* the DragonEye gimbal: pan relative to the nose, tilt, zoom 1-30x */
+let gPan=0,gTilt=-12*D2R,zoom=1;const HF1=62;   // horizontal field of view at 1x
+function setZoom(z){zoom=clamp(z,1,30);const f=Math.log(zoom)/Math.log(30);$('zm').querySelector('i').style.top=(100-f*100)+'%';$('zmT').textContent=(zoom<10?zoom.toFixed(1):Math.round(zoom))+'×';applyCams()}
+function applyCams(){const a=innerWidth/innerHeight,hf=HF1/zoom*D2R;dcam.fov=2*Math.atan(Math.tan(hf/2)/a)/D2R;dcam.updateProjectionMatrix()}
+{const el=$('zm');let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=el.getBoundingClientRect(),f=clamp(1-(e.clientY-r.top)/r.height,0,1);setZoom(Math.pow(30,f))};
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();id=e.pointerId;el.setPointerCapture(id);mv(e)});el.addEventListener('pointermove',mv);el.addEventListener('pointerup',()=>id=null);el.addEventListener('pointercancel',()=>id=null)}
+addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.pan'))return;setZoom(zoom*Math.pow(1.0018,-e.deltaY))},{passive:true});
+{let id=null,lx=0,ly=0;const v=$('view');   // drag the big picture to point the camera
+  v.addEventListener('pointerdown',e=>{id=e.pointerId;lx=e.clientX;ly=e.clientY;v.setPointerCapture(id)});
+  v.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const k=(dcam.fov*D2R)/innerHeight;gPan+=(e.clientX-lx)*k;gTilt=clamp(gTilt+(e.clientY-ly)*k,-90*D2R,20*D2R);lx=e.clientX;ly=e.clientY});
+  const up=e=>{if(e.pointerId===id)id=null};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up)}
+
+let acro=false,deBig=true;try{acro=localStorage.getItem('dePlayAcro')==='1'}catch(e){}
+function setAcro(on){acro=on;$('bAcro').setAttribute('aria-pressed',on);$('bPos').setAttribute('aria-pressed',!on);$('qmd').textContent=on?'Acro':'Position';try{localStorage.setItem('dePlayAcro',on?'1':'0')}catch(e){}
+  if(on){q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));msg('ACRO: no self-levelling. Left stick throttle and yaw, right stick pitch and roll',3500)}else msg('Position: self-levelling, holds height',1800)}
+function swap(){deBig=!deBig;pipN=0;$('pipT').textContent=deBig?'CX10 · tap to swap':'DRAGONEYE · tap to swap';$('bView').setAttribute('aria-pressed',!deBig);$('xh').hidden=!deBig;$('zm').hidden=false}
+function setHud(){const on=!document.body.classList.toggle('clean');$('bHud').setAttribute('aria-pressed',!on)}
+$('bPos').addEventListener('click',()=>setAcro(false));$('bAcro').addEventListener('click',()=>setAcro(true));$('bView').addEventListener('click',swap);$('pip').addEventListener('pointerdown',e=>{e.stopPropagation();swap()});
+$('bHud').addEventListener('click',setHud);$('bCtr').addEventListener('click',()=>{gPan=0;gTilt=-12*D2R;setZoom(1)});
+
+/* place panel: any coordinates */
+const showPlc=on=>{$('plcp').hidden=!on;$('bPlc').setAttribute('aria-expanded',on);$('bPlc').setAttribute('aria-pressed',on);if(on)$('ll').value=HASH?`${HASH.lat}, ${HASH.lon}`:''};
+$('bPlc').addEventListener('click',()=>showPlc($('plcp').hidden));
+const goPlace=ll=>{if(ll)location.hash=ll.lat.toFixed(6)+','+ll.lon.toFixed(6);else history.replaceState(null,'',location.pathname+location.search);location.reload()};
+$('llGo').addEventListener('click',()=>{const ll=parseLL($('ll').value);if(!ll){msg('Paste two numbers, like 57.7118, 11.9672',3000);return}goPlace(ll)});
+$('ll').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('llGo').click()});$('ll').addEventListener('keyup',e=>e.stopPropagation());
+for(const[n,c]of PLACES){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>goPlace(c&&{lat:c[0],lon:c[1]}));$('presets').append(b)}
+for(const ev of['pointerdown','touchstart','wheel'])for(const id of['plcp','bar','qt'])$(id).addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+
+/* ---------- state ---------- */
+const pos=new V(),vel=new V(),q=new THREE.Quaternion(),safe=new V(),home=new V();let yaw=0,tiltF=0,tiltR=0,air=0,bat=1,vy=0;
+let spawning=true,settle=0;   // settle: the first seconds after the start the drone keeps 60 m over the ground as finer map pieces arrive
+function reset(){spawning=true;pos.set(0,2500,0);vel.set(0,0,0);yaw=0;q.setFromEuler(new THREE.Euler(0,0,0,'YXZ'));ccam.position.set(0,pos.y+4,12);safe.copy(pos)}
+reset();$('bRst').addEventListener('click',()=>{reset();msg('Back to the start point',1500)});
+addEventListener('resize',()=>{for(const c of[ccam,dcam]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();tiles.setResolutionFromRenderer(c,renderer)}renderer.setSize(innerWidth,innerHeight);applyCams()});
+setZoom(1);
+
+/* ---------- collision with the real world ---------- */
+const ray=new THREE.Raycaster();ray.firstHitOnly=true;
+const DOWN=new V(0,-1,0),tv=new V(),tn=new V();
+const hit=(o,d,far)=>{ray.set(o,d);ray.far=far;const h=ray.intersectObject(tiles.group,true);return h.length?h[0]:null};
+let groundY=null,gT=0,crashT=0;
+function crash(){msg('Crashed! Back to a hover',2200);pos.copy(safe);pos.y+=10;vel.set(0,0,0);q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));crashT=1}
+
+/* ---------- acro: same rate-mode model as the game ---------- */
+const _aw=new V(),_aq=new THREE.Quaternion(),_au=new V(),_af=new V();
+function acroStep(dt,f,r,u,yw,boost){const ex=v=>.45*v+.55*v*v*v;
+  _aw.set(-ex(f)*6.5,-ex(yw)*4,-ex(r)*6.5);const ang=_aw.length()*dt;if(ang>1e-6){_aq.setFromAxisAngle(_aw.normalize(),ang);q.multiply(_aq).normalize()}
+  _au.set(0,1,0).applyQuaternion(q);const thrust=9.81*Math.max(0,1+u*(boost?2.6:1.3));const sp=vel.length(),drag=.06+.009*sp;
+  vel.x+=(_au.x*thrust-vel.x*drag)*dt;vel.y+=(_au.y*thrust-9.81-vel.y*drag)*dt;vel.z+=(_au.z*thrust-vel.z*drag)*dt;
+  _af.set(0,0,-1).applyQuaternion(q);if(Math.hypot(_af.x,_af.z)>.05)yaw=Math.atan2(-_af.x,-_af.z)}
+
+/* ---------- dials: attitude ring and compass, drawn like the game's ---------- */
+const dial=(id)=>{const c=$(id),g=c.getContext('2d');return{c,g}};const AT=dial('att'),CP=dial('cmp'),_e=new THREE.Euler();
+function sizeDial(o){const d=Math.min(devicePixelRatio||1,2),s=84;if(o.c.width!==s*d){o.c.width=o.c.height=s*d}o.g.setTransform(d,0,0,d,0,0);o.g.clearRect(0,0,s,s);return s}
+function drawAtt(){const s=sizeDial(AT),g=AT.g,R=s/2,r=R-2,ppd=r/28;_e.setFromQuaternion(q,'YXZ');const pit=_e.x/D2R,rol=_e.z;
+  g.fillStyle='#0c0c0c';g.beginPath();g.arc(R,R,R,0,7);g.fill();g.save();g.beginPath();g.arc(R,R,r,0,7);g.clip();g.translate(R,R);g.rotate(rol);
+  const py=clamp(pit*ppd,-2*r,2*r);g.fillStyle='#3d8fd8';g.fillRect(-2*s,py-4*s,4*s,4*s);g.fillStyle='#79b83a';g.fillRect(-2*s,py,4*s,4*s);
+  g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.moveTo(-2*s,py);g.lineTo(2*s,py);g.stroke();g.font='700 8px Open Sans,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+  for(const p of[-10,10]){const y=py-p*ppd;g.beginPath();g.moveTo(-14,y);g.lineTo(14,y);g.stroke();g.fillText(String(Math.abs(p)),-22,y);g.fillText(String(Math.abs(p)),22,y)}
+  g.restore();g.strokeStyle='#ffd54f';g.lineWidth=2.5;g.beginPath();g.moveTo(R-20,R);g.lineTo(R-7,R);g.lineTo(R-3,R+4);g.moveTo(R+20,R);g.lineTo(R+7,R);g.lineTo(R+3,R+4);g.stroke();
+  g.fillStyle='#ffd54f';g.beginPath();g.arc(R,R,2,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.arc(R,R,r,0,7);g.stroke()}
+function drawCmp(hdg){const s=sizeDial(CP),g=CP.g,R=s/2;g.fillStyle='rgba(12,12,12,.85)';g.beginPath();g.arc(R,R,R,0,7);g.fill();g.strokeStyle='rgba(111,163,168,.45)';g.lineWidth=1;
+  for(const k of[.33,.66]){g.beginPath();g.arc(R,R,R*k,0,7);g.stroke()}g.save();g.translate(R,R);g.rotate(-hdg);g.font='700 10px Open Sans,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  [['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{g.save();g.rotate(a*D2R);g.fillStyle=t==='N'?'#ff7a4d':'#fff';g.fillText(t,0,-R+9);g.restore()});g.restore();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(R,R-11);g.lineTo(R+7,R+8);g.lineTo(R,R+4);g.lineTo(R-7,R+8);g.closePath();g.fill();
+  const cv=deBig?gPan:0;if(deBig){g.strokeStyle='rgba(155,227,159,.9)';g.lineWidth=2;g.beginPath();g.moveTo(R,R);g.lineTo(R+Math.sin(cv)*(R-6),R-Math.cos(cv)*(R-6));g.stroke()}
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.arc(R,R,R-1,0,7);g.stroke()}
+
+/* ---------- loop ---------- */
+const expo=v=>Math.sign(v)*Math.abs(v)**1.6,clock=new THREE.Clock();
+const f=new V(),rt=new V(),tmp=new V(),look=new V(),step=new V();let hudT=0,credT=0,frameN=0,satN=30,satT=0,lastY=0;
+const TV=[...$('tel').querySelectorAll('b')];
+const toLL=(x,z)=>{const kn=111320,ke=111320*Math.cos(START.lat*D2R);return[START.lat-z/kn,START.lon+x/ke]};
+// the small window is drawn into a texture every third frame (as in the game) and shown every frame
+const pipRT=new THREE.WebGLRenderTarget(16,16,{colorSpace:THREE.SRGBColorSpace}),pipS=new THREE.Scene(),pipC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+pipS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:pipRT.texture,toneMapped:false,depthTest:false,depthWrite:false})));let pipN=0;
+function pipRect(){if(mobile){const w=Math.round(Math.min(innerWidth*.26,300)),h=Math.round(w*.5625);return{x:64,y:44,w,h}}const w=Math.round(Math.min(innerWidth*.3,380)),h=Math.round(w*.5625);return{x:64,y:innerHeight-h-60,w,h}}
+function frame(){
+  const dt=Math.min(clock.getDelta(),.033);U.uTime.value+=dt;frameN++;crashT=Math.max(0,crashT-dt);
+  const P=pad()||{yaw:0,thr:0,roll:0,pitch:0};
+  const pitch=clamp(T.pitch+P.pitch+K('KeyW','KeyS')),roll=clamp(T.roll+P.roll+K('KeyD','KeyA'));
+  const yIn=clamp(T.yaw+P.yaw+K('KeyE','KeyQ')),thr=clamp(T.thr+P.thr+K('KeyR','KeyF')+(keys.Space?1:0)-(keys.ShiftLeft?1:0));
+  const boost=keys.KeyB||P.boost;
+  const ca=dt*.9/Math.sqrt(zoom);gPan+=(K('ArrowRight','ArrowLeft')+(P.cr?1:0)-(P.cl?1:0))*ca;gTilt=clamp(gTilt+(K('ArrowUp','ArrowDown')+(P.cu?1:0)-(P.cd?1:0))*ca,-90*D2R,20*D2R);
+  if(P.zin)setZoom(zoom*(1+dt*1.5));if(P.zout)setZoom(zoom/(1+dt*1.5));
+  if(spawning){vel.set(0,0,0);if(frameN%10===0){const h=hit(tv.set(0,12000,0),DOWN,30000);if(h){groundY=h.point.y;pos.set(0,groundY+60,0);home.set(0,groundY,0);ccam.position.set(0,pos.y+4,12);safe.copy(pos);spawning=false;lastY=pos.y;settle=10}}}
+  else if(acro){acroStep(dt,pitch,roll,thr,yIn,boost)}
+  else{yaw-=expo(yIn)*1.8*dt;f.set(-Math.sin(yaw),0,-Math.cos(yaw));rt.set(Math.cos(yaw),0,-Math.sin(yaw));
+    const VM=boost?45:22,tx=(f.x*expo(pitch)+rt.x*expo(roll))*VM,tz=(f.z*expo(pitch)+rt.z*expo(roll))*VM,a=1-Math.exp(-dt*2.2),av=1-Math.exp(-dt*3);
+    vel.x+=(tx-vel.x)*a;vel.z+=(tz-vel.z)*a;vel.y+=(expo(thr)*7-vel.y)*av;
+    const s=1-Math.exp(-dt*6);tiltF+=(expo(pitch)*.38-tiltF)*s;tiltR+=(expo(roll)*.38-tiltR)*s;q.setFromEuler(new THREE.Euler(-tiltF,yaw,-tiltR,'YXZ'))}
+  step.copy(vel).multiplyScalar(dt);const sl=step.length(),sp=vel.length();
+  if(sl>1e-4&&crashT<=0){const h=hit(pos,tv.copy(step).normalize(),sl+1.2);
+    if(h){if(acro&&sp>7)crash();else{tn.copy(h.face?h.face.normal:tv.set(0,1,0)).transformDirection(h.object.matrixWorld);const vn=vel.dot(tn);if(vn<0)vel.addScaledVector(tn,-vn*1.2);step.copy(vel).multiplyScalar(dt)}}}
+  pos.add(step);
+  gT-=dt;if(gT<=0){gT=.05;const h=hit(tv.copy(pos).setY(pos.y+300),DOWN,2000);groundY=h?h.point.y:null}
+  if(settle>0){settle-=dt;if(Math.abs(pitch)+Math.abs(roll)+Math.abs(thr)+Math.abs(yIn)>.05)settle=0;else if(groundY!==null){pos.y=groundY+60;vel.set(0,0,0);home.y=groundY;safe.copy(pos)}}
+  let landed=false;
+  if(groundY!==null&&pos.y<groundY+.5){if(acro&&(sp>7||_au.set(0,1,0).applyQuaternion(q).y<.55)&&crashT<=0)crash();else{pos.y=groundY+.5;if(vel.y<0)vel.y=0;vel.x*=.9;vel.z*=.9;landed=true}}
+  if(groundY!==null&&pos.y>groundY+1500){pos.y=groundY+1500;if(vel.y>0)vel.y=0}
+  if(frameN%30===0&&groundY!==null&&pos.y-groundY>3)safe.copy(pos);
+  drone.position.copy(pos);drone.quaternion.copy(q);
+  for(const d of discs)d.rotation.y+=dt*(40+Math.abs(thr)*30);
+  /* CX10 view: behind and above the drone */
+  f.set(-Math.sin(yaw),0,-Math.cos(yaw));tmp.copy(pos).addScaledVector(f,-9);tmp.y+=3;ccam.position.lerp(tmp,1-Math.exp(-dt*5));
+  if(groundY!==null&&ccam.position.y<groundY+1.5)ccam.position.y=groundY+1.5;look.copy(pos).addScaledVector(f,5);look.y+=.8;ccam.lookAt(look);ccam.updateMatrixWorld();
+  /* DragonEye: under the drone, stabilised (no roll), pan from the nose */
+  dcam.position.copy(pos);dcam.position.y-=.35;dcam.rotation.set(gTilt,yaw-gPan,0);dcam.updateMatrixWorld();
+  tiles.update();
+  /* draw: big view, then the small window */
+  const W=innerWidth,H=innerHeight,big=deBig?dcam:ccam,small=deBig?ccam:dcam,pr=pipRect();
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();
+  drone.visible=big===ccam;sky.position.copy(big.position);big.aspect=W/H;big.updateProjectionMatrix();renderer.render(scene,big);
+  const dpr=renderer.getPixelRatio(),rw=Math.round(pr.w*dpr),rh=Math.round(pr.h*dpr);
+  if(pipRT.width!==rw||pipRT.height!==rh){pipRT.setSize(rw,rh);pipN=0}
+  if(pipN++%3===0){drone.visible=small===ccam;sky.position.copy(small.position);const sa=small.aspect;small.aspect=pr.w/pr.h;small.updateProjectionMatrix();
+    renderer.setRenderTarget(pipRT);renderer.clear();renderer.render(scene,small);renderer.setRenderTarget(null);small.aspect=sa;small.updateProjectionMatrix();if(small===dcam)applyCams()}
+  renderer.setScissorTest(true);renderer.setViewport(pr.x,H-pr.y-pr.h,pr.w,pr.h);renderer.setScissor(pr.x,H-pr.y-pr.h,pr.w,pr.h);renderer.render(pipS,pipC);renderer.setScissorTest(false);
+  const pe=$('pip').style;pe.left=pr.x+'px';pe.top=pr.y+'px';pe.width=pr.w+'px';pe.height=pr.h+'px';
+  /* ground-station readouts */
+  if(!landed&&!spawning){air+=dt;bat=Math.max(0,bat-dt/(88*60))}
+  hudT-=dt;if(hudT<=0){const el=.1-hudT;hudT=.1;vy+=((pos.y-lastY)/el-vy)*.5;lastY=pos.y;
+    const hdg=((yaw*-1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),agl=groundY===null?0:pos.y-groundY,s2=Math.floor(air);
+    $('qfs').textContent=spawning?(failed?'No map':'Loading'):landed?'Landed':'Flying';
+    if((satT-=el)<=0){satT=4+Math.random()*6;satN=clamp(satN+(Math.random()<.5?-1:1),28,32);$('qgs').innerHTML=satN+'<br>0.6'}
+    $('qbt').textContent=Math.round(bat*100)+'%';$('qbu').style.height=Math.round(bat*100)+'%';$('qt').classList.toggle('w30',bat<=.3&&bat>.1);$('qt').classList.toggle('w10',bat<=.1);
+    TV[0].textContent=Math.round(agl);TV[1].textContent=(landed?0:vy).toFixed(1);TV[2].textContent=[Math.floor(s2/3600),Math.floor(s2/60)%60,s2%60].map(v=>String(v).padStart(2,'0')).join(':');
+    TV[3].textContent=Math.round(hdg/D2R)%360;TV[4].textContent=Math.hypot(vel.x,vel.z).toFixed(1);TV[5].textContent=Math.round(Math.hypot(pos.x-home.x,pos.z-home.z));
+    const [la,lo]=toLL(pos.x,pos.z),az=((hdg+gPan)/D2R%360+360)%360;
+    $('osd').textContent=deBig?`EO  DAY\nZOOM ${zoom.toFixed(1)}x\nAZ ${Math.round(az)}°  EL ${Math.round(gTilt/D2R)}°\n${la.toFixed(5)} ${la>=0?'N':'S'}  ${Math.abs(lo).toFixed(5)} ${lo>=0?'E':'W'}`:`CX10 VIEW\n${la.toFixed(5)} ${la>=0?'N':'S'}  ${Math.abs(lo).toFixed(5)} ${lo>=0?'E':'W'}`;
+    drawAtt();drawCmp(hdg)}
+  credT-=dt;if(credT<=0){credT=1;const txt=tiles.getAttributions().filter(a=>a.type==='string').map(a=>a.value).join(' · ');$('credit').textContent='';const b=document.createElement('b');b.textContent='Google';$('credit').append(b,document.createTextNode(txt?'  '+txt:''))}
+  requestAnimationFrame(frame);
+}
+window._pg={pos,vel,get yaw(){return yaw},set view(v){},tiles,swap,setZoom,get gTilt(){return gTilt}};
+setAcro(acro);msg('',1);frame();
+}
+</script>
+</body></html>
