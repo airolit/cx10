@@ -137,6 +137,7 @@ tiles.registerPlugin(new ReorientationPlugin({lat:START.lat*D2R,lon:START.lon*D2
 tiles.errorTarget=16;Object.assign(tiles.lruCache,{minSize:3500,maxSize:5500,minBytesSize:.25*2**30,maxBytesSize:.4*2**30});
 tiles.parseQueue.maxJobs=4;tiles.downloadQueue.maxJobsPerOrigin=20;
 scene.add(tiles.group);
+const tpx=new THREE.PerspectiveCamera(110,1,.3,FAR);   // stands in for the headset when choosing tiles (wider than the eyes, so turning the head finds tiles ready)
 let tcam=null;function tilesCam(c,w,h){if(tcam===c)return;if(tcam)try{tiles.deleteCamera(tcam)}catch(e){}tcam=c;tiles.setCamera(c);tiles.setResolution(c,w,h)}
 tilesCam(fcam,innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());
 let failed=false,loaded=false;for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEventListener(ev,()=>{loaded=true});
@@ -225,14 +226,18 @@ function frame(){
   sky.position.copy(pos);
   const agl=groundY===null?0:pos.y-groundY;
   /* readouts */
-  hudT-=dt;if(hudT<=0){hudT=.1;const s=Math.floor(air),line1=spawning?(failed?'NO MAP: check the Google key':'LOADING THE WORLD…'):`ACRO   ALT ${Math.round(agl)} m   SPD ${sp.toFixed(1)} m/s   ${landed?'LANDED':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}`;
+  hudT-=dt;if(hudT<=0){hudT=.1;const s=Math.floor(air),line1=spawning?(failed?'NO MAP: check the Google key':'LOADING THE WORLD… '+((tiles.stats&&tiles.stats.visible)||0)+' TILES'):`ACRO   ALT ${Math.round(agl)} m   SPD ${sp.toFixed(1)} m/s   ${landed?'LANDED':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}`;
     const line2=hudMsgT>0&&hudMsg?hudMsg:`THR ${Math.round((thr+1)*50)}%   CAMERA ${Math.round(S.ca)}° UP   ${S.mode==='scr'||!xr?'FOCAL '+Math.round(S.fl)+'°':'3D'}   ${R&&(P.l||P.r)?'RADIO + QUEST':R?'RADIO':P.l||P.r?'QUEST CONTROLLERS':'NO CONTROLLER'}`;
     const txt=line1+'|'+line2;if(txt!==last){last=txt;HG.clearRect(0,0,1024,192);HG.fillStyle='rgba(10,10,12,.6)';HG.fillRect(0,0,1024,192);HG.fillStyle='#fff';HG.font='600 44px Consolas,monospace';HG.textAlign='center';HG.textBaseline='middle';HG.fillText(line1,512,62);HG.fillStyle='#ffb08f';HG.font='600 36px Consolas,monospace';HG.fillText(line2,512,134);HT.needsUpdate=true}
     $('osd').textContent=line1+'\n'+line2}
   /* draw */
   const hf=S.fl*D2R;
   if(!xr){const a=innerWidth/innerHeight;fcam.aspect=a;fcam.fov=2*Math.atan(Math.tan(hf/2)/a)/D2R;fcam.updateProjectionMatrix();tilesCam(fcam,innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());fcam.updateMatrixWorld();tiles.update();renderer.render(scene,fcam)}
-  else if(S.mode==='3d'){hud3.visible=true;const xc=renderer.xr.getCamera();tilesCam(xc,1800,1900);tiles.update();renderer.render(scene,vcam)}
+  else if(S.mode==='3d'){hud3.visible=true;
+    /* 16 Dec 21:03 (VR showed only a hazy green floor): the tile loader is given a plain camera that copies the headset each frame,
+       not the XR two-eye camera (its matrices are only filled in during the render, so the loader never saw where you look) */
+    const xc=renderer.xr.getCamera();if(xc.cameras&&xc.cameras.length&&xc.cameras[0].matrixWorld.elements[15])xc.matrixWorld.decompose(tpx.position,tpx.quaternion,tv);else vcam.matrixWorld.decompose(tpx.position,tpx.quaternion,tv);
+    tpx.updateMatrixWorld(true);tilesCam(tpx,1800,1800);tiles.update();renderer.render(scene,vcam)}
   else{hud3.visible=false;fcam.aspect=16/9;fcam.fov=2*Math.atan(Math.tan(hf/2)/(16/9))/D2R;fcam.updateProjectionMatrix();fcam.updateMatrixWorld();tilesCam(fcam,1600,900);tiles.update();
     const cur=renderer.getRenderTarget();renderer.xr.enabled=false;renderer.setRenderTarget(RT);renderer.render(scene,fcam);renderer.xr.enabled=true;renderer.setRenderTarget(cur);renderer.render(scr,scam)}
 }
