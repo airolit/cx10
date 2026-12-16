@@ -34,7 +34,7 @@ canvas.dial{position:fixed;z-index:4;pointer-events:none;top:calc(env(safe-area-
 #xh:before,#xh:after{content:'';position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px rgba(0,0,0,.6)}
 #xh:before{left:0;right:0;top:50%;height:2px;margin-top:-1px;-webkit-mask:linear-gradient(90deg,#000 0 30%,transparent 30% 46%,#000 46% 54%,transparent 54% 70%,#000 70%);mask:linear-gradient(90deg,#000 0 30%,transparent 30% 46%,#000 46% 54%,transparent 54% 70%,#000 70%)}
 #xh:after{top:0;bottom:0;left:50%;width:2px;margin-left:-1px;-webkit-mask:linear-gradient(#000 0 30%,transparent 30% 70%,#000 70%);mask:linear-gradient(#000 0 30%,transparent 30% 70%,#000 70%)}
-#mapc{position:fixed;z-index:2;display:block;touch-action:none;background:#1b1f24}
+#mapc{position:fixed;z-index:2;display:block;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;background:#1b1f24}
 #mapz{position:fixed;z-index:4;right:calc(env(safe-area-inset-right) + 60px);bottom:calc(env(safe-area-inset-bottom) + 60px);display:flex;flex-direction:column;gap:6px}
 @media (pointer:coarse){#mapz{bottom:calc(env(safe-area-inset-bottom) + 172px)}}
 #mapz button{width:40px;height:40px;border:0;border-radius:4px;background:rgba(28,28,28,.7);color:#fff;font:700 20px 'Open Sans',sans-serif;cursor:pointer}
@@ -280,7 +280,7 @@ function setAcro(on){if(on!==acro||!setAcro.done){try{tiles.deleteCamera(on?dcam
   if(on){q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));msg('ACRO: no self-levelling. Left stick throttle and yaw, right stick pitch and roll',3500)}else msg('Position: self-levelling, holds height',1800)}
 function modeUi(){$('qmd').textContent=acro?'Acro':altm?'Altitude':'Position';$('bAlt').setAttribute('aria-pressed',!acro&&altm);$('bPos').setAttribute('aria-pressed',!acro&&!altm);$('bAcro').setAttribute('aria-pressed',acro)}
 function setAlt(on){if(on&&acro)setAcro(false);if(on&&AP.m)apStop();altm=on;modeUi();if(on)msg('ALTITUDE: holds height only · no position hold, the wind pushes the drone when the sticks are centred',3200);else if(!acro)msg('Position: self-levelling, holds height and place',1800)}
-function swap(){deBig=!deBig;$('mapm').hidden=true;if(!deBig&&!swap.told){swap.told=1;msg(mobile?'Tap the map to fly there, add waypoints or circle a point · two fingers zoom, one finger moves the map':'Click the map to fly there, add waypoints or circle a point · wheel zooms, drag moves the map',4500)}pipN=0;$('bView').setAttribute('aria-pressed',!deBig);labels()}
+function swap(){deBig=!deBig;$('mapm').hidden=true;if(!deBig&&!swap.told){swap.told=1;msg(mobile?'Touch and hold the map to fly there, add waypoints or circle a point · two fingers zoom, one finger moves the map':'Hold the mouse button (or right-click) on the map to fly there, add waypoints or circle a point · wheel zooms, drag moves the map',4500)}pipN=0;$('bView').setAttribute('aria-pressed',!deBig);labels()}
 function setHud(){const on=!document.body.classList.toggle('clean');$('bHud').setAttribute('aria-pressed',!on)}
 $('bPos').addEventListener('click',()=>{if(acro)setAcro(false);if(altm)setAlt(false)});$('bAlt').addEventListener('click',()=>setAlt(true));$('bAcro').addEventListener('click',()=>setAcro(true));$('bView').addEventListener('click',swap);$('pip').addEventListener('pointerdown',e=>{e.stopPropagation();swap()});
 $('bHud').addEventListener('click',setHud);$('bCtr').addEventListener('click',()=>{gPan=0;gTilt=-12*D2R;setZoom(1)});
@@ -357,8 +357,9 @@ function apVel(dt,boost){const VA=boost?20:12;
   if(d<3){if(AP.m==='go'){apStop('Arrived · hovering');return null}AP.i++;if(AP.i>=WP.length){apStop('Route done · hovering');return null}msg('Waypoint '+AP.i+' reached',1500);return[0,0,null]}
   const v=Math.min(VA,d*.5+1);return[dx/d*v,dz/d*v,d>8?Math.atan2(-dx,-dz):null]}
 function apText(){if(!AP.m)return'';if(AP.m==='orbit')return`AUTO  CIRCLE ${Math.round(AP.r)} m`;const t=AP.m==='go'?AP.t:WP[AP.i];if(!t)return'';const d=Math.round(Math.hypot(t.x-pos.x,t.z-pos.z));return AP.m==='go'?`AUTO  GO TO  ${d} m`:`AUTO  WAYPOINT ${AP.i+1}/${WP.length}  ${d} m`}
-function menuAt(px,py,ll){const m=$('mapm'),p=toXZ(ll[0],ll[1]),dd=Math.round(Math.hypot(p.x-pos.x,p.z-pos.z));m.innerHTML='';
-  const add=(t,f,cl)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cl)b.className=cl;b.addEventListener('click',e=>{e.stopPropagation();m.hidden=true;f()});m.append(b)};
+let menuT=0;
+function menuAt(px,py,ll){menuT=performance.now();if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}const m=$('mapm'),p=toXZ(ll[0],ll[1]),dd=Math.round(Math.hypot(p.x-pos.x,p.z-pos.z));m.innerHTML='';
+  const add=(t,f,cl)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cl)b.className=cl;b.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-menuT<450)return;m.hidden=true;f()});m.append(b)};
   const h=document.createElement('b');h.textContent=`${ll[0].toFixed(5)}, ${ll[1].toFixed(5)} · ${dd} m away`;m.append(h);
   add('Fly here',()=>{apStart('go',{t:p});msg('Flying there at the height it has now · move a stick to take over',2500)},'go');
   add('Add waypoint '+(WP.length+1),()=>{WP.push(p);msg('Waypoint '+WP.length+' added'+(WP.length>1?' · Fly the route when ready':''),1800)});
@@ -367,17 +368,17 @@ function menuAt(px,py,ll){const m=$('mapm'),p=toXZ(ll[0],ll[1]),dd=Math.round(Ma
   if(AP.m)add('Stop the autopilot',()=>apStop('Autopilot off · hovering'));
   add('Close',()=>{});
   m.hidden=false;const r=m.getBoundingClientRect();m.style.left=clamp(px,r.width/2+8,innerWidth-r.width/2-8)+'px';m.style.top=Math.min(py,innerHeight-r.height-24)+'px'}
-{const tp=new Map();let pd=0,pz=0,moved=false,t0=0,sx=0,sy=0,lx=0,ly=0;
+{const tp=new Map();let pd=0,pz=0,moved=false,t0=0,sx=0,sy=0,lx=0,ly=0,hold=0;const noHold=()=>{clearTimeout(hold);hold=0};
   const pdist=()=>{const a=[...tp.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
   MC.addEventListener('pointerdown',e=>{if(deBig)return;e.stopPropagation();$('mapm').hidden=true;MC.setPointerCapture(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);
-    if(tp.size===2){pd=pdist();pz=MZ;moved=true}else{moved=false;t0=performance.now();sx=lx=e.clientX;sy=ly=e.clientY}});
+    if(tp.size===2){pd=pdist();pz=MZ;moved=true;noHold()}else{moved=false;t0=performance.now();sx=lx=e.clientX;sy=ly=e.clientY;noHold();if(e.button===0||e.pointerType!=='mouse')hold=setTimeout(()=>{hold=0;if(moved||tp.size!==1)return;const ll=mapAt(sx,sy);if(ll)menuAt(sx,sy,ll)},550)}});
   MC.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);
     if(tp.size===2){if(pd>0)MZ=clamp(pz+Math.log2(pdist()/pd),3,19.5);return}
-    if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true;
+    if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){moved=true;noHold()}
     if(moved&&mapV){const{cx,cy,sc,N}=mapV,c=mapC?merc(mapC[0],mapC[1],N):[cx,cy];mapC=unmerc(c[0]-(e.clientX-lx)/sc,c[1]-(e.clientY-ly)/sc,N);mapV.cx=merc(mapC[0],mapC[1],N)[0];mapV.cy=merc(mapC[0],mapC[1],N)[1];$('mzFol').hidden=false}
     lx=e.clientX;ly=e.clientY});
-  const up=e=>{if(!tp.has(e.pointerId))return;tp.delete(e.pointerId);if(tp.size)return;
-    if(!moved&&performance.now()-t0<500){const ll=mapAt(e.clientX,e.clientY);if(ll)menuAt(e.clientX,e.clientY,ll)}};
+  const up=e=>{if(!tp.has(e.pointerId))return;tp.delete(e.pointerId);if(!tp.size)noHold()};
+  MC.addEventListener('contextmenu',e=>{e.preventDefault();if(deBig)return;const ll=mapAt(e.clientX,e.clientY);if(ll&&e.pointerType!=='touch'&&!$('mapm').hidden===false)menuAt(e.clientX,e.clientY,ll)});
   MC.addEventListener('pointerup',up);MC.addEventListener('pointercancel',up)}
 $('mzFol').addEventListener('click',()=>{mapC=null;$('mzFol').hidden=true});
 $('mzIn').addEventListener('click',()=>mapZoom(1));$('mzOut').addEventListener('click',()=>mapZoom(-1));
