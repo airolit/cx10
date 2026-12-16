@@ -43,6 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 
   <p><b>Controllers</b> (move the sticks to see them):</p>
   <div id="pads">No controller seen yet. Plug it in (USB joystick mode) and move a stick.</div>
   <div class="row"><button class="go" id="go" type="submit">Load the world</button></div>
+  <p id="vrst" hidden style="color:#ffb08f;font-weight:700;opacity:1"></p>
   <p style="font-size:12px;opacity:.7">Left stick: throttle and yaw. Right stick: pitch and roll (mode 2). Throttle 50 % stronger than the normal Playground; mid stick = hover.
   In VR: A or X = back to the start point · B or Y = 3D / big screen · hold a grip and move the right stick = camera angle (up / down) and focal length (left / right).</p>
   <a href="playground.html">Normal Playground</a>
@@ -102,7 +103,7 @@ function padList(){const ps=gps();if(!ps.length)return null;
 setInterval(()=>{if($('set').hidden)return;const h=padList();if(h)$('pads').innerHTML=h},120);
 
 $('set').addEventListener('submit',e=>{e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;lset('deGoogleKey',k)}if(!KEY){msg('Paste your Google key first',3000);return}
-  if(!window._vr)place().then(ll=>start(ll));else enterVR()});
+  if(!window._vr)place().then(ll=>start(ll));else window._vr.enterVR()});   /* enterVR lives inside start(): calling it bare here was the 16 Dec bug */
 
 async function place(){const t=$('ll').value.trim();if(!t)return HOME;const ll=parseLL(t);if(ll)return ll;
   msg('Looking up '+t+'…',0);try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t))).json();if(j&&j[0]){msg('',1);return{lat:+j[0].lat,lon:+j[0].lon}}}catch(e){}
@@ -175,12 +176,23 @@ function xrPads(){const s=renderer.xr.getSession();if(!s)return questFlat();cons
 const press=(g,i,k)=>{const p=!!(g&&g.buttons[i]&&g.buttons[i].pressed),was=lastBtn[k];lastBtn[k]=p;return p&&!was};
 
 $('open').addEventListener('click',()=>{$('set').hidden=false;$('open').hidden=true;$('go').textContent=navigator.xr?'Enter VR':'Fly (flat)'});
-async function enterVR(){if(!navigator.xr||!(await navigator.xr.isSessionSupported('immersive-vr').catch(()=>false))){$('set').hidden=true;$('open').hidden=false;msg('No VR headset here: flying flat. On the Quest 3 open this page in its browser.',4000);return}
-  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});renderer.xr.setFramebufferScaleFactor(1);await renderer.xr.setSession(s);
-    $('set').hidden=true;s.addEventListener('end',()=>{$('set').hidden=false;$('open').hidden=true;tilesCam(fcam,innerWidth,innerHeight)})}catch(e){msg('The headset would not start VR: '+e.message,5000)}}
+/* Enter VR the way three.js's own VR button does it (proven on the Quest): requestSession straight from the tap, nothing awaited before it,
+   and every step written on the menu itself so a failure can be read in the headset (16 Dec 18:37: the menu stayed and nothing happened) */
+let vrOK=null;const vst=t=>{$('vrst').hidden=!t;$('vrst').textContent=t};
+function enterVR(){if(!navigator.xr||vrOK===false){$('set').hidden=true;$('open').hidden=false;msg('No VR in this browser: flying flat. On the Quest 3 open this page in its browser.',4000);return}
+  if(renderer.xr.getSession()){$('set').hidden=true;return}
+  vst('Asking the headset to start VR…');let done=false;
+  setTimeout(()=>{if(!done)vst('The headset has not answered after 8 s. If the Quest asked to allow VR for this site, allow it and press Enter VR again.')},8000);
+  let p;try{p=navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','layers']})}catch(e){done=true;vst('VR would not start: '+(e.name||'')+' '+e.message);return}
+  p.then(async s=>{done=true;vst('VR started, setting up the picture…');
+    try{renderer.xr.setFramebufferScaleFactor(1);await renderer.xr.setSession(s)}catch(e){vst('VR started but the picture failed: '+(e.name||'')+' '+e.message);try{s.end()}catch(_){}return}
+    vst('');$('set').hidden=true;$('open').hidden=true;
+    s.addEventListener('end',()=>{$('set').hidden=false;$('open').hidden=true;vst('Left VR. Press Enter VR to go back in.');tilesCam(fcam,innerWidth,innerHeight)})},
+   e=>{done=true;vst('The headset would not start VR: '+(e.name||'')+' '+e.message)})}
+$('go').addEventListener('click',e=>{if(!window._vr)return;e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;lset('deGoogleKey',k)}enterVR()});
 window._vr={get pos(){return pos},get q(){return q},enterVR};
 $('set').hidden=true;$('open').hidden=false;msg('Loading the world…',3000);
-if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;$('set').hidden=false;$('open').hidden=true;$('go').textContent='Enter VR';msg('Press Enter VR, then fly with the Quest controllers or your radio',5000)}).catch(()=>{});
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vrOK=ok;if(!ok)return;$('set').hidden=false;$('open').hidden=true;$('go').textContent='Enter VR';msg('Press Enter VR, then fly with the Quest controllers or your radio',5000)}).catch(()=>{});
 
 const clock=new THREE.Timer(),TILT=new THREE.Quaternion(),X=new V(1,0,0);let hudT=0,last='';
 function frame(){
