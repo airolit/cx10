@@ -427,7 +427,7 @@ async function open(o = {}) {
   renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   // resolution adapts to the graphics card: it drops when frames get slow and climbs back when there is headroom
   let QSET = 'auto'; try { QSET = localStorage.getItem('deQ') || 'auto'; } catch (e) { }
-  const PR_MAX = Math.min(devicePixelRatio || 1, QSET === 'low' ? .75 : QSET === 'med' ? 1 : touch ? 1.25 : 1.5); let prNow = Math.min(PR_MAX, 1.25), ftAvg = 1 / 60, prT = 0;
+  const PR_MAX = Math.min(devicePixelRatio || 1, QSET === 'low' ? .75 : QSET === 'med' ? 1 : touch ? (GB ? 1.4 : 1.25) : 1.5); let prNow = GB ? PR_MAX : Math.min(PR_MAX, 1.25), ftAvg = 1 / 60, prT = 0;
   renderer.setPixelRatio(prNow);
   renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .93;
   const scene = new T3.Scene();
@@ -566,7 +566,7 @@ async function open(o = {}) {
     atmoU(sh);
   };
   const terrain = dual(new T3.Mesh(tg), terrEO, irMat(0, { tex: tmpTex })); scene.add(terrain);
-  let tiles = null, cityG = null, tileFail = '', tileCams = [];
+  let tiles = null, cityG = null, tileFail = '', tileCams = [], gbMainCam = null;
   const uTint = { value: new T3.Color(1, .88, .76) };   // the photo city at dusk / night / day
   if (GB) {
     terrain.visible = false;
@@ -582,7 +582,7 @@ async function open(o = {}) {
     // the map centre at the origin, up = +y; h = ellipsoid height of the sea here, so the sea is at about y = 0
     tiles.registerPlugin(new ReorientationPlugin({ lat: LAT0 * Math.PI / 180, lon: LON0 * Math.PI / 180, height: GB_H }));
     // phones: coarser detail and a smaller tile cache so they stay smooth; computers get more detail
-    tiles.errorTarget = touch ? 22 : 10;
+    tiles.errorTarget = touch ? 20 : 10;
     Object.assign(tiles.lruCache, touch ? { minSize: 3500, maxSize: 5500, minBytesSize: .25 * 2 ** 30, maxBytesSize: .35 * 2 ** 30 } : { minSize: 9000, maxSize: 13000, minBytesSize: .6 * 2 ** 30, maxBytesSize: .9 * 2 ** 30 });
     tiles.parseQueue.maxJobs = touch ? 4 : 10; tiles.downloadQueue.maxJobsPerOrigin = touch ? 20 : 40;
     // the plugin places tiles.group itself; our own lift and turn go on a parent group
@@ -1373,7 +1373,7 @@ async function open(o = {}) {
 
   // pointer: drag aims the camera, click tracks, wheel zooms
   let drag = null; const pinch = new Map();
-  const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(Math.min(W * .26, 240) * .75), ph = Math.round(pw * 9 / 16); return { W, H, pip: [62, 44, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
+  const view = () => { const W = VW(), H = VH(); if (touch) { const pw = Math.round(GB ? Math.min(W * .26, 300) : Math.min(W * .26, 240) * .75), ph = Math.round(pw * 9 / 16); return { W, H, pip: [62, 44, pw, ph] }; } const pw = Math.round(Math.min(W * .3, 380)), ph = Math.round(pw * 9 / 16); return { W, H, pip: [16, H - ph - 92, pw, ph] }; };
   const inPip = (x, y) => { const p = view().pip; return x > p[0] && x < p[0] + p[2] && y > p[1] && y < p[1] + p[3]; };
   let clean = false; const setClean = v => { clean = !!v; root.classList.toggle('clean', clean); const b = root.querySelector('[data-a=clean]'); if (b) { b.setAttribute('aria-pressed', clean); b.textContent = 'HUD'; } };
   on(canvas, 'pointerdown', e => {
@@ -2268,7 +2268,7 @@ async function open(o = {}) {
     SUN.copy(T.sun); sunL.position.copy(SUN).multiplyScalar(1000); sunL.color.set(T.sc); sunL.intensity = T.si; hemi.color.set(T.hs); hemi.groundColor.set(T.hg); hemi.intensity = T.hi; renderer.toneMappingExposure = T.ex;
     if (winG) { winG.attributes.color.array.set(m === 2 ? winG.userData.day : winG.userData.lit); winG.attributes.color.needsUpdate = true; }
     if (GB) uTint.value.setRGB(...[[1, .88, .76], [.17, .2, .3], [1, 1, 1]][m]);
-    FOG_EO.color.set(T.fog); FOG_EO.near = T.fn; FOG_EO.far = GB ? T.ff * 1.4 : T.ff; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
+    FOG_EO.color.set(T.fog); FOG_EO.near = GB ? (m === 1 ? T.fn * 3 : 2500) : T.fn; FOG_EO.far = GB ? (m === 1 ? T.ff * 1.6 : 11500) : T.ff;   /* Gothenburg (Cameron 16 Dec): clear air like Playground, not Sandhamn's sea haze */ waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
   const setNight = on2 => setTime(on2 ? 1 : 0);
   const allSeen = () => remoteSeen || score.seen;
   const cntOf = tg => (score.cnt.get(tg) || 0) + (remoteCnt ? num(remoteCnt[targets.indexOf(tg)]) : 0);
@@ -2424,7 +2424,8 @@ async function open(o = {}) {
   const cityY = (x, z) => { gRay.set(gO.set(x, 700, z), gDown); gRay.far = 800; const h = gRay.intersectObject(tiles.group, true)[0]; return h ? h.point.y : null; };
   const ghPut = (x, z) => { const i = ghIdx(x, z); if (i < 0 || heightGrid(x, z) < 0) return; const y = cityY(x, z); if (y !== null) GHT[i] = Math.max(.2, y); };
   const cityTick = dt => {
-    if (!tileCams.length) { tileCams = [gcam, ccam, fcam, dcam]; for (const c of tileCams) tiles.setCamera(c); }
+    { const want = [gbMainCam || gcam, dcam].filter((c, i, a) => a.indexOf(c) === i);   // only the views on screen ask for city detail (four cameras shared one cache)
+      if (want.length !== tileCams.length || want.some((c, i) => c !== tileCams[i])) { for (const c of tileCams) if (!want.includes(c)) tiles.deleteCamera(c); for (const c of want) if (!tileCams.includes(c)) { tiles.setCamera(c); tiles.setResolutionFromRenderer(c, renderer); } tileCams = want; } }
     if ((gResT -= dt) <= 0) { gResT = 1; for (const c of tileCams) tiles.setResolutionFromRenderer(c, renderer); }
     for (const c of tileCams) c.updateMatrixWorld();
     tiles.update();
@@ -2450,7 +2451,7 @@ async function open(o = {}) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll; dtNow = dt;
     if (tiles) cityTick(dt);
     if (!document.hidden) { ftAvg += (dt - ftAvg) * .05; prT += dt;
-      if (tAll > 4 && prT > 1.5) { prT = 0; const np = ftAvg > 1 / 40 ? Math.max(.6, prNow - .1) : ftAvg < 1 / 55 ? Math.min(PR_MAX, prNow + .05) : prNow;
+      if (tAll > 4 && prT > 1.5) { prT = 0; const np = ftAvg > 1 / 40 ? Math.max(GB ? Math.min(1, PR_MAX) : .6, prNow - .1) : ftAvg < 1 / 55 ? Math.min(PR_MAX, prNow + .05) : prNow;
         if (Math.abs(np - prNow) > .01) { prNow = np; renderer.setPixelRatio(prNow); renderer.setSize(VW(), VH(), false); } } }
     pollNet(now);
     if (AUTH) { lvTick(); const l2 = lvLine(); mbEl.hidden = !l2; if (l2) mbEl.textContent = l2; }
@@ -2592,7 +2593,7 @@ async function open(o = {}) {
     // render
     const vw = view(), W = vw.W, H = vw.H, [px, py, pw, ph] = vw.pip;
     const ir = st.irPal >= 0;
-    const mainCam = st.acro ? fcam : (DWN && st.phMain === 'down') ? dcam : st.main === 'gimbal' ? gcam : ccam, pipCam = st.acro ? ccam : st.main === 'gimbal' ? ccam : gcam;
+    const mainCam = st.acro ? fcam : (DWN && st.phMain === 'down') ? dcam : st.main === 'gimbal' ? gcam : ccam, pipCam = st.acro ? ccam : st.main === 'gimbal' ? ccam : gcam; gbMainCam = mainCam;
     if (snd) { const ld = st.landed ? 0 : Math.max(.3, Math.min(1.3, .62 + st.vy * .06 + (Math.abs(st.tilt[0]) + Math.abs(st.tilt[1])) * 1.4)), tn = AC.currentTime;
       snd.osc.forEach((o2, i) => o2.frequency.setTargetAtTime((92 + ld * 58) * (1 + i * .013), tn, .08)); snd.mg.gain.setTargetAtTime(st.landed ? 0 : .2 + ld * .1, tn, .2);
       let bd = 1e9; for (const tg of targets) if (tg.kind === 'boat') bd = Math.min(bd, tg.g.position.distanceTo(drone.position)); snd.bg.gain.setTargetAtTime(.32 / (1 + bd / 35), tn, .3); }
