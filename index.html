@@ -48,7 +48,7 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
   <p id="lead">Fly the CX10 over the Sandhamn archipelago at sunset, at night and by day. <b>1 player:</b> play on your phone. <b>2 players:</b> the commander starts first, on a computer or a phone, then the pilot joins with a phone.</p>
   <div class="maps" id="mapSel" role="group" aria-label="Map"><span>Map</span><button type="button" data-m="sh" aria-pressed="true">Sandhamn archipelago</button><button type="button" data-m="gbg" aria-pressed="false">Gothenburg · real 3D city</button></div>
   <form class="gkey" id="gkeyBox" hidden><p>Gothenburg is Google's photorealistic 3D map. Paste your own Google Maps key with the <b>Map Tiles API</b> turned on. It is kept on this device only, and the pilot's phone gets it over the direct game link.</p><div><input id="gkeyIn" type="password" autocomplete="off" placeholder="Google Maps API key"><button type="submit">Save key</button></div><p id="gkeyMsg" style="margin:8px 0 0"></p></form>
-  <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" onclick="location.href='playground.html'">🏙️ Playground: fly acro over real Gothenburg</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button></div>
+  <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" id="playBtn">🏙️ Playground: fly acro over real Gothenburg</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button></div>
   <div class="ways"><div class="w best"><span>1 player</span><h4>Your phone</h4><p>Open this page on your phone and press <em>Fly on this phone</em>. You fly the CX10 and work the DragonEye camera.</p></div><div class="w"><span class="ok">2 players</span><h4>Commander first, then the pilot</h4><p>The commander starts on a computer, or on a phone in landscape: it becomes the command screen on HMS Visby, with the chart, the guns and the CX10's camera. Then the pilot scans its QR code with a phone and flies the CX10.</p></div></div><p class="hh">How to start 2 players</p><div class="howto"><div><b>1</b><h4>Start the commander</h4><p>On a computer press <em>Start 2-player mission</em>, on a phone <em>Be the commander on this phone</em>. A QR code appears.</p></div><div><b>2</b><h4>Scan it with the phone</h4><p>It connects by itself. The phone is the CX10 pilot.</p></div><div><b>3</b><h4>Work together</h4><p>The commander tasks the pilot, confirms each contact and fires the Visby's gun. The pilot finds, locks on and photographs.</p></div></div>
   
   
@@ -107,7 +107,7 @@ const CSS = `
 #defly .dfStick{position:absolute;z-index:4;bottom:96px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.14);display:none}
 #defly .dfStick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
 #defly .dfStick span{position:absolute;left:0;right:0;top:100%;margin-top:4px;text-align:center;font-size:11px;color:#cfcac3}
-#defly.touch .dfStick{display:block}
+#defly.touch .dfStick{display:block}#defly.gspc .dfStick{display:none!important}#defly.free .dfQT .sc,#defly.free .dfScore{display:none!important}
 #defly .dfGrain{position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background-size:256px 256px}
 #defly .dfPair{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(12,13,15,.95);border:1px solid rgba(255,255,255,.15);padding:22px 24px;display:flex;gap:22px;align-items:center;max-width:calc(100% - 32px)}
 #defly .dfPair[hidden]{display:none}
@@ -290,9 +290,11 @@ async function open(o = {}) {
   const base = o.base || 'assets/';
   // map: Sandhamn (the simulator's generated islands) or Gothenburg (Google Photorealistic 3D Tiles; each player's own Map Tiles key, kept in this browser)
   const GB = o.map === 'gbg', MP = GB ? 'gb-' : 'sh-', MAPN = GB ? 'Gothenburg' : 'Sandhamn';
+  const NZK = GB ? .2 : 1;   // sensor grain: the photo city needs far less than the drawn Sandhamn
   const GB_H = 37, GB_DY = -0.6, GB_ROT = Math.PI;   // Gothenburg: ellipsoid height of the sea at the map centre; small lift and turn of the 3D city to line up with the map
   let GKEY = o.gkey || ''; if (GB && !GKEY) { try { GKEY = localStorage.getItem('deGoogleKey') || ''; } catch (e) { } }
   const NET = o.net || null, CAM = o.mode === 'cam' && !!NET, HOST = o.mode === 'host' && !!NET;
+  const FREE = !!o.free && !NET;   // Playground: free flight, no missions, ground-station look on every screen
   const root = document.createElement('div'); root.id = 'defly';
   if (!document.getElementById('deflyCss')) { const s = document.createElement('style'); s.id = 'deflyCss'; s.textContent = CSS; document.head.appendChild(s); }
   root.innerHTML = `
@@ -348,7 +350,7 @@ async function open(o = {}) {
     for (let i = 0; i < d.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 140; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
     g.putImageData(d, 0, 0); root.querySelector('.dfGrain').style.backgroundImage = `url(${c.toDataURL()})`; }
   const TOUCHDEV = (matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
-  const touch = CAM || (!HOST && TOUCHDEV); if (touch) root.classList.add('touch', 'qgc');
+  const touch = CAM || (!HOST && TOUCHDEV); if (touch) root.classList.add('touch', 'qgc'); else if (FREE) root.classList.add('touch', 'qgc', 'gspc'); if (FREE) root.classList.add('free');
   // phones show the map in the small window (paired or alone); only the computer has the outside view
   const SOLOP = touch && !NET, DWN = SOLOP || CAM, MAPV = false;
   let alive = true, raf = 0; const off = [];
@@ -1494,7 +1496,7 @@ async function open(o = {}) {
       const agl = Math.max(0, cam.position.y - Math.max(0, groundAt(cam.position.x, cam.position.z))), nr = cam === gcam ? Math.min(2, Math.max(.3, agl * .06)) : cam === dcam ? .3 : cam === fcam ? Math.min(1, Math.max(.1, agl * .05)) : cam === ccam ? Math.min(1.5, Math.max(.3, agl * .05)) : cam.near;
       if (Math.abs(nr - cam.near) > .01) cam.near = nr; }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    if (!ir && !post) { const [k, uv] = HQ ? sunAt(cam) : [0, new T3.Vector2(.5, .5)]; post = { sunK: HQ && big ? k * .7 : 0, sunUV: uv, expo: HQ && big ? (st.cexpo || 1) : 1, noise: [.03, .11, .018][timeMode] }; }   // same sensor grain as the DragonEye on every colour view
+    if (!ir && !post) { const [k, uv] = HQ ? sunAt(cam) : [0, new T3.Vector2(.5, .5)]; post = { sunK: HQ && big ? k * .7 : 0, sunUV: uv, expo: HQ && big ? (st.cexpo || 1) : 1, noise: [.03, .11, .018][timeMode] * NZK }; }   // same sensor grain as the DragonEye on every colour view
     waterU.uRefOn.value = 0; if (HQ && !ir && big && !nightOn) { setMode(false); reflect(cam, w, h); }
     // blast shake turns the camera a little instead of moving it, so a camera inside or under the drone never jumps out and shows the drone itself
     let shk = null; if (big && shake > .02) { shk = cam.quaternion.clone(); const k = shake * .018; cam.rotateX((Math.random() - .5) * k); cam.rotateY((Math.random() - .5) * k); cam.rotateZ((Math.random() - .5) * k * .5); cam.updateMatrixWorld(); }
@@ -1954,7 +1956,7 @@ async function open(o = {}) {
   const gunView = (r, glr, small, W, H) => { syncAim(); if (!small) { aimTick(Math.min(.1, tAll - (cm.lastT || tAll))); cm.lastT = tAll; } const [x0, y0, w, h] = r, d = Math.min(devicePixelRatio || 1, 2), g0 = gunPos(), a = cm.gb * Math.PI / 180;
     { const ab = cm.gb * Math.PI / 180; gunCam.position.set(g0.x + Math.cos(ab) * 1.6, g0.y + 2.2, g0.z + Math.sin(ab) * 1.6); }   // sight sits above and right of the barrel, so tracers are seen flying into the crosshair, not end-on
     gunCam.fov = small ? Math.max(cm.gfov, 10) : cm.gfov; gunCam.aspect = w / h; gunCam.updateProjectionMatrix();
-    const wob = VG ? VG.rotation.z * 18 : 0; { const dv = aimDir(); const rr = Math.max(250, Math.min(3000, cm.air ? 1000 : (cm.gr || 1000))); gunCam.lookAt(g0.x + dv.x * rr, g0.y + dv.y * rr + wob * rr / 1000, g0.z + dv.z * rr); } renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009, noise: [.03, .11, .018][timeMode] }, !small);
+    const wob = VG ? VG.rotation.z * 18 : 0; { const dv = aimDir(); const rr = Math.max(250, Math.min(3000, cm.air ? 1000 : (cm.gr || 1000))); gunCam.lookAt(g0.x + dv.x * rr, g0.y + dv.y * rr + wob * rr / 1000, g0.z + dv.z * rr); } renderView(gunCam, false, glr[0], glr[1], glr[2], glr[3], { expo: 1, soft: .0009, noise: [.03, .11, .018][timeMode] * NZK }, !small);
     gunC.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;z-index:${small ? 6 : 2}`; gunC.hidden = false;
     if (gunC.width !== Math.round(w * d) || gunC.height !== Math.round(h * d)) { gunC.width = Math.round(w * d); gunC.height = Math.round(h * d); }
     const g = gunG; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const cx = w / 2, cy = h / 2, bl = gunBlocked(); g.strokeStyle = bl ? 'rgba(255,107,107,.9)' : 'rgba(230,255,235,.9)'; g.lineWidth = 1.4;
@@ -1987,7 +1989,7 @@ async function open(o = {}) {
     const order = PHC ? [cm.main, ...cm.phSl] : [cm.main, ...cm.wz.filter(k => k !== cm.main)];
     for (const k of order) { const small = k !== cm.main, r = small ? R[k] : R.main;
       if (k === 'map') drawChart(r, small, now);
-      else if (k === 'eye') renderView(gcam, st.irPal >= 0, ...glr(r), { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] }, !small);
+      else if (k === 'eye') renderView(gcam, st.irPal >= 0, ...glr(r), { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] * NZK }, !small);
       else if (k === 'gun') gunView(r, glr(r), small, W, H);
       else if (k === 'tv') dirView(W, H, now, glr(r));
       }
@@ -2059,7 +2061,7 @@ async function open(o = {}) {
   const dirView = (W, H, now, RG) => { const VR = RG || [0, 0, W, H]; dirEvents(); if (tAll > dir.until) dirNext();
     const d = new T3.Vector3(st.x, st.y + (drone.userData.hc || 0), st.z), fw = new T3.Vector3(Math.sin(st.yaw), 0, -Math.cos(st.yaw)), u = tAll - dir.t0; let look = d.clone(), fov = 40, P = null;
     mapEl.hidden = true; downO.hidden = true; slotEls.forEach(e => e.hidden = true);
-    if (dir.shot === 'dragoneye') { const ir = st.irPal >= 0; renderView(gcam, ir, ...VR, { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] }, true); dTtl.textContent = 'FLY THE DRAGONEYE'; }
+    if (dir.shot === 'dragoneye') { const ir = st.irPal >= 0; renderView(gcam, ir, ...VR, { expo: st.expo, soft: .0011, noise: [.03, .11, .018][timeMode] * NZK }, true); dTtl.textContent = 'FLY THE DRAGONEYE'; }
     else {
       if (dir.shot === 'chase') { P = d.clone().addScaledVector(fw, -16).add(new T3.Vector3(0, 5, 0)); fov = 42; }
       else if (dir.shot === 'orbit') { const a = u * .22 + dir.i; P = d.clone().add(new T3.Vector3(Math.sin(a) * 13, 2.5, Math.cos(a) * 13)); fov = 46; }
@@ -2193,7 +2195,7 @@ async function open(o = {}) {
   { const db = document.createElement('button'); db.type = 'button'; db.className = 'dfDrop'; db.textContent = 'DROP'; db.hidden = !(CAM || SOLOP); root.appendChild(db); on(db, 'pointerdown', e => { e.stopPropagation(); if (CAM) dropN++; else dropBomb(); try { navigator.vibrate && navigator.vibrate(25); } catch (x) { } });
     const pv = document.createElement('button'); pv.type = 'button'; pv.className = 'dfPv'; pv.textContent = 'PC VIEW'; pv.hidden = !CAM; root.appendChild(pv); on(pv, 'pointerdown', e => { e.stopPropagation(); pvN++; try { navigator.vibrate && navigator.vibrate(15); } catch (x) { } }); }
   // ---- phone: flight-app layout like the Airolit ground station (top bar, side bar, attitude ring, telemetry) ----
-  const QG = touch ? (() => {
+  const QG = (touch || FREE) ? (() => {
     const tb = document.createElement('div'); tb.className = 'dfQT';
     tb.innerHTML = '<div class="st"><i class="lg"></i><span class="fs">Flying</span><span class="md"><svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#fff" stroke-width="1.4"><path d="M1 11V3M4 11V1M7 11V5M10 11V2M13 11V6"/></svg><b>Position</b></span></div>'
       + '<span class="ic"><svg width="24" height="18" viewBox="0 0 26 20"><path d="M2 7h5l11-6v18L7 13H2z" fill="#6f7fe0"/><path d="M5 13l2 6h3l-2-6" fill="#6f7fe0"/><path d="M21 6q3 4 0 8" stroke="#6f7fe0" stroke-width="2" fill="none"/></svg></span>'
@@ -2276,7 +2278,7 @@ async function open(o = {}) {
   const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const timeOf = lv => { if (lv === 1 || !TB.length) { TB = [0, ...shuf([1, 2])]; PERM = shuf(LV.map((_, i) => i)); }
     while (TB.length < lv) { const b = shuf([0, 1, 2]); if (b[0] === TB[TB.length - 1]) b.push(b.shift()); TB.push(...b); } return TB[lv - 1]; };
-  const startLevel = lv => { const lvTm = timeOf(lv);
+  const startLevel = lv => { if (FREE) return; const lvTm = timeOf(lv);
     if ((HOST || SOLOP) && enemies.length && lv % 2 === 0) { const ei = (lv / 2 - 1) % enemies.length, e = enemies[ei]; reviveEnemy(e); const stm = lvTm; setTime(stm);
       ms = { p: 'run', kind: 'strike', lv, ti: -1, ei, t0: tAll, c0: 0, ax: 0, az: 0, ar: 0, k: ++sayK, s: `Level ${lv}. Enemy vehicle spotted. It is marked on the map. ${HOST ? 'Switch the computer to the down camera' : 'Tap the down camera window'} and drop on it.` + (stm === 1 ? ' It is dark. Use thermal to find it.' : '') };
       speak(ms.s); return; }
@@ -2603,7 +2605,7 @@ async function open(o = {}) {
         camPrev.mb.lerp(new T3.Vector2(Math.max(-.05, Math.min(.05, -vy / 60 / hf * 1.6)), Math.max(-.05, Math.min(.05, vp / 60 / vf * 1.6))), Math.min(1, d2 * 20));
         const zr = Math.log(Math.max(1, st.zoom) / Math.max(1, camPrev.z)) / d2; camPrev.zr += (zr - camPrev.zr) * Math.min(1, d2 * 6); }
       camPrev.y = hy; camPrev.p = gp2; camPrev.z = st.zoom; camPrev.t = 1; }
-    const post = { mb: camPrev.mb, breath: 1 + Math.max(-.035, Math.min(.035, camPrev.zr * .02)), noise: [.03, .11, .018][timeMode], soft: .0011, blur, shim, sunK, sunUV: new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2), expo: st.expo, crop: irDig ? 8 / st.zoom : 1, fov: irDig ? 6.25 : 0, freeze };
+    const post = { mb: camPrev.mb, breath: 1 + Math.max(-.035, Math.min(.035, camPrev.zr * .02)), noise: [.03, .11, .018][timeMode] * NZK, soft: .0011, blur, shim, sunK, sunUV: new T3.Vector2((sp.x + 1) / 2, (sp.y + 1) / 2), expo: st.expo, crop: irDig ? 8 / st.zoom : 1, fov: irDig ? 6.25 : 0, freeze };
     if (HQ) { if (!hqCast) { hqCast = true; scene.traverse(ob => { if (!(ob.isMesh || ob.isInstancedMesh) || ob === sky || ob === water || ob === floor) return; const m = ob.material; if (!m || m.transparent || m.isMeshBasicMaterial) return; ob.castShadow = true; if (!ob.isInstancedMesh) ob.receiveShadow = true; }); }
       sunL.castShadow = !nightOn; mainCam.getWorldDirection(_d); const ahead = Math.min(220, Math.max(60, mainCam.position.y * 3));
       const cx = mainCam.position.x + _d.x * ahead, cz = mainCam.position.z + _d.z * ahead, cy = groundAt(cx, cz);
@@ -2653,7 +2655,7 @@ async function open(o = {}) {
   };
   $('.dfL').remove(); help.hidden = !!(HOST && o.qr) || CAM;
   trBtn.hidden = true;
-  if (RD && !CAM) { setTime(0); introOn = true; root.classList.add('intro'); const hh = help.hidden; help.hidden = true; afterIntro.push(() => { help.hidden = hh || (touch && !NET); }); }
+  if (RD && !CAM && !FREE) { setTime(0); introOn = true; root.classList.add('intro'); const hh = help.hidden; help.hidden = true; afterIntro.push(() => { help.hidden = hh || (touch && !NET); }); }
   else if (RD) { RD.alt = 50; radarOn = true; radarOnT = -99; setTimeout(boot, 300); }
   else radarOn = true;
   const soloStart = () => { if (touch && !NET) { help.hidden = true; root.querySelector('[data-a=centre]').hidden = false; 
@@ -2674,7 +2676,7 @@ window.deFly={open};
 {const $=id=>document.getElementById(id),btn=$('deFly'),mv=$('mv'),vid=$('flyV');let busy=false,peer=null;
  const OPTS={base:'assets/',flightMin:88,mount:{pos:[-.025,-.06,.65],ry:-Math.PI/2}};
  // map: the start screen's choice, or the commander's choice in the pilot's QR link
- const MAPSEL=()=>{if(/[#&]map=gbg\b/.test(location.hash))return 'gbg';try{return localStorage.getItem('deMap')==='gbg'?'gbg':'sh';}catch(e){return 'sh';}};Object.defineProperty(OPTS,'map',{enumerable:true,get:MAPSEL});
+ const MAPSEL=()=>{if(OPTS.free||/[#&]map=gbg\b/.test(location.hash))return 'gbg';try{return localStorage.getItem('deMap')==='gbg'?'gbg':'sh';}catch(e){return 'sh';}};Object.defineProperty(OPTS,'map',{enumerable:true,get:MAPSEL});
  const MAPQ=()=>MAPSEL()==='gbg'?'&map=gbg':'';
  // trade-show mode: add ?show to the address; the computer starts the game by itself and loops a demo until a phone pairs
  const SHOW=/[?&#]show\b/.test(location.search+location.hash);OPTS.show=SHOW;
@@ -2682,6 +2684,9 @@ window.deFly={open};
   s.attach=c=>{s.conn=c;c.on('data',m=>{if(m&&typeof m.k==='string'&&m.v&&typeof m.v==='object')s.last[m.k]={d:m.v,at:Date.now()};});};return s;};
  const waitFly=async()=>{for(let i=0;i<50&&!window.deFly;i++)await new Promise(r=>setTimeout(r,100));return window.deFly;};
  const done=()=>{busy=false;if(peer){try{peer.destroy();}catch(e){}peer=null;}if(mv)mv.autoRotate=!document.getElementById('top').classList.contains('photo');};
+ {const pb=$('playBtn');for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if(e.isTrusted)window.deFree=OPTS.free=false;},true);}
+  if(pb)pb.addEventListener('click',()=>{window.deFree=OPTS.free=true;const b=phone?btn:$('pcSolo');if(b)b.click();});
+  if(/[#&]play\b/.test(location.hash)&&pb)setTimeout(()=>pb.click(),900);}
  {const pcb=$('pcSolo');if(pcb)pcb.addEventListener('click',async()=>{if(busy)return;busy=true;if(vid)vid.pause();const F=await waitFly();await F.open(Object.assign({},OPTS,{onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});}
  const qrSvg=txt=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});}catch(e){return '';}};
  // the phone must open a public address: inside Airolab (or any local copy) the QR points at the GitHub page instead
@@ -2722,7 +2727,7 @@ window.deFly={open};
  sel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('deMap',b.dataset.m==='gbg'?'gbg':'');say.textContent='';show();});
  box.addEventListener('submit',e=>{e.preventDefault();const k=inp.value.trim();if(k.length<20){say.textContent='That does not look like a Google key.';return;}put('deGoogleKey',k);inp.value='';say.textContent='';show();});
  // a start button with Gothenburg chosen and no key: ask for the key first
- for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if(get('deMap')==='gbg'&&!get('deGoogleKey')&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
+ for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if((get('deMap')==='gbg'||window.deFree)&&!get('deGoogleKey')&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
  if(/cam=/.test(location.hash))sel.hidden=true;show();}
 </script>
 </body>
