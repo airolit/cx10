@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playground VR · CX10 acro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 Poppins,system-ui,sans-serif;color:#f2efe9}
+#view,#view canvas{position:fixed;inset:0;display:block}
+#set{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:94vh;overflow:auto;background:rgba(18,18,20,.92);padding:20px 22px;display:grid;gap:12px;font-family:'Open Sans',sans-serif}
+#set img{height:26px;justify-self:start}
+#set h1{margin:0;font:700 22px Poppins,sans-serif}#set h1 em{font-style:normal;color:#e0663f}
+#set p{margin:0;font-size:13px;opacity:.85}
+#set label{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:10px;font-size:13px}
+#set label b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+#set input[type=range]{width:100%;accent-color:#c14829;height:28px}
+#set input[type=text],#set input[type=password]{width:100%;min-height:44px;background:#26262a;border:1px solid #3a3a40;color:#fff;padding:0 12px;font:14px 'Open Sans',sans-serif}
+#set .row{display:flex;gap:8px;flex-wrap:wrap}
+#set button{min-height:48px;border:0;padding:0 18px;font:700 15px Poppins,sans-serif;cursor:pointer;background:#2c2c31;color:#fff}
+#set button.go{background:#c14829;flex:1}
+#set button[aria-pressed=true]{background:#5a2a1c;box-shadow:inset 0 0 0 2px #e0663f}
+#set a{color:#ffb08f;font-size:13px}
+#pads{font:12px/1.5 ui-monospace,Consolas,monospace;background:#151517;padding:8px 10px;min-height:44px}
+#pads .ax{display:inline-block;width:46px;height:8px;background:#333;margin-right:4px;position:relative;vertical-align:middle}
+#pads .ax i{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#e0663f}
+#msg{position:fixed;z-index:4;left:50%;bottom:24px;transform:translateX(-50%);font:600 14px 'Open Sans',sans-serif;text-shadow:0 1px 3px #000;text-align:center}
+#osd{position:fixed;z-index:4;left:12px;top:10px;font:600 12px/1.5 ui-monospace,Consolas,monospace;text-shadow:0 1px 2px #000;white-space:pre;pointer-events:none}
+#open{position:fixed;z-index:4;right:12px;top:10px;min-height:40px;border:0;padding:0 14px;background:rgba(28,28,28,.75);color:#fff;font:600 13px 'Open Sans',sans-serif;cursor:pointer}
+</style></head><body>
+<div id="view"></div>
+<div id="osd"></div><div id="msg"></div>
+<button id="open" type="button" hidden>Settings</button>
+<form id="set">
+  <img src="assets/airolit-logo.png" alt="Airolit">
+  <h1>Playground <em>VR</em> · CX10 acro camera</h1>
+  <p>Acro flight over Google's real 3D world, seen through the CX10's front camera. Made for the Meta Quest 3 browser, and also works flat on a PC.</p>
+  <input id="gk" type="password" autocomplete="off" placeholder="Google Maps API key (Map Tiles API), kept on this device only">
+  <input id="ll" type="text" autocomplete="off" placeholder="Place: Gothenburg if empty · a name or 57.7118, 11.9672">
+  <label>Camera angle<input id="ca" type="range" min="0" max="60" step="1"><b id="caT"></b></label>
+  <label>Focal length<input id="fl" type="range" min="40" max="150" step="1"><b id="flT"></b></label>
+  <div class="row"><button type="button" id="m3d">3D in the drone</button><button type="button" id="mscr">Big screen</button></div>
+  <p id="mtxt"></p>
+  <p><b>Controllers</b> (move the sticks to see them):</p>
+  <div id="pads">No controller seen yet. Plug it in (USB joystick mode) and move a stick.</div>
+  <div class="row"><button class="go" id="go" type="submit">Load the world</button></div>
+  <p style="font-size:12px;opacity:.7">Left stick: throttle and yaw. Right stick: pitch and roll (mode 2). Throttle 50 % stronger than the normal Playground; mid stick = hover.
+  In VR: A or X = back to the start point · B or Y = 3D / big screen · hold a grip and move the right stick = camera angle (up / down) and focal length (left / right).</p>
+  <a href="playground.html">Normal Playground</a>
+</form>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/",
+  "3d-tiles-renderer":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.js",
+  "3d-tiles-renderer/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.plugins.js",
+  "3d-tiles-renderer/core/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.core-plugins.js"
+}}
+</script>
+<script type="module">
+// Playground VR (Cameron 2026-12-16 14:07-14:14): Playground only, through the CX10's acro camera, for the Quest 3 browser (WebXR).
+// Own address so the normal Playground is untouched. Throttle 50 % stronger, sliders for camera angle and focal length.
+// "3D in the drone": the headset's eyes sit in the drone (head turns look around inside it; the headset sets the field of view, so the
+// focal length cannot apply). "Big screen": the acro picture with the chosen focal length on a large screen in front of you.
+import * as THREE from 'three';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { TilesRenderer } from '3d-tiles-renderer';
+import { GoogleCloudAuthPlugin } from '3d-tiles-renderer/core/plugins';
+import { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin } from '3d-tiles-renderer/plugins';
+
+const V=THREE.Vector3,$=id=>document.getElementById(id),D2R=Math.PI/180,clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const HOME={lat:57.7118,lon:11.9672};
+const THR_UP=1.5*2.3-1;      // normal Playground: top thrust 2.3 g (1 + 1.3); here 50 % more = 3.45 g, hover still at mid stick
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const S={ca:+ls('deVrCam',20),fl:+ls('deVrFov',130),mode:ls('deVrMode','3d')};
+let msgT=0;const msg=(t,ms=3000)=>{$('msg').textContent=t;hudMsg=t;hudMsgT=ms?ms/1000:1e9;clearTimeout(msgT);if(ms)msgT=setTimeout(()=>{$('msg').textContent=''},ms)};
+let hudMsg='',hudMsgT=0;
+function parseLL(t){if(!t)return null;const m=String(t).trim().match(/(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)/);if(!m)return null;const lat=+m[1],lon=+m[2];return Math.abs(lat)<=85&&Math.abs(lon)<=180?{lat,lon}:null}
+const mmOf=hf=>18/Math.tan(hf*D2R/2);   // 35 mm film equivalent of a horizontal field of view
+function setUi(){$('ca').value=S.ca;$('fl').value=S.fl;$('caT').textContent=S.ca+'° up';$('flT').textContent=S.fl+'° · '+mmOf(S.fl).toFixed(0)+' mm';
+  $('m3d').setAttribute('aria-pressed',S.mode==='3d');$('mscr').setAttribute('aria-pressed',S.mode==='scr');
+  $('mtxt').textContent=S.mode==='3d'?'3D: you sit in the drone, real depth, turn your head to look around. The headset decides the field of view, so focal length only applies to the big screen and the flat view.':'Big screen: the acro picture with your focal length on a large screen in front of you. Flat (no depth), closest to real FPV goggles.'}
+$('ca').addEventListener('input',e=>{S.ca=+e.target.value;lset('deVrCam',S.ca);setUi()});
+$('fl').addEventListener('input',e=>{S.fl=+e.target.value;lset('deVrFov',S.fl);setUi()});
+$('m3d').addEventListener('click',()=>{S.mode='3d';lset('deVrMode','3d');setUi()});$('mscr').addEventListener('click',()=>{S.mode='scr';lset('deVrMode','scr');setUi()});
+setUi();
+let KEY=ls('deGoogleKey','');if(KEY)$('gk').placeholder='Google key saved on this device (type a new one to change it)';
+$('ll').value=decodeURIComponent(location.hash.slice(1));
+
+/* controllers: a plugged-in radio / gamepad (Gamepad API, with the layout learned on the game's start screen) and the Quest's own sticks */
+const dz=v=>Math.abs(v)<.06?0:v;
+function radio(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(p=>p&&p.connected&&p.axes.length>=4);if(!g)return null;const a=g.axes;
+  const o={id:g.id,yaw:dz(a[0]||0),thr:-dz(a[1]||0),roll:dz(a[2]||0),pitch:-dz(a[3]||0)};
+  let pm=null;try{pm=(JSON.parse(ls('dePadMap','{}'))||{})[g.id]}catch(e){}
+  if(pm){const A=k=>{const m=pm[k];if(!m)return null;const v=((a[m[0]]||0)-(m[2]||0))*m[1];return Math.abs(v)<.06?0:clamp(v)};for(const[k,f]of[['lx','yaw'],['ly','thr'],['rx','roll'],['ry','pitch']]){const v=A(k);if(v!==null)o[f]=v}}
+  return o}
+function padList(){const ps=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(p=>p&&p.connected);if(!ps.length)return null;
+  return ps.map(p=>`${p.id.slice(0,60)}<br>`+p.axes.slice(0,8).map((v,i)=>`<span class="ax" title="axis ${i}"><i style="left:${(v+1)*50}%"></i></span>`).join('')).join('<br>')}
+setInterval(()=>{if($('set').hidden)return;const h=padList();if(h)$('pads').innerHTML=h},120);
+
+$('set').addEventListener('submit',e=>{e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;lset('deGoogleKey',k)}if(!KEY){msg('Paste your Google key first',3000);return}
+  if(!window._vr)place().then(ll=>start(ll));else enterVR()});
+
+async function place(){const t=$('ll').value.trim();if(!t)return HOME;const ll=parseLL(t);if(ll)return ll;
+  msg('Looking up '+t+'…',0);try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t))).json();if(j&&j[0]){msg('',1);return{lat:+j[0].lat,lon:+j[0].lon}}}catch(e){}
+  msg('Could not find '+t+': flying over Gothenburg',3500);return HOME}
+
+function start(START){
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.NoToneMapping;
+renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local');renderer.xr.setFoveation(1);
+$('view').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const FAR=20000;
+const fcam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.3,FAR);    // the acro camera (flat view and the big screen)
+const rig=new THREE.Group();scene.add(rig);                                   // 3D in the drone: the headset's eyes ride here
+const vcam=new THREE.PerspectiveCamera(90,1,.3,FAR);rig.add(vcam);
+const FOGC=new THREE.Color().setRGB(.76,.83,.90,THREE.SRGBColorSpace);scene.fog=new THREE.Fog(FOGC,3000,FAR*.9);
+scene.add(new THREE.HemisphereLight(0xdfe9f5,0x4a4a40,1.7));const sunL=new THREE.DirectionalLight(0xfff2e0,2.4);sunL.position.set(-.5,.6,.6);scene.add(sunL);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(FAR*.95,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,
+  vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 vD;void main(){vec3 d=normalize(vD);float h=max(d.y,0.);vec3 sun=normalize(vec3(-.5,.6,.6));float s=max(dot(d,sun),0.);
+  vec3 c=mix(vec3(.76,.83,.90),vec3(.29,.47,.76),pow(h,.55))+vec3(1.,.95,.85)*(pow(s,8.)*.2+pow(s,900.)*4.);if(d.y<0.)c=vec3(.76,.83,.90);gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+  }`}));sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
+
+/* Google photorealistic 3D tiles (lighter settings than the PC Playground: the Quest draws two eyes on a phone chip) */
+const tiles=new TilesRenderer();
+tiles.registerPlugin(new GoogleCloudAuthPlugin({apiToken:KEY,autoRefreshToken:true,useRecommendedSettings:false}));
+tiles.registerPlugin(new GLTFExtensionsPlugin({dracoLoader:new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')}));
+tiles.registerPlugin(new TileCompressionPlugin());tiles.registerPlugin(new TilesFadePlugin());
+tiles.registerPlugin(new ReorientationPlugin({lat:START.lat*D2R,lon:START.lon*D2R,height:0}));
+tiles.errorTarget=16;Object.assign(tiles.lruCache,{minSize:3500,maxSize:5500,minBytesSize:.25*2**30,maxBytesSize:.4*2**30});
+tiles.parseQueue.maxJobs=4;tiles.downloadQueue.maxJobsPerOrigin=20;
+scene.add(tiles.group);
+let tcam=null;function tilesCam(c,w,h){if(tcam===c)return;if(tcam)try{tiles.deleteCamera(tcam)}catch(e){}tcam=c;tiles.setCamera(c);tiles.setResolution(c,w,h)}
+tilesCam(fcam,innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());
+let failed=false,loaded=false;for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEventListener(ev,()=>{loaded=true});
+tiles.addEventListener('load-error',()=>{if(loaded||failed)return;failed=true;msg('Google refused the map: check the key and that the Map Tiles API is on',0)});
+
+/* big screen (in VR): the acro picture drawn into a texture and shown 3.2 m wide, 2.6 m in front */
+const RT=new THREE.WebGLRenderTarget(1600,900,{colorSpace:THREE.SRGBColorSpace,samples:2});
+const scr=new THREE.Scene();scr.background=new THREE.Color(0x0b0b0c);const scam=new THREE.PerspectiveCamera(90,1,.05,100);scr.add(scam);
+const screenM=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({map:RT.texture,toneMapped:false}));screenM.position.set(0,0,-2.6);scr.add(screenM);
+
+/* readout panel: in the drone below your view (3D) or under the big screen */
+const HC=document.createElement('canvas');HC.width=1024;HC.height=192;const HG=HC.getContext('2d'),HT=new THREE.CanvasTexture(HC);HT.colorSpace=THREE.SRGBColorSpace;
+const hudMat=new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false});
+const hud3=new THREE.Mesh(new THREE.PlaneGeometry(.64,.12),hudMat);hud3.position.set(0,-.38,-1);hud3.rotation.x=-.35;hud3.renderOrder=10;hud3.visible=false;rig.add(hud3);
+const hudS=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.3),hudMat);hudS.position.set(0,-1.15,-2.5);hudS.rotation.x=-.3;scr.add(hudS);
+
+/* state and the acro model (same rate model as the Playground's Acro, 50 % more thrust) */
+const pos=new V(),vel=new V(),q=new THREE.Quaternion(),safe=new V(),home=new V();let spawnN=0,yaw=0,spawning=true,settle=0,groundY=null,gT=0,crashT=0,air=0;
+const ray=new THREE.Raycaster();ray.firstHitOnly=true;const DOWN=new V(0,-1,0),tv=new V(),tn=new V();
+const hit=(o,d,far)=>{ray.set(o,d);ray.far=far;const h=ray.intersectObject(tiles.group,true);return h.length?h[0]:null};
+function reset(){spawning=true;pos.set(0,2500,0);vel.set(0,0,0);yaw=0;q.identity()}
+function crash(){msg('Crashed! Back on the ground',2200);pos.copy(safe);pos.y+=2;vel.set(0,0,0);q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));crashT=1}
+reset();
+const _aw=new V(),_aq=new THREE.Quaternion(),_au=new V(),_af=new V();
+function acroStep(dt,f,r,u,yw){const ex=v=>.45*v+.55*v*v*v;
+  _aw.set(-ex(f)*6.5,-ex(yw)*4,-ex(r)*6.5);const ang=_aw.length()*dt;if(ang>1e-6){_aq.setFromAxisAngle(_aw.normalize(),ang);q.multiply(_aq).normalize()}
+  _au.set(0,1,0).applyQuaternion(q);const thrust=9.81*Math.max(0,u>=0?1+u*THR_UP:1+u*1.3);const sp=vel.length(),drag=.06+.009*sp;
+  vel.x+=(_au.x*thrust-vel.x*drag)*dt;vel.y+=(_au.y*thrust-9.81-vel.y*drag)*dt;vel.z+=(_au.z*thrust-vel.z*drag)*dt;
+  _af.set(0,0,-1).applyQuaternion(q);if(Math.hypot(_af.x,_af.z)>.05)yaw=Math.atan2(-_af.x,-_af.z)}
+
+/* keyboard (PC test): W S pitch, A D roll, Q E yaw, R F throttle */
+const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
+const K=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);
+/* the Quest's own controllers (inside VR they are not in navigator.getGamepads) */
+let lastBtn={};
+function xrPads(){const s=renderer.xr.getSession();const o={l:null,r:null};if(!s)return o;for(const src of s.inputSources){if(src.gamepad&&(src.handedness==='left'||src.handedness==='right'))o[src.handedness[0]]=src.gamepad}return o}
+const press=(g,i,k)=>{const p=!!(g&&g.buttons[i]&&g.buttons[i].pressed),was=lastBtn[k];lastBtn[k]=p;return p&&!was};
+
+$('open').addEventListener('click',()=>{$('set').hidden=false;$('open').hidden=true;$('go').textContent=navigator.xr?'Enter VR':'Fly (flat)'});
+async function enterVR(){if(!navigator.xr||!(await navigator.xr.isSessionSupported('immersive-vr').catch(()=>false))){$('set').hidden=true;$('open').hidden=false;msg('No VR headset here: flying flat. On the Quest 3 open this page in its browser.',4000);return}
+  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});renderer.xr.setFramebufferScaleFactor(1);await renderer.xr.setSession(s);
+    $('set').hidden=true;s.addEventListener('end',()=>{$('set').hidden=false;$('open').hidden=true;tilesCam(fcam,innerWidth,innerHeight)})}catch(e){msg('The headset would not start VR: '+e.message,5000)}}
+window._vr={get pos(){return pos},get q(){return q},enterVR};
+$('set').hidden=true;$('open').hidden=false;
+msg(navigator.xr?'Loading the world… then press Settings and Enter VR':'Loading the world…',4000);
+
+const clock=new THREE.Timer(),TILT=new THREE.Quaternion(),X=new V(1,0,0);let hudT=0,last='';
+function frame(){
+  clock.update();const dt=Math.min(clock.getDelta(),.04);crashT=Math.max(0,crashT-dt);hudMsgT-=dt;
+  const xr=renderer.xr.isPresenting,R=radio(),P=xrPads();
+  let pitch=K('KeyW','KeyS'),roll=K('KeyD','KeyA'),yIn=K('KeyE','KeyQ'),thr=K('KeyR','KeyF');
+  const grip=P.l&&((P.l.buttons[1]&&P.l.buttons[1].pressed)||(P.r&&P.r.buttons[1]&&P.r.buttons[1].pressed));
+  if(R){pitch+=R.pitch;roll+=R.roll;yIn+=R.yaw;thr+=R.thr}
+  else if(!grip){if(P.l){yIn+=dz(P.l.axes[2]||0);thr+=-dz(P.l.axes[3]||0)}if(P.r){roll+=dz(P.r.axes[2]||0);pitch+=-dz(P.r.axes[3]||0)}}
+  if(grip&&P.r){const cy=-dz(P.r.axes[3]||0),cx=dz(P.r.axes[2]||0);if(cy||cx){S.ca=Math.round(clamp(S.ca+cy*30*dt,0,60)*10)/10;S.fl=Math.round(clamp(S.fl+cx*40*dt,40,150)*10)/10;hudMsg=`CAMERA ${Math.round(S.ca)}° UP · FOCAL ${Math.round(S.fl)}° (${mmOf(S.fl).toFixed(0)} mm)`;hudMsgT=1.5;lset('deVrCam',Math.round(S.ca));lset('deVrFov',Math.round(S.fl))}}
+  if(press(P.r,4,'a')||press(P.l,4,'x')){reset();msg('Back to the start point',1500)}
+  if(press(P.r,5,'b')||press(P.l,5,'y')){S.mode=S.mode==='3d'?'scr':'3d';lset('deVrMode',S.mode);msg(S.mode==='3d'?'3D in the drone':'Big screen',1500)}
+  pitch=clamp(pitch);roll=clamp(roll);yIn=clamp(yIn);thr=clamp(thr);
+  if(spawning){vel.set(0,0,0);if(loaded&&(++spawnN%10===0)){const h=hit(tv.set(0,12000,0),DOWN,30000);if(h){groundY=h.point.y;pos.set(0,groundY+.5,0);home.copy(pos);safe.copy(pos);spawning=false;settle=8;msg('On the ground · throttle up to take off',3000)}}}
+  else acroStep(dt,pitch,roll,thr,yIn);
+  const step=new V().copy(vel).multiplyScalar(dt),sl=step.length(),sp=vel.length();
+  if(!spawning&&sl>1e-4&&crashT<=0){const h=hit(pos,tv.copy(step).normalize(),sl+1.2);if(h){if(sp>7)crash();else{tn.copy(h.face?h.face.normal:tv.set(0,1,0)).transformDirection(h.object.matrixWorld);const vn=vel.dot(tn);if(vn<0)vel.addScaledVector(tn,-vn*1.2);step.copy(vel).multiplyScalar(dt)}}}
+  if(!spawning)pos.add(step);
+  gT-=dt;if(!spawning&&gT<=0){gT=.06;const h=hit(tv.copy(pos).setY(pos.y+300),DOWN,2000);groundY=h?h.point.y:null}
+  if(settle>0){settle-=dt;if(Math.abs(pitch)+Math.abs(roll)+Math.abs(yIn)>.1||thr>.05)settle=0;else if(groundY!==null){pos.y=groundY+.5;vel.set(0,0,0);q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));home.copy(pos);safe.copy(pos)}}
+  let landed=false;
+  if(!spawning&&groundY!==null&&pos.y<groundY+.55){if((sp>7||_au.set(0,1,0).applyQuaternion(q).y<.55)&&crashT<=0&&settle<=0)crash();else{pos.y=groundY+.5;if(vel.y<0)vel.y=0;vel.x*=.9;vel.z*=.9;landed=true}}
+  if(groundY!==null&&pos.y>groundY+1500){pos.y=groundY+1500;if(vel.y>0)vel.y=0}
+  if(!landed&&!spawning)air+=dt;
+  if(!spawning&&groundY!==null&&pos.y-groundY>3&&Math.random()<.03)safe.copy(pos);
+  /* cameras: the acro camera tilted up by the slider; the headset's eyes ride in the same spot */
+  TILT.setFromAxisAngle(X,S.ca*D2R);
+  fcam.position.copy(pos);fcam.quaternion.copy(q).multiply(TILT);
+  rig.position.copy(pos);rig.quaternion.copy(fcam.quaternion);rig.updateMatrixWorld(true);
+  sky.position.copy(pos);
+  const agl=groundY===null?0:pos.y-groundY;
+  /* readouts */
+  hudT-=dt;if(hudT<=0){hudT=.1;const s=Math.floor(air),line1=spawning?(failed?'NO MAP: check the Google key':'LOADING THE WORLD…'):`ACRO   ALT ${Math.round(agl)} m   SPD ${sp.toFixed(1)} m/s   ${landed?'LANDED':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}`;
+    const line2=hudMsgT>0&&hudMsg?hudMsg:`THR ${Math.round((thr+1)*50)}%   CAMERA ${Math.round(S.ca)}° UP   ${S.mode==='scr'||!xr?'FOCAL '+Math.round(S.fl)+'°':'3D'}   ${R?'RADIO':xr&&(P.l||P.r)?'QUEST STICKS':'NO CONTROLLER'}`;
+    const txt=line1+'|'+line2;if(txt!==last){last=txt;HG.clearRect(0,0,1024,192);HG.fillStyle='rgba(10,10,12,.6)';HG.fillRect(0,0,1024,192);HG.fillStyle='#fff';HG.font='600 44px Consolas,monospace';HG.textAlign='center';HG.textBaseline='middle';HG.fillText(line1,512,62);HG.fillStyle='#ffb08f';HG.font='600 36px Consolas,monospace';HG.fillText(line2,512,134);HT.needsUpdate=true}
+    $('osd').textContent=line1+'\n'+line2}
+  /* draw */
+  const hf=S.fl*D2R;
+  if(!xr){const a=innerWidth/innerHeight;fcam.aspect=a;fcam.fov=2*Math.atan(Math.tan(hf/2)/a)/D2R;fcam.updateProjectionMatrix();tilesCam(fcam,innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());fcam.updateMatrixWorld();tiles.update();renderer.render(scene,fcam)}
+  else if(S.mode==='3d'){hud3.visible=true;const xc=renderer.xr.getCamera();tilesCam(xc,1800,1900);tiles.update();renderer.render(scene,vcam)}
+  else{hud3.visible=false;fcam.aspect=16/9;fcam.fov=2*Math.atan(Math.tan(hf/2)/(16/9))/D2R;fcam.updateProjectionMatrix();fcam.updateMatrixWorld();tilesCam(fcam,1600,900);tiles.update();
+    const cur=renderer.getRenderTarget();renderer.xr.enabled=false;renderer.setRenderTarget(RT);renderer.render(scene,fcam);renderer.xr.enabled=true;renderer.setRenderTarget(cur);renderer.render(scr,scam)}
+}
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight)});
+renderer.setAnimationLoop(frame);
+}
+</script>
+</body></html>
