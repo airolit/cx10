@@ -10,6 +10,7 @@
 <meta property="og:image" content="assets/og.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d0d0e">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/+esm","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","3d-tiles-renderer":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.js","3d-tiles-renderer/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.plugins.js","3d-tiles-renderer/core/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.core-plugins.js"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;background:#0d0d0e;color:#f2efe9;font-family:Poppins,system-ui,sans-serif}
@@ -34,6 +35,7 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
 @media(max-height:520px){h1{font-size:44px}.land p{font-size:13px;margin-top:8px}.land .list,.land .foot{display:none}.logo{height:26px}.k{font-size:12px}.pair{margin-top:10px}}
 .ways{display:grid;grid-template-columns:repeat(2,minmax(0,350px));gap:10px;margin-top:22px}.ways .w{position:relative;background:rgba(13,13,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:16px 18px;border-left:3px solid rgba(236,233,228,.25)}.ways .best{border-left-color:#c14829}.ways span{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#c14829;color:#fff;padding:3px 8px;margin-bottom:8px}.ways span.ok{background:rgba(236,233,228,.16)}.ways h4{margin:0 0 4px;font-size:17px}.ways p{margin:0;font-size:13px;line-height:1.5;color:#cfcac3}.hh{margin:22px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfcac3}@media(max-width:700px){.ways{grid-template-columns:minmax(0,1fr)}}.howto{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:10px;margin-top:20px}.howto>div{background:rgba(13,13,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:14px 16px}.howto b{font:700 30px/1 "Barlow Condensed",sans-serif;color:#db5c3d}.howto h4{margin:6px 0 5px;font:700 20px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff}.howto p{margin:0;font-size:13px;line-height:1.45;color:#e2ded7;max-width:none;text-shadow:none}.howto em{font-style:normal;color:#fff;font-weight:600}.alone{font-size:13px;color:#cfcac3;margin:10px 0 0}@media(max-width:760px){.howto{grid-template-columns:minmax(0,1fr)}}@media(max-height:520px){.land{padding:max(14px,env(safe-area-inset-top)) max(4vw,max(16px,env(safe-area-inset-right))) max(20px,env(safe-area-inset-bottom)) max(4vw,max(16px,env(safe-area-inset-left)))}.k{padding-top:44px;margin-top:0}h1{font-size:38px}.ways{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;max-width:760px}.ways .w{padding:10px 12px}.ways h4{font-size:15px}.ways p{font-size:12px;line-height:1.4}.hh{margin-top:12px}.howto{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px;max-width:760px}.howto>div{padding:9px 11px}.howto b{font-size:22px}.howto h4{font-size:16px;margin:3px 0}.howto p{font-size:12px}.pair{margin-top:8px}.pair input{font-size:24px;padding:5px 10px}}
 .list{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.list span{font-size:12px;padding:5px 10px;background:rgba(236,233,228,.12)}
+.maps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:20px}.maps span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfcac3;margin-right:4px}.maps button{border:1px solid rgba(255,255,255,.35);background:rgba(13,13,14,.55);color:#fff;padding:10px 14px;font:500 14px Poppins,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.maps button[aria-pressed=true]{background:#c14829;border-color:#c14829}.gkey{margin-top:12px;max-width:540px;background:rgba(13,13,14,.78);padding:14px 16px;border-left:3px solid #c14829}.gkey p{margin:0 0 10px;font-size:13px;max-width:none}.gkey div{display:flex;gap:8px}.gkey input{flex:1;min-width:0;font:15px Poppins,sans-serif;padding:10px;background:#0d0d0e;color:#fff;border:1px solid rgba(255,255,255,.35)}.gkey button{border:0;background:#c14829;color:#fff;font:600 14px Poppins,sans-serif;padding:0 16px;cursor:pointer}.gkey a{color:#ffb4a0}
 .foot{margin-top:22px;font-size:11px;color:rgba(255,255,255,.6);max-width:620px}
 </style>
 </head>
@@ -44,6 +46,8 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
   <div class="k">Airolit CX10 · DragonEye 2</div>
   <h1>Fly the <em>DragonEye</em></h1>
   <p id="lead">Fly the CX10 over the Sandhamn archipelago at sunset, at night and by day. <b>1 player:</b> play on your phone. <b>2 players:</b> the commander starts first, on a computer or a phone, then the pilot joins with a phone.</p>
+  <div class="maps" id="mapSel" role="group" aria-label="Map"><span>Map</span><button type="button" data-m="sh" aria-pressed="true">Sandhamn archipelago</button><button type="button" data-m="gbg" aria-pressed="false">Gothenburg · real 3D city</button></div>
+  <form class="gkey" id="gkeyBox" hidden><p>Gothenburg is Google's photorealistic 3D map. Paste your own Google Maps key with the <b>Map Tiles API</b> turned on. It is kept on this device only, and the pilot's phone gets it over the direct game link.</p><div><input id="gkeyIn" type="password" autocomplete="off" placeholder="Google Maps API key"><button type="submit">Save key</button></div><p id="gkeyMsg" style="margin:8px 0 0"></p></form>
   <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" onclick="location.href='playground.html'">🏙️ Playground: fly acro over real Gothenburg</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button></div>
   <div class="ways"><div class="w best"><span>1 player</span><h4>Your phone</h4><p>Open this page on your phone and press <em>Fly on this phone</em>. You fly the CX10 and work the DragonEye camera.</p></div><div class="w"><span class="ok">2 players</span><h4>Commander first, then the pilot</h4><p>The commander starts on a computer, or on a phone in landscape: it becomes the command screen on HMS Visby, with the chart, the guns and the CX10's camera. Then the pilot scans its QR code with a phone and flies the CX10.</p></div></div><p class="hh">How to start 2 players</p><div class="howto"><div><b>1</b><h4>Start the commander</h4><p>On a computer press <em>Start 2-player mission</em>, on a phone <em>Be the commander on this phone</em>. A QR code appears.</p></div><div><b>2</b><h4>Scan it with the phone</h4><p>It connects by itself. The phone is the CX10 pilot.</p></div><div><b>3</b><h4>Work together</h4><p>The commander tasks the pilot, confirms each contact and fires the Visby's gun. The pilot finds, locks on and photographs.</p></div></div>
   
@@ -91,6 +95,7 @@ const CSS = `
 #defly .dfBar button[aria-pressed=true]{background:#c14829;color:#fff}
 #defly .dfBar label{display:flex;align-items:center;gap:8px;padding:0 6px;color:#cfcac3}
 #defly .dfBar input{width:150px;accent-color:#c14829}
+#defly .dfGoog{position:absolute;z-index:6;left:8px;bottom:3px;font-size:10px;line-height:1.2;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;pointer-events:none;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#defly .dfGoog b{font-size:12px}
 #defly .dfCred{position:absolute;left:16px;bottom:16px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none;max-width:30vw}
 #defly .dfHelp{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));background:rgba(12,13,15,.93);padding:22px 24px;border:1px solid rgba(255,255,255,.12)}
 #defly .dfHelp h3{margin:0 0 4px;font:700 28px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
@@ -283,6 +288,10 @@ const CSS = `
 
 async function open(o = {}) {
   const base = o.base || 'assets/';
+  // map: Sandhamn (the simulator's generated islands) or Gothenburg (Google Photorealistic 3D Tiles; each player's own Map Tiles key, kept in this browser)
+  const GB = o.map === 'gbg', MP = GB ? 'gb-' : 'sh-', MAPN = GB ? 'Gothenburg' : 'Sandhamn';
+  const GB_H = 37, GB_DY = -0.6, GB_ROT = Math.PI;   // Gothenburg: ellipsoid height of the sea at the map centre; small lift and turn of the 3D city to line up with the map
+  let GKEY = o.gkey || ''; if (GB && !GKEY) { try { GKEY = localStorage.getItem('deGoogleKey') || ''; } catch (e) { } }
   const NET = o.net || null, CAM = o.mode === 'cam' && !!NET, HOST = o.mode === 'host' && !!NET;
   const root = document.createElement('div'); root.id = 'defly';
   if (!document.getElementById('deflyCss')) { const s = document.createElement('style'); s.id = 'deflyCss'; s.textContent = CSS; document.head.appendChild(s); }
@@ -295,7 +304,7 @@ async function open(o = {}) {
   <div class="dfGrain"></div>
   <div class="dfPip"><span></span></div>
   <canvas class="dfMap" hidden></canvas>
-  <div class="dfTop"><div class="dfTag"><i>SIM</i>DragonEye 2 · simulated view · Sandhamn</div><div class="dfTag dfNet" hidden></div></div>
+  <div class="dfTop"><div class="dfTag"><i>SIM</i>DragonEye 2 · simulated view · ${MAPN}</div><div class="dfTag dfNet" hidden></div></div>
   <button class="dfX" aria-label="Close">×</button>
   <div class="dfMsg"></div>
   <div class="dfRotate"><div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 14a9 9 0 0 0 6 7M21 10a9 9 0 0 0-6-7"/></svg><b>Turn your phone sideways</b><span>The DragonEye works in landscape</span></div></div>
@@ -324,13 +333,13 @@ async function open(o = {}) {
     <button data-a="swap">Swap views</button>
     <button data-a="help">Controls</button>
   </div>
-  <div class="dfCred">Map: Airolit simulator · coastlines © OpenStreetMap contributors · simplified 3D, not real DragonEye footage</div>
+  <div class="dfCred">${GB ? '3D city: Google · water and streets © OpenStreetMap contributors · simulated view, not real DragonEye footage' : 'Map: Airolit simulator · coastlines © OpenStreetMap contributors · simplified 3D, not real DragonEye footage'}</div>${GB ? '<div class="dfGoog"><b>Google</b> <span></span></div>' : ''}
   <div class="dfHelp" hidden><h3>Fly the DragonEye</h3><p>The main screen is the DragonEye 2 camera. The small window shows the drone. Click a boat or a person to lock on and track it.</p>
    <table><tr><td>W A S D</td><td>Fly forward, back, left, right</td></tr><tr><td>Q E</td><td>Turn</td></tr><tr><td>R / Space · F</td><td>Climb · descend</td></tr>
    <tr><td>Drag · arrow keys</td><td>Point the camera</td></tr><tr><td>Mouse wheel · + −</td><td>Zoom</td></tr><tr><td>T</td><td>Thermal: white hot, black hot, colour</td></tr>
    <tr><td>Click a target · Enter</td><td>Track it (Enter picks the one nearest the crosshair)</td></tr><tr><td>V · Esc</td><td>Swap views · close</td></tr>
    <tr><td>Game controller</td><td>Left stick climb/turn, right stick fly · R2 zoom in, R1 zoom out · L1 camera up, L2 camera down · △ thermal</td></tr></table><button>Start flying</button></div>
-  <div class="dfL"><div><b>Loading Sandhamn</b><span class="dfLt">Starting the 3D engine…</span></div></div>`;
+  <div class="dfL"><div><b>Loading ${MAPN}</b><span class="dfLt">Starting the 3D engine…</span></div></div>`;
   document.body.appendChild(root);
   const $ = s => root.querySelector(s);
   const VW = () => root.clientWidth || window.innerWidth, VH = () => root.clientHeight || window.innerHeight;
@@ -365,7 +374,7 @@ async function open(o = {}) {
   // ---------- load map data ----------
   loadT.textContent = 'Loading the map…';
   const img = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  const [mp, hImg] = await Promise.all([fetch(base + 'sh-map.json').then(r => r.json()), img(base + 'sh-height.png')]);
+  const [mp, hImg] = await Promise.all([fetch(base + MP + 'map.json').then(r => r.json()), img(base + MP + 'height.png')]);
   const shipsP = (() => { const l = new GLTFLoader(); return Promise.all(['sh-visby.gltf.json', 'sh-usv.gltf.json'].map(f => l.loadAsync(base + f).then(g => g.scene).catch(() => null))); })();
   const treesBuf = (() => { const s = atob(mp.trees_b64 || ''), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })();
   if (!alive) return { close };
@@ -373,14 +382,18 @@ async function open(o = {}) {
   const hc = document.createElement('canvas'); hc.width = N; hc.height = N; const hg = hc.getContext('2d', { willReadFrequently: true }); hg.drawImage(hImg, 0, 0);
   const hd = hg.getImageData(0, 0, N, N).data, HT = new Float32Array(N * N);
   for (let i = 0; i < N * N; i++) HT[i] = (hd[i * 4] * 256 + hd[i * 4 + 1]) / 1000 + HMIN;
-  const heightAt = (x, z) => {
+  const heightGrid = (x, z) => {
     let c = (x + S / 2) / S * (N - 1), r = (z + S / 2) / S * (N - 1);
     c = Math.max(0, Math.min(N - 1.001, c)); r = Math.max(0, Math.min(N - 1.001, r));
     const c0 = c | 0, r0 = r | 0, a = c - c0, b = r - r0, i = r0 * N + c0;
     return HT[i] * (1 - a) * (1 - b) + HT[i + 1] * a * (1 - b) + HT[i + N] * (1 - a) * b + HT[i + N + 1] * a * b;
   };
+  // Gothenburg: water comes from the map; land heights (streets, roofs, hills) from the 3D city, sampled by rays around the drone, the camera and the targets (4 m cells)
+  const GH_N = GB ? 1500 : 0, GH_C = S / (GH_N || 1), GHT = GB ? new Float32Array(GH_N * GH_N).fill(NaN) : null;
+  const ghIdx = (x, z) => { const c = Math.floor((x + S / 2) / GH_C), r = Math.floor((z + S / 2) / GH_C); return c < 0 || r < 0 || c >= GH_N || r >= GH_N ? -1 : r * GH_N + c; };
+  const heightAt = GB ? (x, z) => { const g = heightGrid(x, z); if (g < 0) return g; const i = ghIdx(x, z); if (i < 0) return g; const v = GHT[i]; return v === v ? v : g; } : heightGrid;
   // ---- HMS Visby, parked at anchor off the shore: the drone takes off from her helideck ----
-  const VIS = (() => {
+  const VIS = mp.vis ? { x: mp.vis[0], z: mp.vis[1], yaw: mp.vis[2], c: Math.cos(mp.vis[2]), s: Math.sin(mp.vis[2]) } : (() => {
     const [x0, z0] = mp.start, R = mp.routes || [];
     const deep = (x, z, r) => { if (heightAt(x, z) > -3) return false; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; if (heightAt(x + Math.cos(a) * r, z + Math.sin(a) * r) > -1.5) return false; } return true; };
     const clear = (x, z) => { for (const r of R) for (const q of r) if (Math.hypot(q[0] - x, q[1] - z) < 70) return false; return true; };
@@ -403,8 +416,8 @@ async function open(o = {}) {
   // no houses standing in the water: every corner of a house must be on land
   if (mp.buildings) mp.buildings = mp.buildings.filter(b => { const [cx, cz, w, l, ang] = b, ca = Math.cos(ang), sa = Math.sin(ang);
     for (const [lx, lz] of [[0, 0], [-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]]) if (heightAt(cx + lx * ca - lz * sa, cz + lx * sa + lz * ca) < .35) return false; return true; });
-  const LAT0 = 59.2935, LON0 = 18.911, CN = mp.centre.north, CE = mp.centre.east;
-  const latlon = (x, z) => { const n = CN - z, e = CE + x; return [LAT0 + n / 110540, LON0 + e / (111320 * Math.cos(LAT0 * Math.PI / 180))]; };
+  const LAT0 = mp.centre.lat ?? 59.2935, LON0 = mp.centre.lon ?? 18.911, CN = mp.centre.north, CE = mp.centre.east;
+  const latlon = (x, z) => { const n = CN - z, e = CE + x; return [LAT0 + n / (mp.centre.kz || 110540), LON0 + e / (mp.centre.kx || 111320 * Math.cos(LAT0 * Math.PI / 180))]; };
 
   // ---------- renderer, scene, cameras ----------
   renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -475,7 +488,8 @@ async function open(o = {}) {
   const swaps = []; // [obj, eoMaterial, irMaterial]
   const dual = (obj, eo, ir) => { obj.material = eo; swaps.push([obj, eo, ir]); return obj; };
   let modeIR = false;
-  const setMode = ir => { if (ir === modeIR) return; modeIR = ir; for (const [obj, eo, irm] of swaps) obj.material = ir ? irm : eo; scene.fog = ir ? null : FOG_EO; };
+  const tileSw = new Set();   // Gothenburg city tiles: colour material and thermal material each
+  const setMode = ir => { if (ir === modeIR) return; modeIR = ir; for (const [obj, eo, irm] of swaps) obj.material = ir ? irm : eo; for (const m of tileSw) m.material = ir ? m.userData.irM : m.userData.eoM; scene.fog = ir ? null : FOG_EO; };
   scene.fog = FOG_EO;
 
   // sky dome
@@ -521,7 +535,7 @@ async function open(o = {}) {
   loadT.textContent = 'Building the islands…';
   const tl = new T3.TextureLoader();
   const ld = u => new Promise((res, rej) => tl.load(u, res, undefined, rej));
-  const [colTex, tmpTex] = await Promise.all([ld(base + 'sh-color.jpg'), ld(base + 'sh-temp.png')]);
+  const [colTex, tmpTex] = await Promise.all([ld(base + MP + 'color.jpg'), ld(base + MP + 'temp.png')]);
   colTex.colorSpace = T3.SRGBColorSpace; colTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const tg = new T3.PlaneGeometry(S, S, N - 1, N - 1); tg.rotateX(-Math.PI / 2);
   { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, HT[i] < .3 ? HT[i] - 1.6 : HT[i]); tg.computeVertexNormals(); }   // sea bed kept well under the water so the two never fight for the same pixels far away (that flickered)
@@ -548,6 +562,41 @@ async function open(o = {}) {
     atmoU(sh);
   };
   const terrain = dual(new T3.Mesh(tg), terrEO, irMat(0, { tex: tmpTex })); scene.add(terrain);
+  let tiles = null, cityG = null, tileFail = '', tileCams = [];
+  const uTint = { value: new T3.Color(1, .88, .76) };   // the photo city at dusk / night / day
+  if (GB) {
+    terrain.visible = false;
+    loadT.textContent = 'Loading the Google 3D city…';
+    let TR; try { TR = await Promise.all([import('3d-tiles-renderer'), import('3d-tiles-renderer/core/plugins'), import('3d-tiles-renderer/plugins'), import('three/addons/loaders/DRACOLoader.js')]); }
+    catch (e) { loadT.textContent = 'Could not load the 3D city library. Check your connection and try again.'; return { close }; }
+    if (!alive) return { close };
+    const [{ TilesRenderer }, { GoogleCloudAuthPlugin }, { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin }, { DRACOLoader }] = TR;
+    tiles = new TilesRenderer();
+    tiles.registerPlugin(new GoogleCloudAuthPlugin({ apiToken: GKEY, autoRefreshToken: true, useRecommendedSettings: false }));
+    tiles.registerPlugin(new GLTFExtensionsPlugin({ dracoLoader: new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/') }));
+    tiles.registerPlugin(new TileCompressionPlugin()); tiles.registerPlugin(new TilesFadePlugin());
+    // the map centre at the origin, up = +y; h = ellipsoid height of the sea here, so the sea is at about y = 0
+    tiles.registerPlugin(new ReorientationPlugin({ lat: LAT0 * Math.PI / 180, lon: LON0 * Math.PI / 180, height: GB_H }));
+    // phones: coarser detail and a smaller tile cache so they stay smooth; computers get more detail
+    tiles.errorTarget = touch ? 22 : 10;
+    Object.assign(tiles.lruCache, touch ? { minSize: 3500, maxSize: 5500, minBytesSize: .25 * 2 ** 30, maxBytesSize: .35 * 2 ** 30 } : { minSize: 9000, maxSize: 13000, minBytesSize: .6 * 2 ** 30, maxBytesSize: .9 * 2 ** 30 });
+    tiles.parseQueue.maxJobs = touch ? 4 : 10; tiles.downloadQueue.maxJobsPerOrigin = touch ? 20 : 40;
+    // the plugin places tiles.group itself; our own lift and turn go on a parent group
+    cityG = new T3.Group(); cityG.position.y = GB_DY; cityG.rotation.y = GB_ROT; cityG.add(tiles.group); scene.add(cityG);
+    const tileIR = map => new T3.ShaderMaterial({ uniforms: { ...U, uTex: { value: map } },
+      vertexShader: 'varying vec2 vUv;varying float vDist;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vDist=-mv.z;gl_Position=projectionMatrix*mv;}',
+      fragmentShader: PAL + `uniform float uTime,uAmb,uFar;uniform sampler2D uTex;varying vec2 vUv;varying float vDist;void main(){vec3 c=texture2D(uTex,vUv).rgb;float l=dot(c,vec3(.3,.59,.11));
+        float T=.09+l*.3;T=mix(T,uAmb,smoothstep(0.,uFar,vDist)*.6);T+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.035;gl_FragColor=vec4(pal(agc(T)),1.);}` });
+    const tintEO = sh => { sh.uniforms.uTint = uTint; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTint;').replace('#include <fog_fragment>', 'gl_FragColor.rgb*=uTint;\n#include <fog_fragment>'); };
+    tiles.addEventListener('load-model', ({ scene: ts }) => ts.traverse(n => { if (!n.isMesh || !n.material) return; const eo = n.material;
+      eo.toneMapped = false; eo.onBeforeCompile = tintEO; eo.customProgramCacheKey = () => 'gbTile' + (eo.map ? 1 : 0); eo.needsUpdate = true;
+      n.userData.eoM = eo; n.userData.irM = eo.map ? tileIR(eo.map) : irMat(.2); n.material = modeIR ? n.userData.irM : eo; tileSw.add(n); }));
+    tiles.addEventListener('dispose-model', ({ scene: ts }) => ts.traverse(n => { if (!tileSw.has(n)) return; tileSw.delete(n); if (n.userData.irM && n.userData.irM.uniforms && n.userData.irM.uniforms.uTex) n.userData.irM.dispose(); }));
+    let tileOk = false; for (const ev of ['load-root-tileset', 'load-tile-set', 'load-tileset']) tiles.addEventListener(ev, () => { tileOk = true; });
+    tiles.addEventListener('load-error', async () => { if (tileOk || tileFail) return; tileFail = 'Google did not send the 3D city.';
+      try { const r = await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + encodeURIComponent(GKEY)); const j = await r.json(); if (j && j.error && j.error.message) { tileFail = 'Google refused the 3D city: ' + j.error.message; if (j.error.code === 400 || j.error.code === 403) { try { localStorage.removeItem('deGoogleKey'); } catch (e) { } tileFail += ' The key was taken off this device: enter a working one on the start screen.'; } } } catch (e) { }
+      if (!/taken off/.test(tileFail)) tileFail += ' Check the Google Maps key (Map Tiles API turned on).'; try { msg(tileFail, 9000); } catch (e) { } });
+  }
   const floorEO = new T3.MeshBasicMaterial({ color: 0x0b1a1e });
   const floor = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8, 32, 32).rotateX(-Math.PI / 2), floorEO), floorEO, irMat(.2)); floor.position.y = -22; scene.add(floor);
 
@@ -782,7 +831,7 @@ async function open(o = {}) {
   mp.people.forEach((loop, i) => { const g = new T3.Group(); person(g, 0, 0, 0, coats[i % coats.length]); addTarget(g, 'Person', loop, 1.2 + (i % 3) * .2, i * 7, 'person'); });
   // vehicles on wider loops near the village
   { const big = (l, k) => { const cx = l.reduce((a, p) => a + p[0], 0) / l.length, cz = l.reduce((a, p) => a + p[1], 0) / l.length; return l.map(p => [cx + (p[0] - cx) * k, cz + (p[1] - cz) * k]); };
-    let loops = mp.people.map(l => big(l, 2.4)).filter(l => l.every(p => heightAt(p[0], p[1]) > .4)); if (loops.length < 2) loops = loops.concat(mp.people.map(l => big(l, 1.6)));
+    let loops = mp.cars ? mp.cars.slice(0, 2) : mp.people.map(l => big(l, 2.4)).filter(l => l.every(p => heightAt(p[0], p[1]) > .4)); if (!mp.cars && loops.length < 2) loops = loops.concat(mp.people.map(l => big(l, 1.6)));
     loops.slice(0, 2).forEach((loop, i) => { const g = new T3.Group(); const W2 = new T3.CylinderGeometry(.38, .38, .3, 10).rotateZ(Math.PI / 2);
       part(new T3.BoxGeometry(1.9, .9, 4.6), i ? '#d9d6cf' : '#2f3b46', .5, [0, .85, 0], g); part(new T3.BoxGeometry(1.8, .75, 2), '#1b2228', .47, [0, 1.65, .3], g);
       part(new T3.BoxGeometry(1.72, .3, 1.3), i ? '#cfcbc3' : '#2a3540', .93, [0, 1.32, -1.6], g);
@@ -792,8 +841,8 @@ async function open(o = {}) {
     // more cars, a van and a pickup on loops over open land further out
     const VC = [['#8b1e1e', 'red car'], ['#e8e6e0', 'white van'], ['#3c5a2c', 'green pickup'], ['#c9c3b4', 'grey car']]; let made = 0, sd2 = 4242; const rnd2 = () => (sd2 = (sd2 * 16807) % 2147483647) / 2147483647;
     for (let tries = 0; tries < 900 && made < VC.length; tries++) { const a0 = rnd2() * 6.28, d0 = 300 + rnd2() * 1300, cx = mp.start[0] + Math.cos(a0) * d0, cz = mp.start[1] + Math.sin(a0) * d0, R = 50 + rnd2() * 70, loop = [];
-      let ok = true; for (let k = 0; k < 28 && ok; k++) { const a = k / 28 * Math.PI * 2, x = cx + Math.cos(a) * R * (1 + .25 * Math.sin(a * 3)), z = cz + Math.sin(a) * R; const h = heightAt(x, z); if (h < .8 || h > 28) ok = false; else if (k && Math.abs(h - heightAt(loop[k - 1][0], loop[k - 1][1])) > 3) ok = false; loop.push([x, z]); }
-      if (!ok || targets.some(t => t.kind === 'vehicle' && Math.hypot(t.route[0][0] - cx, t.route[0][1] - cz) < 260)) continue;
+      let ok = true; if (mp.cars) { const cr = mp.cars[2 + made]; if (!cr) break; loop.push(...cr); } else for (let k = 0; k < 28 && ok; k++) { const a = k / 28 * Math.PI * 2, x = cx + Math.cos(a) * R * (1 + .25 * Math.sin(a * 3)), z = cz + Math.sin(a) * R; const h = heightAt(x, z); if (h < .8 || h > 28) ok = false; else if (k && Math.abs(h - heightAt(loop[k - 1][0], loop[k - 1][1])) > 3) ok = false; loop.push([x, z]); }
+      if (!ok || (!mp.cars && targets.some(t => t.kind === 'vehicle' && Math.hypot(t.route[0][0] - cx, t.route[0][1] - cz) < 260))) continue;
       const g = new T3.Group(), W2 = new T3.CylinderGeometry(.38, .38, .3, 10).rotateZ(Math.PI / 2), [col, nm] = VC[made], van = nm.includes('van'), pick = nm.includes('pickup');
       part(new T3.BoxGeometry(1.9, van ? 1.6 : .9, 4.6), col, .5, [0, van ? 1.2 : .85, 0], g); if (!van) part(new T3.BoxGeometry(1.8, .75, pick ? 1.6 : 2), '#1b2228', .47, [0, 1.65, pick ? -.6 : .3], g);
       for (const [x, z] of [[-.95, -1.4], [.95, -1.4], [-.95, 1.4], [.95, 1.4]]) part(W2, '#111', .64, [x, .38, z], g);
@@ -811,6 +860,10 @@ async function open(o = {}) {
     const JK = [['#c0392b', 'red jacket'], ['#1f5fa8', 'blue jacket'], ['#e1b12c', 'yellow jacket'], ['#e67e22', 'orange jacket'], ['#7d3c98', 'purple jacket'], ['#ecf0f1', 'white jacket'], ['#2c3424', 'dark green jacket']];
     picked.forEach(([cx2, cz2], i) => { const g = new T3.Group(); person(g, 0, 0, 0, JK[i][0]); const loop = []; const r = 5 + (i % 3) * 3; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; loop.push([cx2 + Math.cos(a) * r * (1 + .3 * Math.sin(k * 1.7)), cz2 + Math.sin(a) * r]); }
       const t = addTarget(g, 'Forest person', loop, .35 + (i % 3) * .1, i * 3, 'person'); t.desc = 'person in the ' + JK[i][1]; }); }
+  if (GB && mp.parks) { const JK = [['#c0392b', 'red jacket'], ['#1f5fa8', 'blue jacket'], ['#e1b12c', 'yellow jacket'], ['#e67e22', 'orange jacket'], ['#7d3c98', 'purple jacket'], ['#ecf0f1', 'white jacket'], ['#2c3424', 'dark green jacket']];
+    mp.parks.slice(6, 13).forEach(([cx2, cz2], i) => { const g = new T3.Group(); person(g, 0, 0, 0, JK[i % JK.length][0]); const loop = [], r = 5 + (i % 3) * 3; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; loop.push([cx2 + Math.cos(a) * r * (1 + .3 * Math.sin(k * 1.7)), cz2 + Math.sin(a) * r]); }
+      const t = addTarget(g, 'Forest person', loop, .35 + (i % 3) * .1, i * 3, 'person'); t.desc = 'person in the ' + JK[i % JK.length][1]; });
+    const hp = mp.parks[13] || mp.parks[0]; if (hp) { const g = new T3.Group(); const pp = person(g, 0, 0, 0, '#2c3424'); pp.scale.setScalar(.8); pp.rotation.x = .25; addTarget(g, 'Hidden person', [[hp[0], hp[1]], [hp[0] + .4, hp[1]], [hp[0] + .4, hp[1] + .4]], .03, 0, 'person'); } }
   // a boat drifting with its engine off (no wake, cold engine)
   if (mp.routes[1]) { const r1 = mp.routes[1]; let bp = r1[0], bd2 = 1e9; for (const q of r1) { const d = Math.hypot(q[0] - mp.start[0], q[1] - mp.start[1]); if (d > 200 && d < bd2) { bd2 = d; bp = q; } }
     const loop = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; loop.push([bp[0] + Math.cos(a) * 22, bp[1] + Math.sin(a) * 22]); }
@@ -839,7 +892,7 @@ async function open(o = {}) {
       if (spots.some(s => Math.hypot(s[0] - cx, s[1] - cz) < 600)) continue; spots.push([cx, cz, R]); }
     spots.forEach(([cx, cz, R], i) => { const loop = []; for (let j = 0; j < 36; j++) { const b = j / 36 * Math.PI * 2 * (i % 2 ? -1 : 1); loop.push([cx + Math.cos(b) * R * 1.4, cz + Math.sin(b) * R]); }
       const tg = addTarget(fishingBoat(cols[i % 3]), 'Fishing boat', loop, 2.2 + i * .5, i * 150, 'boat'); tg.fish = true; }); }
-  const INSP = [];   // places to inspect from three sides (1-player missions)
+  const INSP = GB && mp.insp ? mp.insp.slice() : [];   // places to inspect from three sides (1-player missions); Gothenburg: real landmarks
   // harbour life: jetties with moored boats and red boathouses along the shore, and a lighthouse on a skerry
   const HD = { nb: 0, near: 0, shal: 0 }; root._hd = HD;
   { const C0 = VIS ? [VIS.x, VIS.z] : mp.start, done = [];
@@ -865,7 +918,7 @@ async function open(o = {}) {
     let lh = null, lw = 4; for (let k = 0; k < 1500; k++) { const a = k * 2.399, r = 380 + (k % 40) * 45, x = C0[0] + Math.cos(a) * r, z = C0[1] + Math.sin(a) * r, h0 = heightAt(x, z);
       if (h0 < 1.5 || h0 > 22 || Math.abs(x) > mp.size / 2 - 200 || Math.abs(z) > mp.size / 2 - 200) continue; let wet = 0;
       for (let i = 0; i < 12; i++) { const b2 = i / 12 * Math.PI * 2; if (heightAt(x + Math.cos(b2) * 30, z + Math.sin(b2) * 30) < 0) wet++; } if (wet > lw || (wet === lw && lh && h0 > lh[2])) { lw = wet; lh = [x, z, h0]; } }   // the most sea-girt rock we can find
-    if (lh) { const L = new T3.Group(); L.position.set(lh[0], lh[2] - .3, lh[1]); L.scale.setScalar(1.5); scene.add(L); root._lh = lh; INSP.unshift({ n: 'lighthouse', x: lh[0], z: lh[1], y: lh[2] + 10, r: 70 });
+    if (lh && !GB) { const L = new T3.Group(); L.position.set(lh[0], lh[2] - .3, lh[1]); L.scale.setScalar(1.5); scene.add(L); root._lh = lh; INSP.unshift({ n: 'lighthouse', x: lh[0], z: lh[1], y: lh[2] + 10, r: 70 });
       part(new T3.CylinderGeometry(1.1, 1.6, 11, 14), '#f3f1ea', .34, [0, 5.5, 0], L); part(new T3.CylinderGeometry(1.16, 1.24, 1.6, 14), '#b3261e', .34, [0, 8.4, 0], L);
       part(new T3.CylinderGeometry(.85, .85, 1.3, 12), '#2a2d30', .5, [0, 11.65, 0], L); part(new T3.ConeGeometry(1.1, 1, 12), '#b3261e', .36, [0, 12.8, 0], L);
       LHL = lamp(L, 0xfff1c4, [0, 11.7, 0], 5, true); } }
@@ -1466,7 +1519,7 @@ async function open(o = {}) {
   let last = performance.now(), hudT = 0, laserR = null, laserN = 0, tAll = 0, hqCast = false;
   const osd = root.querySelector('canvas.dfOsd'), og = osd.getContext('2d'); const t0rec = performance.now();
   // ---- phone: map in the small window ----
-  const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + 'sh-color.jpg'; let mapR = 600;
+  const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + MP + 'color.jpg'; let mapR = 600;
   on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) st.mapMain = false; });
   const KC = { boat: '#4fc3f7', vehicle: '#ffd54f', person: '#ffffff' };
   const isContact = tg => tg.kind === 'boat' && !!tg.route, isId = tg => { const v = cmV(tg); return v ? (v === 'h' || v === 'f') : cntOf(tg) > 0; }, ctCol = tg => { const v = cmV(tg); if (v === 'p') return '#ffb74d'; if (v === 'h') return '#ff5252'; if (v === 'f') return '#69f0ae'; return isId(tg) ? (tg.fish ? '#69f0ae' : '#ff5252') : '#ffd54f'; };
@@ -1773,7 +1826,7 @@ async function open(o = {}) {
   // ---- the chart: dark nautical, drawn once from the terrain ----
   let chartImg = null;
   const makeChart = () => { const N2 = 900, cv = document.createElement('canvas'); cv.width = cv.height = N2; const g = cv.getContext('2d'), id = g.createImageData(N2, N2), D = id.data, S2 = mp.size, H2 = new Float32Array(N2 * N2);
-    for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) H2[j * N2 + i] = heightAt((i / (N2 - 1) - .5) * S2, (j / (N2 - 1) - .5) * S2);
+    for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) H2[j * N2 + i] = heightGrid((i / (N2 - 1) - .5) * S2, (j / (N2 - 1) - .5) * S2);
     for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) { const k = j * N2 + i, h = H2[k], hr = H2[Math.min(k + 1, N2 * N2 - 1)], hd = H2[Math.min(k + N2, N2 * N2 - 1)]; let r, gg, b;
       if (h < 0) { const d = Math.min(1, -h / 16); r = 26 - 14 * d; gg = 58 - 36 * d; b = 84 - 44 * d; const band = Math.floor(-h / 5), bn = Math.floor(-Math.min(hr, hd) / 5); if (band !== bn && Math.min(hr, hd) < 0) { r += 24; gg += 34; b += 44; } }
       else { const s = Math.min(1, h / 35), sh = Math.max(-.35, Math.min(.35, (h - hr + h - hd) * .08)); r = (58 + 30 * s) * (1 + sh); gg = (60 + 26 * s) * (1 + sh); b = (44 + 16 * s) * (1 + sh); }
@@ -2196,7 +2249,7 @@ async function open(o = {}) {
   const AUTH = !CAM;
   const LV = [{ n: 'USV', area: 0 }, { n: 'Forest person', area: 160 }, { n: 'Forest person', area: 160, dl: 1 }, { ins: 0 }, { n: 'Hidden person', area: 140 }, { n: 'Vehicle', area: 180 }, { n: 'Forest person', area: 220 },
     { n: 'Forest person', area: 200, dl: 1 }, { n: 'Fast USV', area: 0 }, { ins: 1 }, { n: 'Drifting USV', area: 180 }, { n: 'Vehicle', area: 220 }, { n: 'Forest person', area: 240 }, { n: 'Slow USV', area: 220 }, { n: 'Person', area: 200 }, { n: 'Forest person', area: 260 }];
-  const SAYN = { 'Forest person': 'a person in the forest', 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': 'a person hiding in the forest', 'Drifting USV': 'a U S V drifting with its engine off', 'Vehicle': 'the car', 'Slow USV': 'the slow U S V', 'Person': 'the person walking near the village' };
+  const SAYN = { 'Forest person': 'a person in the forest', 'USV': 'the U S V on patrol', 'Fast USV': 'the fast U S V', 'Hidden person': GB ? 'a person hiding in a park' : 'a person hiding in the forest', 'Drifting USV': 'a U S V drifting with its engine off', 'Vehicle': 'the car', 'Slow USV': 'the slow U S V', 'Person': 'the person walking near the village' };
   let pvN = 0, lastPv = 0, dropN = 0, lastDb = 0, seenEx = 0, ghostB = [];
   let ms = { p: 'none', lv: 0, ti: -1, t0: 0, c0: 0, ax: 0, az: 0, ar: 0, k: 0, s: '' }, netMis = { i: -2, n: 0 }, lastMn = 0, remoteSeen = null, remoteCnt = null, nightOn = false, sayK = 0;
   const SUN_DUSK = SUN.clone(), SUN_DAY = new T3.Vector3(-.42, .7, .58).normalize(); let timeMode = 0;
@@ -2207,7 +2260,8 @@ async function open(o = {}) {
   const setTime = m => { m = [0, 1, 2].includes(m) ? m : 0; if (m === timeMode) return; timeMode = m; Object.assign(FISHP, [{ expo: 3.2, noise: .045, sat: .8, lift: .035 }, { expo: 7.5, noise: .08, sat: .5, lift: .07 }, { expo: 1.35, noise: .025, sat: 1, lift: .01 }][m]); const T = TOD[m]; nightOn = m === 1; uNight.value = m === 1 ? 1 : 0; uDay.value = m === 2 ? 1 : 0;
     SUN.copy(T.sun); sunL.position.copy(SUN).multiplyScalar(1000); sunL.color.set(T.sc); sunL.intensity = T.si; hemi.color.set(T.hs); hemi.groundColor.set(T.hg); hemi.intensity = T.hi; renderer.toneMappingExposure = T.ex;
     if (winG) { winG.attributes.color.array.set(m === 2 ? winG.userData.day : winG.userData.lit); winG.attributes.color.needsUpdate = true; }
-    FOG_EO.color.set(T.fog); FOG_EO.near = T.fn; FOG_EO.far = T.ff; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
+    if (GB) uTint.value.setRGB(...[[1, .88, .76], [.17, .2, .3], [1, 1, 1]][m]);
+    FOG_EO.color.set(T.fog); FOG_EO.near = T.fn; FOG_EO.far = GB ? T.ff * 1.4 : T.ff; waterU.uFogN.value = FOG_EO.near; waterU.uFogF.value = FOG_EO.far; };
   const setNight = on2 => setTime(on2 ? 1 : 0);
   const allSeen = () => remoteSeen || score.seen;
   const cntOf = tg => (score.cnt.get(tg) || 0) + (remoteCnt ? num(remoteCnt[targets.indexOf(tg)]) : 0);
@@ -2234,9 +2288,9 @@ async function open(o = {}) {
     const pool = targets.filter(x => x.name === L.n && x.route); const tg = pool[(lv * 7 + loop * 3) % Math.max(1, pool.length)] || targets.find(x => x.route);
     const ar = L.area ? Math.min(380, L.area + loop * 60) : (loop ? 160 : 0), ang = lv * 2.4, off = ar * .55;
     ms = { p: 'run', kind: L.dl ? 'deliver' : 'photo', stage: 'pick', lv, ti: targets.indexOf(tg), t0: tAll, c0: cntOf(tg), ax: Math.cos(ang) * off, az: Math.sin(ang) * off, ar, k: ++sayK, s: '' };
-    if (L.dl) { setTime(lvTm === 1 ? 0 : lvTm); pkgPlace(); ms.s = `Level ${lv}. Delivery. Pick up the package on the Visby's deck: hover low over it. Then take it to the ${tg.desc} in the forest and press drop above them.`; speak(ms.s); return; }
+    if (L.dl) { setTime(lvTm === 1 ? 0 : lvTm); pkgPlace(); ms.s = `Level ${lv}. Delivery. Pick up the package on the Visby's deck: hover low over it. Then take it to the ${tg.desc} ${GB ? 'in the park' : 'in the forest'} and press drop above them.`; speak(ms.s); return; }
     setTime(lvTm);
-    ms.s = `${lv === 1 ? 'Find this target.' : 'Find more targets.'} Level ${lv}. Find ${tg && tg.desc ? 'the ' + tg.desc + (L.n === 'Forest person' ? ' in the forest' : '') : SAYN[L.n] || 'the target'} and take a photo from less than 200 metres.` + (lvTm === 1 ? ' It is dark. Use thermal.' : '') + (ar ? ' It is somewhere in the circle on the radar.' : ' It is marked on the radar.');
+    ms.s = `${lv === 1 ? 'Find this target.' : 'Find more targets.'} Level ${lv}. Find ${tg && tg.desc ? 'the ' + tg.desc + (L.n === 'Forest person' ? (GB ? ' in the park' : ' in the forest') : '') : SAYN[L.n] || 'the target'} and take a photo from less than 200 metres.` + (lvTm === 1 ? ' It is dark. Use thermal.' : '') + (ar ? ' It is somewhere in the circle on the radar.' : ' It is marked on the radar.');
     speak(ms.s); if (lvTm === 1 && st.irPal < 0) msg('Tip: press Thermal', 3500); };
   const lvTick = () => { if (ms.p === 'run') { const tg = targets[ms.ti], e = enemies[ms.ei], ok = ms.kind === 'deliver' || ms.kind === 'inspect' ? ms.stage === 'done' : ms.kind === 'strike' ? e && e.dead : tg && cntOf(tg) > ms.c0;
       if (ok) { ms.p = 'done'; ms.dt = Math.round(tAll - ms.t0); ms.t1 = performance.now(); ms.k = ++sayK; ms.s = ms.kind === 'deliver' ? `Package delivered in ${ms.dt} seconds. Well done.` : ms.kind === 'inspect' ? `Inspection done in ${ms.dt} seconds. Good photos.` : ms.kind === 'strike' ? `Target destroyed in ${ms.dt} seconds. Good drop.` : `Target photographed in ${ms.dt} seconds. Well done.`; speak(ms.s); } }
@@ -2331,7 +2385,7 @@ async function open(o = {}) {
     if (L > .3) { RD.cab.geometry.dispose(); RD.cab.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 24, .006, 5, false); } };
   const lerp3 = (a, b, k) => a.clone().lerp(b, k), sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   const shipPt = (lx, y, lz) => { const [x, z] = visWorld(lx, lz); return new T3.Vector3(x, y, z); };
-  const introCam = () => { const t = iT, d = RD.g.position, cap = t < 4.5 ? 'HMS VISBY · K31|Swedish Navy corvette, at anchor off Sandhamn' : t < 15 ? 'AIROLIT CX10 · RAYMARINE QUANTUM|Tethered radar drone, climbing to 50 m' : 'RADAR ONLINE|Targets on the map';
+  const introCam = () => { const t = iT, d = RD.g.position, cap = t < 4.5 ? 'HMS VISBY · K31|Swedish Navy corvette, at anchor ' + (GB ? 'in Göta älv, Gothenburg' : 'off Sandhamn') : t < 15 ? 'AIROLIT CX10 · RAYMARINE QUANTUM|Tethered radar drone, climbing to 50 m' : 'RADAR ONLINE|Targets on the map';
     if (cap !== capK) { capK = cap; const [h, s] = cap.split('|'); iCap.style.opacity = 0; setTimeout(() => { iCap.innerHTML = `<b>${h}</b>${s}`; iCap.style.opacity = 1; }, capK === cap && t > .1 ? 350 : 0); }
     if (t < 4.5) { const a = .9 - t * .09, c = shipPt(0, 6, 0); icam.fov = 34; icam.position.set(c.x + Math.sin(VIS.yaw + a) * 105, 20 + t * 1.2, c.z + Math.cos(VIS.yaw + a) * 105); icam.lookAt(c.x, 7, c.z); }
     else if (t < 10) { const k2 = (t - 4.5) / 5.5, p = shipPt(2.2 - k2 * .4, RD.base + .45, 22.6 + k2 * .6); icam.fov = 62; icam.position.copy(p); icam.lookAt(d.x, d.y + .2, d.z); }
@@ -2358,10 +2412,36 @@ async function open(o = {}) {
   root._setTime = setTime; root._lv = startLevel; root._enemy = () => { const e = enemies.find(q => !q.dead && eShow(q)) || enemies[0]; return e ? { x: e.x, z: e.z, y0: heightAt(e.x, e.z), shown: eShow(e) } : null; };
   root._enemies = enemies; root._ms = () => ms;
   let dtNow = 0;
+  // ---- Gothenburg: keep the 3D city loaded for every camera, learn its heights with downward rays, keep Google's credit on screen ----
+  const gRay = new T3.Raycaster(), gDown = new T3.Vector3(0, -1, 0), gO = new T3.Vector3(), gV = new T3.Vector3(), gN = new T3.Vector3(); let gSpin = 0, gCredT = 0, gResT = 0, gEnT = 0;
+  const cityY = (x, z) => { gRay.set(gO.set(x, 700, z), gDown); gRay.far = 800; const h = gRay.intersectObject(tiles.group, true)[0]; return h ? h.point.y : null; };
+  const ghPut = (x, z) => { const i = ghIdx(x, z); if (i < 0 || heightGrid(x, z) < 0) return; const y = cityY(x, z); if (y !== null) GHT[i] = Math.max(.2, y); };
+  const cityTick = dt => {
+    if (!tileCams.length) { tileCams = [gcam, ccam, fcam, dcam]; for (const c of tileCams) tiles.setCamera(c); }
+    if ((gResT -= dt) <= 0) { gResT = 1; for (const c of tileCams) tiles.setResolutionFromRenderer(c, renderer); }
+    for (const c of tileCams) c.updateMatrixWorld();
+    tiles.update();
+    // heights: a spiral of rays around the drone, a few around the camera's aim point, and the targets near the drone
+    const per = touch ? 10 : 24;
+    for (let k = 0; k < per; k++) { gSpin++; const a = gSpin * 2.39996, r = 4 * Math.sqrt(gSpin % 1500); ghPut(st.x + Math.cos(a) * r, st.z + Math.sin(a) * r); }
+    if (laserR) for (let k = 0; k < 4; k++) { const a = Math.random() * 6.28, r = Math.random() * 40; ghPut(laserR[1] + Math.cos(a) * r, laserR[2] + Math.sin(a) * r); }
+    for (let k = 0; k < 3; k++) { const t = targets[(gSpin + k) % targets.length]; if (t && t.kind !== 'boat') { const p = t.g.position; if (Math.hypot(p.x - st.x, p.z - st.z) < 1500) ghPut(p.x, p.z); } }
+    if ((gEnT -= dt) <= 0) { gEnT = .5; for (const e of enemies) { if (Math.hypot(e.x - st.x, e.z - st.z) < 1500) ghPut(e.x, e.z); e.g.position.y = heightAt(e.x, e.z); } }
+    if ((gCredT -= dt) <= 0) { gCredT = 1; const el = root.querySelector('.dfGoog span'); if (el) el.textContent = tiles.getAttributions().filter(a => a.type === 'string').map(a => a.value).join(' · '); }
+  };
+  root._city = { y: (x, z) => cityY(x, z), grid: heightGrid, at: (x, z) => heightAt(x, z), tiles: () => tileSw.size, fail: () => tileFail, set: (r, dy, fz) => { cityG.rotation.y = r; cityG.position.y = dy; cityG.scale.z = fz ? -1 : 1; cityG.updateMatrixWorld(true); }, st: () => [st.x, st.y, st.z], dbg: () => ({ tiles, tileSw, gRay, gcam }), cache: () => { let n = 0; for (let i = 0; i < GHT.length; i++) if (GHT[i] === GHT[i]) n++; return n; } };
+  const cityHit = dt => { gV.set(st.vx * dt, st.vy * dt, st.vz * dt); const L = gV.length(); if (L < 1e-4) return;
+    gO.set(st.x - gV.x, st.y - gV.y + .25, st.z - gV.z); gRay.set(gO, gV.multiplyScalar(1 / L)); gRay.far = L + 1.6;
+    const h = gRay.intersectObject(tiles.group, true)[0]; if (!h) return;
+    gN.copy(h.face ? h.face.normal : gDown.clone().negate()).transformDirection(h.object.matrixWorld); if (gN.dot(gV) > 0) gN.negate();
+    st.x -= st.vx * dt; st.y -= st.vy * dt; st.z -= st.vz * dt;   // stay where we were and lose the speed into the wall
+    const vn = st.vx * gN.x + st.vy * gN.y + st.vz * gN.z; if (vn < 0) { st.vx -= vn * gN.x * 1.3; st.vy -= vn * gN.y * 1.3; st.vz -= vn * gN.z * 1.3; }
+    if (L / dt > 6 && !cityHit.t) { cityHit.t = 1; msg('Bump! Mind the buildings', 1500); setTimeout(() => cityHit.t = 0, 1500); } };
   on(window, 'keydown', e => { if (!alive) return; const k = e.key.toLowerCase(); if (k === 'p') takePhoto(); if (k === 'b' && HOST) dropBomb(); });
   const frame = now => {
     if (!alive) return; raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt; U.uTime.value = tAll; dtNow = dt;
+    if (tiles) cityTick(dt);
     if (!document.hidden) { ftAvg += (dt - ftAvg) * .05; prT += dt;
       if (tAll > 4 && prT > 1.5) { prT = 0; const np = ftAvg > 1 / 40 ? Math.max(.6, prNow - .1) : ftAvg < 1 / 55 ? Math.min(PR_MAX, prNow + .05) : prNow;
         if (Math.abs(np - prNow) > .01) { prNow = np; renderer.setPixelRatio(prNow); renderer.setSize(VW(), VH(), false); } } }
@@ -2447,6 +2527,7 @@ async function open(o = {}) {
     const gust = 1 + .35 * Math.sin(tAll * .31) * Math.sin(tAll * .13 + 1), wx = WIND_DIR.x * WIND * gust, wz = WIND_DIR.y * WIND * gust;
     if (!st.track && !st.landed) { const e2 = wrapA((st.ch ?? st.yaw) - st.yaw); if (Math.abs(e2) > .002) st.yaw += Math.max(-1.6 * dt, Math.min(1.6 * dt, e2 * Math.min(1, dt * 3))); }
     st.x += st.vx * dt; st.z += st.vz * dt; st.y += st.vy * dt;
+    if (tiles && !st.landed) cityHit(dt);
     const lim = S / 2 - 60; if (Math.abs(st.x) > lim || Math.abs(st.z) > lim) { st.x = Math.max(-lim, Math.min(lim, st.x)); st.z = Math.max(-lim, Math.min(lim, st.z)); if (!msg.edge) { msg('Edge of the map'); msg.edge = 1; setTimeout(() => msg.edge = 0, 4000); } }
     const gNow = groundAt(st.x, st.z); if (st.y > 500) { st.y = 500; st.vy = Math.min(0, st.vy); }
     if (st.y <= gNow + .02) { st.y = gNow; if (st.vy < 0) st.vy = 0; if (!st.landed && (st.auto && st.auto.land || (u < -.2 && Math.hypot(st.vx, st.vz) < 1.5))) { st.landed = true; st.auto = null; st.vx = st.vz = 0; msg('Landed'); } }
@@ -2592,6 +2673,9 @@ window.deFly={open};
 // directly (WebRTC, set up through the free PeerJS service).
 {const $=id=>document.getElementById(id),btn=$('deFly'),mv=$('mv'),vid=$('flyV');let busy=false,peer=null;
  const OPTS={base:'assets/',flightMin:88,mount:{pos:[-.025,-.06,.65],ry:-Math.PI/2}};
+ // map: the start screen's choice, or the commander's choice in the pilot's QR link
+ const MAPSEL=()=>{if(/[#&]map=gbg\b/.test(location.hash))return 'gbg';try{return localStorage.getItem('deMap')==='gbg'?'gbg':'sh';}catch(e){return 'sh';}};Object.defineProperty(OPTS,'map',{enumerable:true,get:MAPSEL});
+ const MAPQ=()=>MAPSEL()==='gbg'?'&map=gbg':'';
  // trade-show mode: add ?show to the address; the computer starts the game by itself and loops a demo until a phone pairs
  const SHOW=/[?&#]show\b/.test(location.search+location.hash);OPTS.show=SHOW;
  const link=()=>{const s={last:{},conn:null,send(k,v){if(s.conn&&s.conn.open)try{s.conn.send({k,v});}catch(e){}},get(k){return s.last[k]||null;}};
@@ -2609,8 +2693,8 @@ window.deFly={open};
   const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
     p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
-  peer=o.p;peer.on('connection',c=>c.on('open',()=>L.attach(c)));
-  const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code),invite:here+'#cam='+o.code,onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));};
+  peer=o.p;peer.on('connection',c=>c.on('open',()=>{L.attach(c);if(MAPSEL()==='gbg'){let k='';try{k=localStorage.getItem('deGoogleKey')||'';}catch(e){}if(k)try{c.send({k:'gkey',v:{k}});}catch(e){}}}));
+  const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code+MAPQ()),invite:here+'#cam='+o.code+MAPQ(),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));};
  btn&&btn.addEventListener('click',()=>go(false));{const q=$('pcSolo');if(q&&phone)q.style.display='none';}{const ch=$('cmdPh');if(ch){ch.hidden=!phone;ch.addEventListener('click',()=>go(true));}}
  if(SHOW&&!/cam=/.test(location.hash))setTimeout(()=>btn&&btn.click(),900);
  // phone (opened from the QR code)
@@ -2626,9 +2710,20 @@ window.deFly={open};
    const to=setTimeout(()=>fail('Could not reach the computer. Check that it still shows the QR code, then try again.'),15000);
    peer.on('error',()=>{clearTimeout(to);fail('Could not reach the computer. Check that it still shows the QR code, then try again.');});
    peer.on('open',()=>{const c=peer.connect('airolitcx10-'+code,{reliable:false});c.on('open',async()=>{ok=true;clearTimeout(to);L.attach(c);st.textContent='';ov.style.display='none';
-     const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
+     const motion=(await mo)==='granted';let gk='';if(MAPSEL()==='gbg'){try{gk=localStorage.getItem('deGoogleKey')||'';}catch(e){}for(let i=0;i<50&&!gk;i++){const g=L.get('gkey');if(g&&g.d&&g.d.k)gk=String(g.d.k);else await new Promise(r=>setTimeout(r,100));}}const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,gkey:gk,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
 }
 </script>
 <script>if((matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))){const b=document.getElementById('deFly'),l=document.getElementById('lead');{const q=document.getElementById('pcSolo');if(q)q.hidden=true;}if(b)b.firstChild.textContent='Fly on this phone ';if(l)l.innerHTML='<b>1 player:</b> press Fly on this phone. <b>2 players:</b> one phone (or a computer) presses <i>Be the commander</i> and shows a QR code. The pilot scans it with this phone.';}</script>
+<script>
+// map choice on the start screen; Gothenburg needs a Google Maps key (Map Tiles API) once per device
+{const $=id=>document.getElementById(id),sel=$('mapSel'),box=$('gkeyBox'),inp=$('gkeyIn'),say=$('gkeyMsg');
+ const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
+ const show=()=>{const m=get('deMap')==='gbg'?'gbg':'sh';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));box.hidden=!(m==='gbg'&&!get('deGoogleKey'));};
+ sel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('deMap',b.dataset.m==='gbg'?'gbg':'');say.textContent='';show();});
+ box.addEventListener('submit',e=>{e.preventDefault();const k=inp.value.trim();if(k.length<20){say.textContent='That does not look like a Google key.';return;}put('deGoogleKey',k);inp.value='';say.textContent='';show();});
+ // a start button with Gothenburg chosen and no key: ask for the key first
+ for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if(get('deMap')==='gbg'&&!get('deGoogleKey')&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
+ if(/cam=/.test(location.hash))sel.hidden=true;show();}
+</script>
 </body>
 </html>
