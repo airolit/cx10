@@ -48,7 +48,7 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
   <p id="lead">Fly the CX10 over the Sandhamn archipelago at sunset, at night and by day. <b>1 player:</b> play on your phone. <b>2 players:</b> the commander starts first, on a computer or a phone, then the pilot joins with a phone.</p>
   <div class="maps" id="mapSel" role="group" aria-label="Map"><span>Map</span><button type="button" data-m="sh" aria-pressed="true">Sandhamn archipelago</button><button type="button" data-m="gbg" aria-pressed="false">Gothenburg · real 3D city</button></div>
   <form class="gkey" id="gkeyBox" hidden><p>Gothenburg is Google's photorealistic 3D map. Paste your own Google Maps key with the <b>Map Tiles API</b> turned on. It is kept on this device only, and the pilot's phone gets it over the direct game link.</p><div><input id="gkeyIn" type="password" autocomplete="off" placeholder="Google Maps API key"><button type="submit">Save key</button></div><p id="gkeyMsg" style="margin:8px 0 0"></p></form>
-  <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" onclick="location.href='playground.html'">🏙️ Playground: fly anywhere over Google's real 3D world</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button></div>
+  <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" onclick="location.href='playground.html'">🏙️ Playground: fly anywhere over Google's real 3D world</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button><button class="alt" id="padSet" type="button">🎮 Set up a controller (UXV or other)</button></div>
   <div class="ways"><div class="w best"><span>1 player</span><h4>Your phone</h4><p>Open this page on your phone and press <em>Fly on this phone</em>. You fly the CX10 and work the DragonEye camera.</p></div><div class="w"><span class="ok">2 players</span><h4>Commander first, then the pilot</h4><p>The commander starts on a computer, or on a phone in landscape: it becomes the command screen on HMS Visby, with the chart, the guns and the CX10's camera. Then the pilot scans its QR code with a phone and flies the CX10.</p></div></div><p class="hh">How to start 2 players</p><div class="howto"><div><b>1</b><h4>Start the commander</h4><p>On a computer press <em>Start 2-player mission</em>, on a phone <em>Be the commander on this phone</em>. A QR code appears.</p></div><div><b>2</b><h4>Scan it with the phone</h4><p>It connects by itself. The phone is the CX10 pilot.</p></div><div><b>3</b><h4>Work together</h4><p>The commander tasks the pilot, confirms each contact and fires the Visby's gun. The pilot finds, locks on and photographs.</p></div></div>
   
   
@@ -293,6 +293,7 @@ async function open(o = {}) {
   const NZK = GB ? .2 : 1;   // sensor grain: the photo city needs far less than the drawn Sandhamn
   const GB_H = 37, GB_DY = -0.6, GB_ROT = Math.PI;   // Gothenburg: ellipsoid height of the sea at the map centre; small lift and turn of the 3D city to line up with the map
   let GKEY = o.gkey || ''; if (GB && !GKEY) { try { GKEY = localStorage.getItem('deGoogleKey') || ''; } catch (e) { } }
+  let PADMAP = {}; try { PADMAP = JSON.parse(localStorage.getItem('dePadMap') || '{}') || {}; } catch (e) { }
   const NET = o.net || null, CAM = o.mode === 'cam' && !!NET, HOST = o.mode === 'host' && !!NET;
   const FREE = !!o.free && !NET;   // Playground: free flight, no missions, ground-station look on every screen
   const root = document.createElement('div'); root.id = 'defly';
@@ -2466,7 +2467,11 @@ async function open(o = {}) {
       let LX = ax(0), LY = ax(1), RX = ax(2), RY = ax(3), L2 = bt(6), R2 = bt(7), L1 = bt(4), R1 = bt(5), X = bt(0), O = bt(1), SQ = bt(2), TR = bt(3), OPT = bt(9), du = bt(12), dd = bt(13), dl = bt(14), dr = bt(15);
       if (!S2 && sony && p.axes.length >= 6) { RY = ax(5); L2 = Math.max(bt(6), (p.axes[3] + 1) / 2 > .05 ? (p.axes[3] + 1) / 2 : 0); R2 = Math.max(bt(7), (p.axes[4] + 1) / 2 > .05 ? (p.axes[4] + 1) / 2 : 0); SQ = bt(0); X = bt(1); O = bt(2); TR = bt(3);
         const hat = p.axes[9]; if (hat !== undefined && hat >= -1.01 && hat <= 1.01) { const k = Math.round((hat + 1) * 3.5); du = [0, 1, 7].includes(k) ? 1 : 0; dr = [1, 2, 3].includes(k) ? 1 : 0; dd = [3, 4, 5].includes(k) ? 1 : 0; dl = [5, 6, 7].includes(k) ? 1 : 0; } }
-      const any = Math.abs(LX) + Math.abs(LY) + Math.abs(RX) + Math.abs(RY) + L2 + R2 + L1 + R1 + X + O + SQ + TR + OPT + du + dd + dl + dr > 0;
+      let WT = 0, WP = 0, WZ = 0; const pm = PADMAP[p.id];   // a layout learned with 'Set up a controller' wins over the standard one
+      if (pm) { const A = k => { const m = pm[k]; if (!m) return null; const v = ((p.axes[m[0]] || 0) - (m[2] || 0)) * m[1]; return Math.abs(v) < .1 ? 0 : Math.max(-1, Math.min(1, v)); };
+        const lx = A('lx'), ly = A('ly'), rx = A('rx'), ry = A('ry'); if (lx !== null) LX = lx; if (ly !== null) LY = -ly; if (rx !== null) RX = rx; if (ry !== null) RY = -ry; WT = A('wt') || 0; WP = A('wp') || 0; WZ = A('wz') || 0; }
+      gpi += WT * 1.2; gyi += WP * 1.2; zi += WZ;
+      const any = Math.abs(WT) + Math.abs(WP) + Math.abs(WZ) + Math.abs(LX) + Math.abs(LY) + Math.abs(RX) + Math.abs(RY) + L2 + R2 + L1 + R1 + X + O + SQ + TR + OPT + du + dd + dl + dr > 0;
       const pv = padPrev[p.index] || (padPrev[p.index] = {}), edge = (k, v) => { const e2 = v > .5 && !pv[k]; pv[k] = v > .5; return e2; };
       if (any) { padName = p.id; padLast = now; }
       if (!help.hidden) { if (edge('x', X) || edge('op', OPT)) { const hb = [...help.querySelectorAll('button')].filter(q => !q.closest('.dfQ')).pop(); if (hb) hb.click(); } continue; }
@@ -2729,6 +2734,38 @@ window.deFly={open};
  // a start button with Gothenburg chosen and no key: ask for the key first
  for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if((get('deMap')==='gbg'||window.deFree)&&!get('deGoogleKey')&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
  if(/cam=/.test(location.hash))sel.hidden=true;show();}
+</script>
+<div id="padW" hidden><div class="pw"><h3>Set up a controller</h3><p id="pwName">Press a button on the controller…</p><p class="big" id="pwAsk"></p><div id="pwAx"></div>
+<div class="row"><button type="button" id="pwSkip">Skip this one</button><button type="button" id="pwClr">Forget this controller</button><button type="button" id="pwX">Close</button></div></div></div>
+<style>#padW{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px;font-family:Poppins,system-ui,sans-serif;color:#f2efe9}
+#padW .pw{background:#151517;border:1px solid #333;max-width:560px;width:100%;padding:20px;display:grid;gap:10px}#padW h3{margin:0;font-size:20px}#padW p{margin:0;opacity:.85}#padW p.big{font-size:20px;font-weight:600;opacity:1;color:#ff8a65;min-height:2.6em}
+#pwAx{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;font:12px ui-monospace,Consolas,monospace}#pwAx div{background:#222;position:relative;height:20px;padding-left:4px;line-height:20px;overflow:hidden}#pwAx i{position:absolute;top:0;bottom:0;left:50%;background:#c14829;opacity:.7}
+#padW .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#padW button{font:600 14px Poppins,sans-serif;color:#fff;background:#262629;border:1px solid #444;min-height:44px;padding:0 14px;cursor:pointer}</style>
+<script>
+// learns which axis is which on any controller (the UXV controller reports its sticks and wheels in its own order); kept per controller in localStorage 'dePadMap'
+{const $=id=>document.getElementById(id),W=$('padW'),STEPS=[['lx','Push the LEFT stick to the RIGHT'],['ly','Push the LEFT stick UP'],['rx','Push the RIGHT stick to the RIGHT'],['ry','Push the RIGHT stick UP'],['wt','Turn the camera TILT wheel UP (Skip if there is none)'],['wp','Turn the camera PAN wheel to the RIGHT (Skip if there is none)'],['wz','Turn the ZOOM wheel to zoom IN (Skip if there is none)']];
+ let on=false,step=0,base=null,map={},wait=false,padId='';
+ const pads=()=>{try{return[...(navigator.getGamepads?navigator.getGamepads():[])].filter(p=>p&&p.connected&&p.axes.length>=2)}catch(e){return[]}};
+ const load=()=>{try{return JSON.parse(localStorage.getItem('dePadMap')||'{}')||{}}catch(e){return{}}};
+ const ask=()=>{$('pwAsk').textContent=step<STEPS.length?`${step+1} / ${STEPS.length}: ${STEPS[step][1]}`:'Done. The game now uses this layout for this controller.';$('pwSkip').hidden=step>=STEPS.length;base=null;wait=false};
+ const save=()=>{const all=load();all[padId]=map;try{localStorage.setItem('dePadMap',JSON.stringify(all))}catch(e){}};
+ const next=()=>{step++;if(step>=STEPS.length)save();ask()};
+ const tick=()=>{if(!on)return;requestAnimationFrame(tick);const ps=pads();let p=ps.find(q=>q.id===padId)||ps.find(q=>q.axes.some(v=>Math.abs(v)>.3)||q.buttons.some(b=>b.pressed))||ps[0];
+   if(!p){$('pwName').textContent='No controller seen yet: press a button or move a stick on it.';return}
+   if(p.id!==padId){padId=p.id;map={};step=0;ask()}
+   $('pwName').textContent='Controller: '+p.id+(p.mapping==='standard'?' (standard layout)':' (own layout)');
+   const ax=[...p.axes];$('pwAx').innerHTML=ax.map((v,i)=>`<div><i style="${v>=0?'left:50%;width:'+(v*50)+'%':'right:50%;left:auto;width:'+(-v*50)+'%'}"></i>axis ${i} ${v.toFixed(2)}</div>`).join('');
+   if(step>=STEPS.length)return;
+   if(!base){base=ax;return}
+   const used=Object.values(map).map(m=>m[0]);
+   if(wait){if(ax.every((v,i)=>Math.abs(v-base[i])<.25))next();return}
+   let bi=-1,bd=0;ax.forEach((v,i)=>{const d=v-base[i];if(!used.includes(i)&&Math.abs(d)>.5&&Math.abs(d)>Math.abs(bd)){bi=i;bd=d}});
+   if(bi>=0){map[STEPS[step][0]]=[bi,bd>0?1:-1,+base[bi].toFixed(3)];$('pwAsk').textContent='Got it (axis '+bi+'). Let go…';wait=true}};
+ const open=()=>{on=true;W.hidden=false;padId='';map={};step=0;ask();tick()};
+ $('padSet').addEventListener('click',open);$('pwX').addEventListener('click',()=>{on=false;W.hidden=true});
+ $('pwSkip').addEventListener('click',()=>next());
+ $('pwClr').addEventListener('click',()=>{const all=load();delete all[padId];try{localStorage.setItem('dePadMap',JSON.stringify(all))}catch(e){}map={};step=0;ask();$('pwAsk').textContent='Forgotten: the standard layout is used again. '+$('pwAsk').textContent});
+ if(/[#&]pad\b/.test(location.hash))setTimeout(open,500);}
 </script>
 </body>
 </html>

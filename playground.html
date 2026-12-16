@@ -89,7 +89,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
 <div id="tel"><span>↑ <b>0</b> m</span><span>↕ <b>0.0</b> m/s</span><span>⏱ <b>00:00:00</b></span><span>⇡ <b>0</b>°</span><span>→ <b>0.0</b> m/s</span><span>⌂ <b>0</b> m</span></div>
 <div class="stick" id="sl"><i></i></div>
 <div class="stick" id="sr"><i></i></div>
-<p id="keys" hidden>W S A D fly · Q E turn · R / Space climb · F descend · arrows or drag point the camera · wheel or + − zoom · V swap view · M acro · B boost · gamepad works</p>
+<p id="keys" hidden>W S A D fly · Q E turn · R / Space climb · F descend · arrows or drag point the camera · wheel or + − zoom · V swap view · M acro · B boost · gamepad works (a UXV or other controller: set it up once with “Set up a controller” on the game's start screen)</p>
 <div id="credit"></div>
 <div id="msg"></div>
 <div id="plcp" class="pan" hidden>
@@ -238,7 +238,12 @@ function stick(el,cb){let id=null,cx=0,cy=0;const knob=el.querySelector('i'),RD=
 stick($('sl'),(x,y)=>{T.yaw=x;T.thr=y});stick($('sr'),(x,y)=>{T.roll=x;T.pitch=y});
 const dz=v=>Math.abs(v)<.08?0:v;
 function pad(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(p=>p&&p.connected&&p.axes.length>=4);if(!g)return null;const a=g.axes,B=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
-  return{yaw:dz(a[0]||0),thr:-dz(a[1]||0),roll:dz(a[2]||0),pitch:-dz(a[3]||0),boost:B(5),zin:B(7),zout:B(6)||B(4),cu:B(12),cd:B(13),cl:B(14),cr:B(15)}}
+  const o={yaw:dz(a[0]||0),thr:-dz(a[1]||0),roll:dz(a[2]||0),pitch:-dz(a[3]||0),boost:B(5),zin:B(7),zout:B(6)||B(4),cu:B(12),cd:B(13),cl:B(14),cr:B(15),wt:0,wp:0,wz:0};
+  // a layout learned with 'Set up a controller' on the game's start screen (e.g. the UXV controller) wins
+  let pm=null;try{pm=(JSON.parse(localStorage.getItem('dePadMap')||'{}')||{})[g.id]}catch(e){}
+  if(pm){const A=k=>{const m=pm[k];if(!m)return null;const v=((a[m[0]]||0)-(m[2]||0))*m[1];return Math.abs(v)<.1?0:clamp(v)};const s=(k,f)=>{const v=A(k);if(v!==null)o[f]=v};
+    s('lx','yaw');s('ly','thr');s('rx','roll');s('ry','pitch');o.wt=A('wt')||0;o.wp=A('wp')||0;o.wz=A('wz')||0}
+  return o}
 
 /* the DragonEye gimbal: pan relative to the nose, tilt, zoom 1-30x */
 let gPan=0,gTilt=-12*D2R,zoom=1;const HF1=62;   // horizontal field of view at 1x
@@ -324,7 +329,7 @@ function frame(){
   const pitch=clamp(T.pitch+P.pitch+K('KeyW','KeyS')),roll=clamp(T.roll+P.roll+K('KeyD','KeyA'));
   const yIn=clamp(T.yaw+P.yaw+K('KeyE','KeyQ')),thr=clamp(T.thr+P.thr+K('KeyR','KeyF')+(keys.Space?1:0)-(keys.ShiftLeft?1:0));
   const boost=keys.KeyB||P.boost;
-  const ca=dt*.9/Math.sqrt(zoom);gPan+=(K('ArrowRight','ArrowLeft')+(P.cr?1:0)-(P.cl?1:0))*ca;gTilt=clamp(gTilt+(K('ArrowUp','ArrowDown')+(P.cu?1:0)-(P.cd?1:0))*ca,-90*D2R,20*D2R);
+  const ca=dt*.9/Math.sqrt(zoom);gPan+=(K('ArrowRight','ArrowLeft')+(P.cr?1:0)-(P.cl?1:0)+(P.wp||0))*ca;gTilt=clamp(gTilt+(K('ArrowUp','ArrowDown')+(P.cu?1:0)-(P.cd?1:0)+(P.wt||0))*ca,-90*D2R,20*D2R);if(P.wz)setZoom(zoom*(1+dt*1.5*P.wz));
   if(P.zin)setZoom(zoom*(1+dt*1.5));if(P.zout)setZoom(zoom/(1+dt*1.5));
   if(spawning){vel.set(0,0,0);if(frameN%10===0){const h=hit(tv.set(0,12000,0),DOWN,30000);if(h){groundY=h.point.y;pos.set(0,groundY+60,0);home.set(0,groundY,0);ccam.position.set(0,pos.y+4,12);safe.copy(pos);spawning=false;lastY=pos.y;settle=10}}}
   else if(acro){acroStep(dt,pitch,roll,thr,yIn,boost)}
