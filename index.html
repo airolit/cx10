@@ -1530,6 +1530,12 @@ async function open(o = {}) {
   const osd = root.querySelector('canvas.dfOsd'), og = osd.getContext('2d'); const t0rec = performance.now();
   // ---- phone: map in the small window ----
   const mapEl = root.querySelector('canvas.dfMap'), mg2 = mapEl.getContext('2d'), mapImg = new Image(); mapImg.src = base + MP + 'color.jpg'; let mapR = 600;
+  // two fingers on the big map zoom it (Cameron 16 Dec 22:41), the mouse wheel too
+  let mapZ = 1; { const mp = new Map(); let md = 0, mz = 1; const dist = () => { const [a, b] = [...mp.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    on(mapEl, 'pointerdown', e => { mp.set(e.pointerId, [e.clientX, e.clientY]); if (mp.size === 2) { md = dist(); mz = mapZ; } });
+    on(mapEl, 'pointermove', e => { if (!mp.has(e.pointerId)) return; mp.set(e.pointerId, [e.clientX, e.clientY]); if (mp.size === 2 && md > 0) mapZ = Math.max(.3, Math.min(10, mz * dist() / md)); });
+    const mu = e => { mp.delete(e.pointerId); if (mp.size < 2) md = 0; }; on(mapEl, 'pointerup', mu); on(mapEl, 'pointercancel', mu);
+    on(mapEl, 'wheel', e => { e.preventDefault(); mapZ = Math.max(.3, Math.min(10, mapZ * Math.pow(1.0015, -e.deltaY))); }, { passive: false }); }
   const mapOff = () => { MAPV = false; st.mapMain = false; mapEl.hidden = true; }, mapOn = () => { MAPV = true; st.mapMain = true; };
   on(mapEl, 'click', e => { if (!st.mapMain) { st.mapMain = true; return; } const r = mapEl.getBoundingClientRect(), pr = view().pip; if (e.clientX - r.left < pr[0] + pr[2] + 10 && e.clientY - r.top < pr[1] + pr[3] + 10) mapOff(); });
   const KC = { boat: '#4fc3f7', vehicle: '#ffd54f', person: '#ffffff' };
@@ -2101,7 +2107,7 @@ async function open(o = {}) {
     else { const mr = st.slotL === 'map' ? RL : st.slotR === 'map' ? RR : null; if (mr) drawMap(mr, false); }
     if (st.pcMain === 'down' && !st.acro) drawDown([0, 0, W, H], true); else if (st.slotL === 'down') drawDown(RL, false); else if (st.slotR === 'down') drawDown(RR, false);
     [RL, RR].forEach((r, i) => { const el = slotEls[i], v = i ? st.slotR : st.slotL; el.hidden = false; el.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; el.firstChild.textContent = `${VN[v]} · click to swap`; }); };
-  const drawMap = (pr, big, camRect) => { if (!MAPV && !HOST && !introOn) return; mapEl.hidden = false; const [x, y, w, h] = pr, d = Math.min(devicePixelRatio || 1, 2); mapR = big ? 1200 : 600; mapEl.style.zIndex = big ? 3 : 4;
+  const drawMap = (pr, big, camRect) => { if (!MAPV && !HOST && !introOn) return; mapEl.hidden = false; const [x, y, w, h] = pr, d = Math.min(devicePixelRatio || 1, 2); mapR = (big ? 1200 : 600) / mapZ; mapEl.style.zIndex = big ? 3 : 4;
     mapEl.style.left = x + 'px'; mapEl.style.top = y + 'px'; mapEl.style.width = w + 'px'; mapEl.style.height = h + 'px'; if (mapEl.width !== Math.round(w * d)) { mapEl.width = Math.round(w * d); mapEl.height = Math.round(h * d); }
     const g = mg2; g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#0b1a1e'; g.fillRect(0, 0, w, h); const k = w / (2 * mapR), cx = w / 2, cy = h / 2;
     if (mapImg.complete && mapImg.naturalWidth) { const ppm = mapImg.naturalWidth / S; g.globalAlpha = .9; g.drawImage(mapImg, (st.x + S / 2 - mapR) * ppm, (st.z + S / 2 - mapR * h / w) * ppm, 2 * mapR * ppm, 2 * mapR * h / w * ppm, 0, 0, w, h); g.globalAlpha = 1; }
