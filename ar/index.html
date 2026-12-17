@@ -41,6 +41,8 @@ model-viewer{position:fixed;inset:0;width:100%;height:100%;background:radial-gra
 @keyframes ring{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
 .arxr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom));background:none;border:0;color:var(--mute);font:500 12px/1 Poppins;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .arbtn[hidden],.arxr[hidden]{display:none}
+.diag{position:absolute;left:0;right:0;text-align:center;top:calc(100px + env(safe-area-inset-top));font-size:10px;color:var(--mute);pointer-events:none}
+.diag[hidden]{display:none}
 .arxr.warn{color:#fff;background:rgba(221,90,34,.9);text-decoration:none;border-radius:999px;padding:9px 14px;white-space:nowrap}
 model-viewer[ar-status="session-started"] .arxr{display:none}
 /* timer */
@@ -68,11 +70,10 @@ model-viewer[ar-status="session-started"] .arxr{display:none}
 .note.on{display:block}
 .load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px/1 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 /* in AR */
-.arhint{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;white-space:nowrap;display:none}
+.arhint{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;text-align:center;width:max-content;max-width:calc(100% - 24px);display:none}
 model-viewer[ar-status="session-started"] .arhint{display:block}
 model-viewer[ar-status="session-started"] .top,model-viewer[ar-status="session-started"] .dims,model-viewer[ar-status="session-started"] .qr,model-viewer[ar-status="session-started"] .specs{display:none}
 model-viewer[ar-status="session-started"] .timer{top:calc(70px + env(safe-area-inset-top))}
-model-viewer[ar-tracking="tracking"] .arhint{display:none}
 @media (max-width:900px){.qr,.specs{display:none!important}.clock{font-size:54px}}
 @media (min-width:901px){.panel{bottom:26px}.arbtn,.arxr{display:none!important}}
 </style>
@@ -91,7 +92,8 @@ model-viewer[ar-tracking="tracking"] .arhint{display:none}
   <div slot="ar-button" hidden></div>
   <button class="arbtn" id="arbtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>Place it on your table</button>
   <button class="arxr" id="arxr" hidden>Interactive AR · beta</button>
-  <div class="arhint">Point at the table and hold still until the drone settles</div>
+  <div class="diag" id="diag" hidden></div>
+  <div class="arhint">Point the phone down at the floor and move it slowly side to side.<br>The drone locks on when it finds the surface.</div>
 
   <div class="timer" id="timer">
     <div class="clock" id="clock">0:00</div>
@@ -261,11 +263,13 @@ function sceneViewer(){const file=new URL(SVFILE(),location.href).href,back=new 
     +'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(back.toString())+';end;';
   const lbl=$('arbtn').lastChild;lbl.textContent='Opening AR…';setTimeout(()=>lbl.textContent='Place it on your table',3000);
   const a=document.createElement('a');a.href=intent;a.click();
-  /* still here after 3 s: say so and offer the in-page AR */
-  setTimeout(()=>{if(document.visibilityState==='visible'&&!document.hidden)arFail();},3000);}
-function arFail(){$('arxr').hidden=false;$('arxr').textContent='Google AR didn\u2019t open — tap here for in-page AR';$('arxr').classList.add('warn');}
-addEventListener('hashchange',()=>{if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);arFail();}});
-if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);setTimeout(arFail,500);}
+  /* never left the page within 4 s: say so and offer the in-page AR */
+  let left=false;const onV=()=>{if(document.hidden)left=true;};document.addEventListener('visibilitychange',onV);
+  setTimeout(()=>{document.removeEventListener('visibilitychange',onV);if(!left)arFail('A');},4000);}
+function arFail(code){$('arxr').hidden=false;$('arxr').textContent='Google AR didn\u2019t open — tap here for in-page AR';$('arxr').classList.add('warn');
+  const m=navigator.userAgent.match(/(SamsungBrowser|EdgA|Firefox|OPR|Chrome)\/(\d+)/)||[];$('diag').textContent='Code '+code+' · '+(m[1]||'?')+' '+(m[2]||'')+(/; wv\)/.test(navigator.userAgent)?' in-app':'')+' · '+((navigator.userAgent.match(/Android [\d.]+; ([^)]+)\)/)||[])[1]||'');$('diag').hidden=false;}
+addEventListener('hashchange',()=>{if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);arFail('B');}});
+if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>arFail('B'),500);}
 $('arbtn').addEventListener('click',()=>{if(busy)return;if(isAndroid)return sceneViewer();if(isIOS){mv.setAttribute('ar-modes','quick-look');mv.activateAR();}});
 $('arxr').addEventListener('click',async()=>{if(busy)return;mv.setAttribute('ar-modes','webxr');await new Promise(r=>setTimeout(r,50));mv.activateAR();});
 if(isAndroid||isIOS)$('arbtn').hidden=false;
