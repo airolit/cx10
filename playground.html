@@ -128,8 +128,8 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
 <div id="gate"><form id="gf">
   <img src="assets/airolit-logo.png" alt="Airolit">
   <h1>Playground: <em>fly anywhere</em></h1>
-  <p>Free flight with the CX10 and the DragonEye camera over Google's real 3D world. No missions. Paste your Google Maps key with the Map Tiles API turned on. It is saved on this device only.</p>
-  <input id="gk" type="password" autocomplete="off" placeholder="Google Maps API key" required>
+  <p>Free flight with the CX10 and the DragonEye camera over Google's real 3D world. No missions. Paste your Google Maps key with the Map Tiles API turned on, or a Cesium ion token (Google Photorealistic 3D Tiles added to My Assets; works in Europe, where Google refuses its own keys). It is saved on this device only.</p>
+  <input id="gk" type="password" autocomplete="off" placeholder="Google Maps key or Cesium ion token" required>
   <button type="submit">Take off</button>
   <a href="index.html">Back to the game</a>
 </form></div>
@@ -149,7 +149,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { TilesRenderer } from '3d-tiles-renderer';
-import { GoogleCloudAuthPlugin } from '3d-tiles-renderer/core/plugins';
+import { GoogleCloudAuthPlugin, CesiumIonAuthPlugin } from '3d-tiles-renderer/core/plugins';
 import { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin } from '3d-tiles-renderer/plugins';
 
 const V=THREE.Vector3,$=id=>document.getElementById(id),D2R=Math.PI/180;
@@ -173,10 +173,12 @@ function goFull(){if(fsOn())return;const de=document.documentElement,rf=de.reque
 let fsAsked=false;const firstFs=e=>{if(fsAsked||(e.target&&e.target.closest&&e.target.closest('#gate,#fsb,input')))return;fsAsked=true;goFull()};
 addEventListener('pointerdown',firstFs,true);addEventListener('keydown',firstFs,true);
 $('fsb').addEventListener('click',()=>{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFull()});
-let KEY='';try{KEY=localStorage.getItem('deGoogleKey')||''}catch(e){}
-$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;fsAsked=true;goFull();try{localStorage.setItem('deGoogleKey',KEY)}catch(e){}$('gate').remove();start()});
+const isIon=k=>/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k||'');   /* a Cesium ion token (JWT): Google's 3D tiles through ion, asset 2275207 (works in the EEA, where Google refuses its own keys) */
+let KEY='';try{KEY=localStorage.getItem('deIonToken')||localStorage.getItem('deGoogleKey')||''}catch(e){}
+$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;fsAsked=true;goFull();try{if(isIon(KEY))localStorage.setItem('deIonToken',KEY);else{localStorage.setItem('deGoogleKey',KEY);localStorage.removeItem('deIonToken')}}catch(e){}$('gate').remove();start()});
 if(KEY){$('gate').remove();start()}
-async function explain(){try{const r=await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(KEY));const j=await r.json();return j&&j.error?j.error.message:''}catch(e){return''}}
+async function explain(){if(isIon(KEY)){try{const r=await fetch('https://api.cesium.com/v1/assets/2275207/endpoint',{headers:{Authorization:'Bearer '+KEY}});return r.ok?'':'Cesium ion refused the token, or Google Photorealistic 3D Tiles is not added to My Assets in that ion account'}catch(e){return''}}
+  try{const r=await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(KEY));const j=await r.json();const m=j&&j.error?j.error.message:'';return /region|EEA|European/i.test(m)?'Google does not give its 3D tiles to keys billed in the EEA (Google\'s own rule, not a fault in the key). Use a Cesium ion token instead: it brings the same Google 3D world':m}catch(e){return''}}
 
 function start(){
 /* ---------- renderer, scene, plain day sky ---------- */
@@ -214,7 +216,7 @@ sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
 
 /* ---------- Google photorealistic 3D tiles ---------- */
 const tiles=new TilesRenderer();
-tiles.registerPlugin(new GoogleCloudAuthPlugin({apiToken:KEY,autoRefreshToken:true,useRecommendedSettings:false}));
+tiles.registerPlugin(isIon(KEY)?new CesiumIonAuthPlugin({apiToken:KEY,assetId:2275207,autoRefreshToken:true,useRecommendedSettings:false}):new GoogleCloudAuthPlugin({apiToken:KEY,autoRefreshToken:true,useRecommendedSettings:false}));
 const draco=new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
 tiles.registerPlugin(new GLTFExtensionsPlugin({dracoLoader:draco}));
 tiles.registerPlugin(new TileCompressionPlugin());
@@ -229,8 +231,8 @@ for(const c of[dcam]){tiles.setCamera(c);tiles.setResolutionFromRenderer(c,rende
 const tilesTurn=new THREE.Group();tilesTurn.rotation.y=Math.PI;scene.add(tilesTurn);tilesTurn.add(tiles.group);
 let loaded=false,failed=false;
 for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEventListener(ev,()=>{loaded=true});
-tiles.addEventListener('load-error',async()=>{if(loaded||failed)return;failed=true;const why=await explain();msg('Google refused the map'+(why?': '+why:'')+'. Check the key and that the Map Tiles API is on.',0);
-  const b=document.createElement('button');b.textContent='Enter the key again';b.style.cssText='position:fixed;z-index:8;left:50%;top:40%;transform:translateX(-50%);background:#c14829;border:0;color:#fff;min-height:44px;padding:0 16px;font:600 14px Open Sans,sans-serif';b.onclick=()=>{try{localStorage.removeItem('deGoogleKey')}catch(e){}location.reload()};document.body.appendChild(b)});
+tiles.addEventListener('load-error',async()=>{if(loaded||failed)return;failed=true;const why=await explain();msg(isIon(KEY)?'The 3D world did not load'+(why?': '+why:'')+'.':'Google refused the map'+(why?': '+why:'')+(/EEA/.test(why)?'.':'. Check the key and that the Map Tiles API is on.'),0);
+  const b=document.createElement('button');b.textContent='Enter the key again';b.style.cssText='position:fixed;z-index:8;left:50%;top:40%;transform:translateX(-50%);background:#c14829;border:0;color:#fff;min-height:44px;padding:0 16px;font:600 14px Open Sans,sans-serif';b.onclick=()=>{try{localStorage.removeItem(isIon(KEY)?'deIonToken':'deGoogleKey')}catch(e){}location.reload()};document.body.appendChild(b)});
 
 /* ---------- the CX10 with the DragonEye under it (same models and mount as the game) ---------- */
 const drone=new THREE.Group();drone.rotation.order='YXZ';scene.add(drone);
@@ -418,7 +420,8 @@ function tile(z,x,y){const k=z+'/'+x+'/'+y;let t=MT.get(k);if(t)return t;
 /* Google satellite (Cameron 16 Dec 19:46 'why esri when we have a google key'): Map Tiles API 2D session with the same key as the 3D city;
    Esri only if Google says no (key without 2D tiles, session refused). Sessions last about two weeks: a new one at every page start. */
 const GS={s:'',bad:0,tried:false};
-function gSession(){if(GS.tried||!KEY)return;GS.tried=true;
+function gSession(){if(GS.tried||!KEY||isIon(KEY))return;   /* an ion token has no Google 2D tiles: Esri */
+ GS.tried=true;
   fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'en-GB',region:'SE'})})
     .then(r=>r.json()).then(j=>{if(j&&j.session){GS.s=j.session;MT.clear()}}).catch(()=>{})}
 const merc=(la,lo,n)=>{const s=Math.sin(la*D2R);return[(lo+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};

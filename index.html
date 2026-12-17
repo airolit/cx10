@@ -47,7 +47,7 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
   <h1>Fly the <em>DragonEye</em></h1>
   <p id="lead">Fly the CX10 over the Sandhamn archipelago at sunset, at night and by day. <b>1 player:</b> play on your phone. <b>2 players:</b> the commander starts first, on a computer or a phone, then the pilot joins with a phone.</p>
   <div class="maps" id="mapSel" role="group" aria-label="Map"><span>Map</span><button type="button" data-m="sh" aria-pressed="true">Sandhamn archipelago</button><button type="button" data-m="gbg" aria-pressed="false">Gothenburg · real 3D city</button></div>
-  <form class="gkey" id="gkeyBox" hidden><p>Gothenburg is Google's photorealistic 3D map. Paste your own Google Maps key with the <b>Map Tiles API</b> turned on. It is kept on this device only, and the pilot's phone gets it over the direct game link.</p><div><input id="gkeyIn" type="password" autocomplete="off" placeholder="Google Maps API key"><button type="submit">Save key</button></div><p id="gkeyMsg" style="margin:8px 0 0"></p></form>
+  <form class="gkey" id="gkeyBox" hidden><p>Gothenburg is Google's photorealistic 3D map. Paste your own Google Maps key with the <b>Map Tiles API</b> turned on, or a <b>Cesium ion token</b> (with Google Photorealistic 3D Tiles added to My Assets; this works in Europe, where Google refuses its own keys). It is kept on this device only, and the pilot's phone gets it over the direct game link.</p><div><input id="gkeyIn" type="password" autocomplete="off" placeholder="Google Maps key or Cesium ion token"><button type="submit">Save key</button></div><p id="gkeyMsg" style="margin:8px 0 0"></p></form>
   <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" onclick="location.href='playground.html'">🏙️ Playground: fly anywhere over Google's real 3D world</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button><button class="alt" id="padSet" type="button">🎮 Set up a controller (UXV or other)</button></div>
   <div class="ways"><div class="w best"><span>1 player</span><h4>Your phone</h4><p>Open this page on your phone and press <em>Fly on this phone</em>. You fly the CX10 and work the DragonEye camera.</p></div><div class="w"><span class="ok">2 players</span><h4>Commander first, then the pilot</h4><p>The commander starts on a computer, or on a phone in landscape: it becomes the command screen on HMS Visby, with the chart, the guns and the CX10's camera. Then the pilot scans its QR code with a phone and flies the CX10.</p></div></div><p class="hh">How to start 2 players</p><div class="howto"><div><b>1</b><h4>Start the commander</h4><p>On a computer press <em>Start 2-player mission</em>, on a phone <em>Be the commander on this phone</em>. A QR code appears.</p></div><div><b>2</b><h4>Scan it with the phone</h4><p>It connects by itself. The phone is the CX10 pilot.</p></div><div><b>3</b><h4>Work together</h4><p>The commander tasks the pilot, confirms each contact and fires the Visby's gun. The pilot finds, locks on and photographs.</p></div></div>
   
@@ -292,7 +292,8 @@ async function open(o = {}) {
   const GB = o.map === 'gbg', MP = GB ? 'gb-' : 'sh-', MAPN = GB ? 'Gothenburg' : 'Sandhamn';
   const NZK = GB ? .2 : 1;   // sensor grain: the photo city needs far less than the drawn Sandhamn
   const GB_H = 37, GB_DY = -0.6, GB_ROT = Math.PI;   // Gothenburg: ellipsoid height of the sea at the map centre; small lift and turn of the 3D city to line up with the map
-  let GKEY = o.gkey || ''; if (GB && !GKEY) { try { GKEY = localStorage.getItem('deGoogleKey') || ''; } catch (e) { } }
+  let GKEY = o.gkey || ''; if (GB && !GKEY) { try { const it = localStorage.getItem('deIonToken') || ''; GKEY = it ? 'ion:' + it : (localStorage.getItem('deGoogleKey') || ''); } catch (e) { } }
+  const ION = /^ion:/.test(GKEY) ? GKEY.slice(4) : '';   // Cesium ion token: Google's 3D tiles through ion (asset 2275207), works in the EEA
   let PADMAP = {}; try { PADMAP = JSON.parse(localStorage.getItem('dePadMap') || '{}') || {}; } catch (e) { }
   const NET = o.net || null, CAM = o.mode === 'cam' && !!NET, HOST = o.mode === 'host' && !!NET;
   const FREE = !!o.free && !NET;   // Playground: free flight, no missions, ground-station look on every screen
@@ -575,9 +576,9 @@ async function open(o = {}) {
     let TR; try { TR = await Promise.all([import('3d-tiles-renderer'), import('3d-tiles-renderer/core/plugins'), import('3d-tiles-renderer/plugins'), import('three/addons/loaders/DRACOLoader.js')]); }
     catch (e) { loadT.textContent = 'Could not load the 3D city library. Check your connection and try again.'; return { close }; }
     if (!alive) return { close };
-    const [{ TilesRenderer }, { GoogleCloudAuthPlugin }, { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin }, { DRACOLoader }] = TR;
+    const [{ TilesRenderer }, { GoogleCloudAuthPlugin, CesiumIonAuthPlugin }, { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin }, { DRACOLoader }] = TR;
     tiles = new TilesRenderer();
-    tiles.registerPlugin(new GoogleCloudAuthPlugin({ apiToken: GKEY, autoRefreshToken: true, useRecommendedSettings: false }));
+    tiles.registerPlugin(ION ? new CesiumIonAuthPlugin({ apiToken: ION, assetId: 2275207, autoRefreshToken: true, useRecommendedSettings: false }) : new GoogleCloudAuthPlugin({ apiToken: GKEY, autoRefreshToken: true, useRecommendedSettings: false }));
     tiles.registerPlugin(new GLTFExtensionsPlugin({ dracoLoader: new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/') }));
     tiles.registerPlugin(new TileCompressionPlugin()); tiles.registerPlugin(new TilesFadePlugin());
     // the map centre at the origin, up = +y; h = ellipsoid height of the sea here, so the sea is at about y = 0
@@ -598,9 +599,13 @@ async function open(o = {}) {
       n.userData.eoM = eo; n.userData.irM = eo.map ? tileIR(eo.map) : irMat(.2); n.material = modeIR ? n.userData.irM : eo; tileSw.add(n); }));
     tiles.addEventListener('dispose-model', ({ scene: ts }) => ts.traverse(n => { if (!tileSw.has(n)) return; tileSw.delete(n); if (n.userData.irM && n.userData.irM.uniforms && n.userData.irM.uniforms.uTex) n.userData.irM.dispose(); }));
     let tileOk = false; for (const ev of ['load-root-tileset', 'load-tile-set', 'load-tileset']) tiles.addEventListener(ev, () => { tileOk = true; });
-    tiles.addEventListener('load-error', async () => { if (tileOk || tileFail) return; tileFail = 'Google did not send the 3D city.';
-      try { const r = await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + encodeURIComponent(GKEY)); const j = await r.json(); if (j && j.error && j.error.message) { tileFail = 'Google refused the 3D city: ' + j.error.message; if (j.error.code === 400 || j.error.code === 403) { try { localStorage.removeItem('deGoogleKey'); } catch (e) { } tileFail += ' The key was taken off this device: enter a working one on the start screen.'; } } } catch (e) { }
-      if (!/taken off/.test(tileFail)) tileFail += ' Check the Google Maps key (Map Tiles API turned on).'; try { msg(tileFail, 9000); } catch (e) { } });
+    tiles.addEventListener('load-error', async () => { if (tileOk || tileFail) return;
+      if (ION) { tileFail = 'Cesium ion did not send the 3D city.'; try { const r = await fetch('https://api.cesium.com/v1/assets/2275207/endpoint', { headers: { Authorization: 'Bearer ' + ION } }); if (r.status === 401 || r.status === 403 || r.status === 404) tileFail += ' The Cesium ion token was refused, or Google Photorealistic 3D Tiles is not added to My Assets in that ion account. Enter a working token on the start screen.'; } catch (e) { } try { msg(tileFail, 9000); } catch (e) { } return; }
+      tileFail = 'Google did not send the 3D city.';
+      try { const r = await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + encodeURIComponent(GKEY)); const j = await r.json(); if (j && j.error && j.error.message) { const m = j.error.message;
+        if (/region|EEA|European/i.test(m)) tileFail = 'Google does not give its 3D tiles to keys billed in the EEA (Google\'s own rule, not a fault in the key). Paste a Cesium ion token on the start screen instead: it brings the same Google 3D city.';
+        else { tileFail = 'Google refused the 3D city: ' + m; if (j.error.code === 400 || j.error.code === 403) { try { localStorage.removeItem('deGoogleKey'); } catch (e) { } tileFail += ' The key was taken off this device: enter a working one on the start screen.'; } } } } catch (e) { }
+      if (!/taken off|EEA/.test(tileFail)) tileFail += ' Check the Google Maps key (Map Tiles API turned on).'; try { msg(tileFail, 9000); } catch (e) { } });
   }
   const floorEO = new T3.MeshBasicMaterial({ color: 0x0b1a1e });
   const floor = dual(new T3.Mesh(new T3.PlaneGeometry(S * 8, S * 8, 32, 32).rotateX(-Math.PI / 2), floorEO), floorEO, irMat(.2)); floor.position.y = -22; scene.add(floor);
@@ -2721,7 +2726,7 @@ window.deFly={open};
   const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
     p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
-  peer=o.p;peer.on('connection',c=>c.on('open',()=>{L.attach(c);if(MAPSEL()==='gbg'){let k='';try{k=localStorage.getItem('deGoogleKey')||'';}catch(e){}if(k)try{c.send({k:'gkey',v:{k}});}catch(e){}}}));
+  peer=o.p;peer.on('connection',c=>c.on('open',()=>{L.attach(c);if(MAPSEL()==='gbg'){let k='';try{const it=localStorage.getItem('deIonToken')||'';k=it?'ion:'+it:(localStorage.getItem('deGoogleKey')||'');}catch(e){}if(k)try{c.send({k:'gkey',v:{k}});}catch(e){}}}));
   const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code+MAPQ()),invite:here+'#cam='+o.code+MAPQ(),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));};
  btn&&btn.addEventListener('click',()=>go(false));{const q=$('pcSolo');if(q&&phone)q.style.display='none';}{const ch=$('cmdPh');if(ch){ch.hidden=!phone;ch.addEventListener('click',()=>go(true));}}
  if(SHOW&&!/cam=/.test(location.hash))setTimeout(()=>btn&&btn.click(),900);
@@ -2738,7 +2743,7 @@ window.deFly={open};
    const to=setTimeout(()=>fail('Could not reach the computer. Check that it still shows the QR code, then try again.'),15000);
    peer.on('error',()=>{clearTimeout(to);fail('Could not reach the computer. Check that it still shows the QR code, then try again.');});
    peer.on('open',()=>{const c=peer.connect('airolitcx10-'+code,{reliable:false});c.on('open',async()=>{ok=true;clearTimeout(to);L.attach(c);st.textContent='';ov.style.display='none';
-     const motion=(await mo)==='granted';let gk='';if(MAPSEL()==='gbg'){try{gk=localStorage.getItem('deGoogleKey')||'';}catch(e){}for(let i=0;i<50&&!gk;i++){const g=L.get('gkey');if(g&&g.d&&g.d.k)gk=String(g.d.k);else await new Promise(r=>setTimeout(r,100));}}const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,gkey:gk,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
+     const motion=(await mo)==='granted';let gk='';if(MAPSEL()==='gbg'){try{const it=localStorage.getItem('deIonToken')||'';gk=it?'ion:'+it:(localStorage.getItem('deGoogleKey')||'');}catch(e){}for(let i=0;i<50&&!gk;i++){const g=L.get('gkey');if(g&&g.d&&g.d.k)gk=String(g.d.k);else await new Promise(r=>setTimeout(r,100));}}const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,gkey:gk,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
 }
 </script>
 <script>if((matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))){const b=document.getElementById('deFly'),l=document.getElementById('lead');{const q=document.getElementById('pcSolo');if(q)q.hidden=true;}if(b)b.firstChild.textContent='Fly on this phone ';if(l)l.innerHTML='<b>1 player:</b> press Fly on this phone. <b>2 players:</b> one phone (or a computer) presses <i>Be the commander</i> and shows a QR code. The pilot scans it with this phone.';}</script>
@@ -2746,11 +2751,15 @@ window.deFly={open};
 // map choice on the start screen; Gothenburg needs a Google Maps key (Map Tiles API) once per device
 {const $=id=>document.getElementById(id),sel=$('mapSel'),box=$('gkeyBox'),inp=$('gkeyIn'),say=$('gkeyMsg');
  const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
- const show=()=>{const m=get('deMap')==='gbg'?'gbg':'sh';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));box.hidden=!(m==='gbg'&&!get('deGoogleKey'));};
+ const has=()=>!!(get('deGoogleKey')||get('deIonToken'));
+ const show=()=>{const m=get('deMap')==='gbg'?'gbg':'sh';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));box.hidden=!(m==='gbg'&&!has());};
  sel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('deMap',b.dataset.m==='gbg'?'gbg':'');say.textContent='';show();});
- box.addEventListener('submit',e=>{e.preventDefault();const k=inp.value.trim();if(k.length<20){say.textContent='That does not look like a Google key.';return;}put('deGoogleKey',k);inp.value='';say.textContent='';show();});
+ box.addEventListener('submit',e=>{e.preventDefault();const k=inp.value.trim();
+  if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k)){put('deIonToken',k);}   // a Cesium ion token (JWT)
+  else if(k.length>=20){put('deGoogleKey',k);put('deIonToken','');}
+  else{say.textContent='That does not look like a Google key or a Cesium ion token.';return;}inp.value='';say.textContent='';show();});
  // a start button with Gothenburg chosen and no key: ask for the key first
- for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if((get('deMap')==='gbg'||window.deFree)&&!get('deGoogleKey')&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
+ for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if((get('deMap')==='gbg'||window.deFree)&&!has()&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
  if(/cam=/.test(location.hash))sel.hidden=true;show();}
 </script>
 <div id="padW" hidden><div class="pw"><h3>Set up a controller</h3><p id="pwName">Press a button on the controller…</p><p class="big" id="pwAsk"></p><div id="pwAx"></div>

@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 
   <img src="assets/airolit-logo.png" alt="Airolit">
   <h1>Playground <em>VR</em> · CX10 acro camera</h1>
   <p>Acro flight over Google's real 3D world, seen through the CX10's front camera. Made for the Meta Quest 3 browser, and also works flat on a PC.</p>
-  <input id="gk" type="password" autocomplete="off" placeholder="Google Maps API key (Map Tiles API), kept on this device only">
+  <input id="gk" type="password" autocomplete="off" placeholder="Google Maps key or Cesium ion token, kept on this device only">
   <input id="ll" type="text" autocomplete="off" placeholder="Place: Gothenburg if empty · a name or 57.7118, 11.9672">
   <label>Camera angle<input id="ca" type="range" min="0" max="60" step="1"><b id="caT"></b></label>
   <label>Focal length<input id="fl" type="range" min="40" max="150" step="1"><b id="flT"></b></label>
@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { TilesRenderer } from '3d-tiles-renderer';
-import { GoogleCloudAuthPlugin } from '3d-tiles-renderer/core/plugins';
+import { GoogleCloudAuthPlugin, CesiumIonAuthPlugin } from '3d-tiles-renderer/core/plugins';
 import { GLTFExtensionsPlugin, TilesFadePlugin, TileCompressionPlugin, ReorientationPlugin } from '3d-tiles-renderer/plugins';
 
 const V=THREE.Vector3,$=id=>document.getElementById(id),D2R=Math.PI/180,clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -84,7 +84,9 @@ $('ca').addEventListener('input',e=>{S.ca=+e.target.value;lset('deVrCam',S.ca);s
 $('fl').addEventListener('input',e=>{S.fl=+e.target.value;lset('deVrFov',S.fl);setUi()});
 $('m3d').addEventListener('click',()=>{S.mode='3d';lset('deVrMode','3d');setUi()});$('mscr').addEventListener('click',()=>{S.mode='scr';lset('deVrMode','scr');setUi()});
 setUi();
-let KEY=ls('deGoogleKey','');if(KEY)$('gk').placeholder='Google key saved on this device (type a new one to change it)';
+const isIon=k=>/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k||'');   /* a Cesium ion token (JWT): Google's 3D tiles through ion, asset 2275207 (works in the EEA, where Google refuses its own keys) */
+const keep=k=>{if(isIon(k))lset('deIonToken',k);else{lset('deGoogleKey',k);try{localStorage.removeItem('deIonToken')}catch(e){}}};
+let KEY=ls('deIonToken','')||ls('deGoogleKey','');if(KEY)$('gk').placeholder=(isIon(KEY)?'Cesium ion token':'Google key')+' saved on this device (type a new one to change it)';
 $('ll').value=decodeURIComponent(location.hash.slice(1));
 
 /* controllers: a plugged-in radio / gamepad (Gamepad API, with the layout learned on the game's start screen) and the Quest's own sticks */
@@ -102,7 +104,7 @@ function padList(){const ps=gps();if(!ps.length)return null;
   return ps.map(p=>`${p.id.slice(0,60)}<br>`+p.axes.slice(0,8).map((v,i)=>`<span class="ax" title="axis ${i}"><i style="left:${(v+1)*50}%"></i></span>`).join('')).join('<br>')}
 setInterval(()=>{if($('set').hidden)return;const h=padList();if(h)$('pads').innerHTML=h},120);
 
-$('set').addEventListener('submit',e=>{e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;lset('deGoogleKey',k)}if(!KEY){msg('Paste your Google key first',3000);return}
+$('set').addEventListener('submit',e=>{e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;keep(k)}if(!KEY){msg('Paste your Google key or Cesium ion token first',3000);return}
   if(!window._vr)place().then(ll=>start(ll));else window._vr.enterVR()});   /* enterVR lives inside start(): calling it bare here was the 16 Dec bug */
 
 async function place(){const t=$('ll').value.trim();if(!t)return HOME;const ll=parseLL(t);if(ll)return ll;
@@ -130,7 +132,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(FAR*.95,32,16),new THREE.Shade
 
 /* Google photorealistic 3D tiles (lighter settings than the PC Playground: the Quest draws two eyes on a phone chip) */
 const tiles=new TilesRenderer();
-tiles.registerPlugin(new GoogleCloudAuthPlugin({apiToken:KEY,autoRefreshToken:true,useRecommendedSettings:false}));
+tiles.registerPlugin(isIon(KEY)?new CesiumIonAuthPlugin({apiToken:KEY,assetId:2275207,autoRefreshToken:true,useRecommendedSettings:false}):new GoogleCloudAuthPlugin({apiToken:KEY,autoRefreshToken:true,useRecommendedSettings:false}));
 tiles.registerPlugin(new GLTFExtensionsPlugin({dracoLoader:new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')}));
 tiles.registerPlugin(new TileCompressionPlugin());tiles.registerPlugin(new TilesFadePlugin());
 tiles.registerPlugin(new ReorientationPlugin({lat:START.lat*D2R,lon:START.lon*D2R,height:0}));
@@ -141,7 +143,7 @@ const tpx=new THREE.PerspectiveCamera(110,1,.3,FAR);   // stands in for the head
 let tcam=null;function tilesCam(c,w,h){if(tcam===c)return;if(tcam)try{tiles.deleteCamera(tcam)}catch(e){}tcam=c;tiles.setCamera(c);tiles.setResolution(c,w,h)}
 tilesCam(fcam,innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());
 let failed=false,loaded=false;for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEventListener(ev,()=>{loaded=true});
-tiles.addEventListener('load-error',()=>{if(loaded||failed)return;failed=true;msg('Google refused the map: check the key and that the Map Tiles API is on',0)});
+tiles.addEventListener('load-error',()=>{if(loaded||failed)return;failed=true;msg(isIon(KEY)?'The 3D world did not load: check the Cesium ion token and that Google Photorealistic 3D Tiles is in its My Assets':'Google refused the map: check the key and that the Map Tiles API is on (keys billed in the EEA are refused by Google: use a Cesium ion token)',0)});
 
 /* big screen (in VR): the acro picture drawn into a texture and shown 3.2 m wide, 2.6 m in front */
 const RT=new THREE.WebGLRenderTarget(1600,900,{colorSpace:THREE.SRGBColorSpace,samples:2});
@@ -190,7 +192,7 @@ function enterVR(){if(!navigator.xr||vrOK===false){$('set').hidden=true;$('open'
     vst('');$('set').hidden=true;$('open').hidden=true;
     s.addEventListener('end',()=>{$('set').hidden=false;$('open').hidden=true;vst('Left VR. Press Enter VR to go back in.');tilesCam(fcam,innerWidth,innerHeight)})},
    e=>{done=true;vst('The headset would not start VR: '+(e.name||'')+' '+e.message)})}
-$('go').addEventListener('click',e=>{if(!window._vr)return;e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;lset('deGoogleKey',k)}enterVR()});
+$('go').addEventListener('click',e=>{if(!window._vr)return;e.preventDefault();const k=$('gk').value.trim();if(k){KEY=k;keep(k)}enterVR()});
 window._vr={get pos(){return pos},get q(){return q},enterVR};
 $('set').hidden=true;$('open').hidden=false;msg('Loading the world…',3000);
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vrOK=ok;if(!ok)return;$('set').hidden=false;$('open').hidden=true;$('go').textContent='Enter VR';msg('Press Enter VR, then fly with the Quest controllers or your radio',5000)}).catch(()=>{});
