@@ -41,6 +41,7 @@ model-viewer{position:fixed;inset:0;width:100%;height:100%;background:radial-gra
 @keyframes ring{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
 .arxr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom));background:none;border:0;color:var(--mute);font:500 12px/1 Poppins;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .arbtn[hidden],.arxr[hidden]{display:none}
+.arxr.warn{color:#fff;background:rgba(221,90,34,.9);text-decoration:none;border-radius:999px;padding:9px 14px;white-space:nowrap}
 model-viewer[ar-status="session-started"] .arxr{display:none}
 /* timer */
 .timer{position:absolute;top:calc(110px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
@@ -253,10 +254,18 @@ if(innerWidth<=900){mv.setAttribute('camera-orbit','38deg 68deg 2.45m');mv.setAt
    The in-page AR (with the payload / case / deploy buttons working inside it) is offered as a beta: it is less steady on some phones. */
 const isAndroid=/Android/i.test(navigator.userAgent);
 const SVFILE=()=>packed?'sv-packed.glb':payload?'sv-'+payload+'.glb':'sv-base.glb';
-function sceneViewer(){const file=new URL(SVFILE(),location.href).href,back=location.href.split('#')[0];
+function sceneViewer(){const file=new URL(SVFILE(),location.href).href,back=new URL(location.href);back.hash='no-ar';
   const t=packed?'CX10 in its transport case':payload?'CX10 with '+({dragoneye:'DragonEye 2',raptor:'Raptor',quantum:'Quantum radar'}[payload]):'CX10';
-  location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(file)+'&mode=ar_only&resizable=false&title='+encodeURIComponent(t)
-    +'#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(back)+';end;';}
+  const p=new URLSearchParams({mode:'ar_preferred',disable_occlusion:'true',resizable:'false',title:t});
+  const intent='intent://arvr.google.com/scene-viewer/1.2?'+p.toString()+'&file='+encodeURIComponent(file)
+    +'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(back.toString())+';end;';
+  const lbl=$('arbtn').lastChild;lbl.textContent='Opening AR…';setTimeout(()=>lbl.textContent='Place it on your table',3000);
+  const a=document.createElement('a');a.href=intent;a.click();
+  /* still here after 3 s: say so and offer the in-page AR */
+  setTimeout(()=>{if(document.visibilityState==='visible'&&!document.hidden)arFail();},3000);}
+function arFail(){$('arxr').hidden=false;$('arxr').textContent='Google AR didn\u2019t open — tap here for in-page AR';$('arxr').classList.add('warn');}
+addEventListener('hashchange',()=>{if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);arFail();}});
+if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);setTimeout(arFail,500);}
 $('arbtn').addEventListener('click',()=>{if(busy)return;if(isAndroid)return sceneViewer();if(isIOS){mv.setAttribute('ar-modes','quick-look');mv.activateAR();}});
 $('arxr').addEventListener('click',async()=>{if(busy)return;mv.setAttribute('ar-modes','webxr');await new Promise(r=>setTimeout(r,50));mv.activateAR();});
 if(isAndroid||isIOS)$('arbtn').hidden=false;
