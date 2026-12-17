@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Airolit CX10 · Life-size AR</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#0b0b0c;--ink:#f2efe9;--mute:#9a958d;--line:rgba(255,255,255,.1);--ember:#dd5a22;--panel:rgba(18,18,20,.78)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.45 Poppins,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+model-viewer{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(120% 80% at 50% 38%,#1d1c1d 0%,#0b0b0c 70%);--poster-color:transparent;--progress-bar-color:var(--ember)}
+.top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;pointer-events:none}
+.top img{height:26px;display:block}
+.tag{font:600 13px/1 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right}
+.tag b{display:block;color:var(--ink);font-size:24px;letter-spacing:.04em;margin-top:3px}
+.dims{position:absolute;top:calc(70px + env(safe-area-inset-top));left:18px;font:600 12px/1.2 'Barlow Condensed';letter-spacing:.12em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.dims span{color:var(--ember)}
+/* bottom panel: lives inside model-viewer so it stays on screen in AR */
+.panel{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:12px}
+.lbl{font:600 11px/1 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:2px 4px 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:500 13px/1 Poppins;padding:10px 13px;border-radius:999px;cursor:pointer;transition:.2s}
+.chip[aria-pressed=true]{background:var(--ember);border-color:var(--ember);color:#fff}
+.chip:disabled{opacity:.35;cursor:default}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 10px;font:700 17px/1 'Barlow Condensed';letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.btn.main{background:var(--ember);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:18px;height:18px}
+/* AR button */
+.arbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));background:#fff;color:#111;border:0;border-radius:999px;padding:13px 22px 13px 18px;font:700 17px/1 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
+.arbtn svg{width:22px;height:22px;color:var(--ember)}
+.arbtn:after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(221,90,34,.6);animation:ring 2.2s ease-out infinite}
+@keyframes ring{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
+/* timer */
+.timer{position:absolute;top:calc(110px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
+.timer.on{opacity:1}
+.clock{font:700 64px/1 'Barlow Condensed';letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.step{font:600 14px/1 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--ember);margin-top:6px;min-height:14px}
+.segs{display:flex;gap:4px;justify-content:center;margin-top:10px}
+.segs i{display:block;width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.segs i b{position:absolute;inset:0;width:0;background:var(--ember)}
+.fast{font:500 11px/1 Poppins;color:var(--mute);margin-top:9px}
+.done{font:700 18px/1.1 'Barlow Condensed';letter-spacing:.1em;text-transform:uppercase;margin-top:8px;color:#fff;background:var(--ember);display:inline-block;padding:7px 12px;border-radius:8px;opacity:0;transform:translateY(6px);transition:.4s}
+.timer.fin .done{opacity:1;transform:none}
+/* desktop QR card */
+.qr{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:230px;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;display:none}
+.qr.on{display:block}
+.qr h2{font:700 22px/1.05 'Barlow Condensed';letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.qr p{color:var(--mute);font-size:12px;margin-bottom:12px}
+.qr .code{background:#fff;border-radius:12px;padding:10px;display:inline-block}
+.qr .code img{display:block;width:170px;height:170px;image-rendering:pixelated}
+.specs{position:absolute;left:22px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:16px}
+.specs.on{display:flex}
+.specs div{font:700 30px/1 'Barlow Condensed'}.specs small{display:block;font:500 11px/1.3 Poppins;color:var(--mute);letter-spacing:.04em;margin-top:3px}
+.note{font-size:11px;color:var(--mute);text-align:center;margin-top:9px;display:none}
+.note.on{display:block}
+.load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px/1 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+/* in AR */
+.arhint{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;white-space:nowrap;display:none}
+model-viewer[ar-status="session-started"] .arhint{display:block}
+model-viewer[ar-status="session-started"] .top,model-viewer[ar-status="session-started"] .dims,model-viewer[ar-status="session-started"] .qr,model-viewer[ar-status="session-started"] .specs{display:none}
+model-viewer[ar-status="session-started"] .timer{top:calc(70px + env(safe-area-inset-top))}
+model-viewer[ar-tracking="tracking"] .arhint{display:none}
+@media (max-width:900px){.qr,.specs{display:none!important}.clock{font-size:54px}}
+@media (min-width:901px){.panel{bottom:26px}.arbtn{display:none}}
+</style>
+</head>
+<body>
+<model-viewer id="mv" src="cx10-ar.glb" alt="Life-size 3D model of the Airolit CX10 drone"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+  camera-controls touch-action="pan-y" interaction-prompt="none" disable-tap
+  camera-orbit="38deg 70deg 3.3m" camera-target="0m 0.3m 0m" field-of-view="32deg" min-camera-orbit="auto 10deg 1.2m" max-camera-orbit="auto 95deg 6m"
+  environment-image="neutral" exposure="1.3" tone-mapping="aces" shadow-intensity="1.2" shadow-softness=".8">
+
+  <div class="top"><img src="airolit-logo.png" alt="Airolit"><div class="tag">Life-size AR<b>CX10</b></div></div>
+  <div class="dims" id="dims"></div>
+  <div class="load" id="load">Loading CX10…</div>
+
+  <button slot="ar-button" class="arbtn" id="arbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>Place it on your table</button>
+  <div class="arhint">Move your phone slowly over the table or deck</div>
+
+  <div class="timer" id="timer">
+    <div class="clock" id="clock">0:00</div>
+    <div class="step" id="step"></div>
+    <div class="segs" id="segs"></div>
+    <div class="fast">Shown sped up</div>
+    <div class="done" id="done">Ready to fly</div>
+  </div>
+
+  <div class="specs" id="specs">
+    <div>90 min<small>flight on battery · ∞ on tether</small></div>
+    <div>10 kg<small>payload, top and under</small></div>
+    <div>6.4 kg<small>airframe without battery</small></div>
+    <div>IP55<small>−36 °C to +50 °C · 20 m/s wind</small></div>
+    <div>&lt; 2 min<small>from case to flight</small></div>
+  </div>
+
+  <div class="qr" id="qr">
+    <h2>See it on<br>your table</h2>
+    <p>Scan with your phone camera. The CX10 appears at real size.</p>
+    <div class="code" id="qrcode"></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="lbl">Payload</div>
+    <div class="chips" id="chips">
+      <button class="chip" data-p="" aria-pressed="true">None</button>
+      <button class="chip" data-p="dragoneye" aria-pressed="false">NextVision DragonEye 2</button>
+      <button class="chip" data-p="raptor" aria-pressed="false">NextVision Raptor</button>
+      <button class="chip" data-p="quantum" aria-pressed="false">Raymarine Quantum Q24C</button>
+    </div>
+    <div class="acts">
+      <button class="btn ghost" id="bCase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="8" width="20" height="12" rx="2"/><path d="M9 8V5h6v3M2 13h20"/></svg>Case</button>
+      <button class="btn main" id="bDeploy" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Deploy</button>
+    </div>
+    <div class="note" id="iosnote">On iPhone, AR shows the CX10 as it is set up here. Pick a payload or pack it first, then tap “Place it on your table”.</div>
+  </div>
+</model-viewer>
+
+<script>
+const $=id=>document.getElementById(id),mv=$('mv');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+/* ---- step times shown on the deploy clock, in real seconds ---- */
+const REAL={open:8,lift:10,legs:24,set:8,arms:20,lock:20,power:20};
+
+/* ---- model rig (units: 1 = 10 cm, the model's own units) ---- */
+const BL=[["BLADE_pp_0","pp",4.14,4.64,2.2801],["BLADE_pp_1","pp",4.64,4.14,-0.8577],["BLADE_np_0","np",-4.14,4.64,0.8599],["BLADE_np_1","np",-4.64,4.14,-2.2527],["BLADE_pn_0","pn",4.14,-4.64,-2.2766],["BLADE_pn_1","pn",4.64,-4.14,0.7861],["BLADE_nn_0","nn",-4.14,-4.64,-0.8902],["BLADE_nn_1","nn",-4.64,-4.14,2.287]];
+const QS=['pp','pn','np','nn'];
+const MOUNT={dragoneye:[-.025,-.06,.65],raptor:[0,-.2,0],quantum:[0,.826,-.102]};
+const LIFT_UP=3.3, LIFT_CASE=-1.66, CASE_SLIDE=16, LID_OPEN=-1.92;
+const st={screw:0,arms:0,lift:0,pull:0,flat:0,caseIn:0,lid:0};
+let spin=0,spinRate=0,payload='',payK={},S=null,R=null,busy=false,packed=false;
+
+const scn=()=>{const s=Object.getOwnPropertySymbols(mv).find(s=>s.description==='scene');return s&&mv[s];};
+const get=n=>S.getObjectByName(n);
+
+function rig(){
+  S=scn();if(!S||!get('DRONE'))return false;
+  const L0=get('LEG_pp'),V=L0.position.constructor,Q=L0.quaternion.constructor;
+  R={V,Q,drone:get('DRONE'),cas:get('CASE'),lid:get('CASE_LID'),arms:{},legs:{},blades:BL.map(b=>({o:get(b[0]),q:b[1],px:b[2],pz:b[3],a:b[4]})),pay:{}};
+  const n=Math.hypot(1.35,2.6,1.35);
+  for(const q of QS){const sx=q[0]==='p'?1:-1,sz=q[1]==='p'?1:-1;R.arms[q]=get('ARM_'+q);
+    const u=new V(sx*1.35,-2.6,sz*1.35).normalize(),qs=new Q().setFromUnitVectors(u,new V(sx,0,0)),c0=new V(2.2*sx,-1.495,2.2*sz);
+    R.legs[q]={o:get('LEG_'+q),sx,sz,n,qs,c0,slot:new V(3.6*sx,-2.06,1.46*sz)};}
+  for(const id in MOUNT){R.pay[id]=get('PAY_'+id);payK[id]=0;}
+  screwRig();return true;}
+
+/* thumbscrews: the red anodised parts, split per corner, turn 4 times and lift 8 mm (as on the CX10 page) */
+let SCR=null;
+function screwRig(){let m=null;S.traverse(o=>{if(!m&&o.isMesh&&o.material&&o.material.name==='Red Anodised Metal')m=o;});if(!m)return;
+  const g=m.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count;
+  const pos=new Float32Array(n*3),nrm=new Float32Array(n*3);for(let i=0;i<n;i++){pos[3*i]=P.getX(i);pos[3*i+1]=P.getY(i);pos[3*i+2]=P.getZ(i);if(N){nrm[3*i]=N.getX(i);nrm[3*i+1]=N.getY(i);nrm[3*i+2]=N.getZ(i);}}
+  const A=P.constructor;g.setAttribute('position',new A(pos.slice(),3));if(N)g.setAttribute('normal',new A(nrm.slice(),3));m.frustumCulled=false;
+  const grp=[];for(let i=0;i<n;i++){const x=pos[3*i],z=pos[3*i+2];let G=grp.find(q=>Math.hypot(q.x-x,q.z-z)<.35);if(!G){G={x,z,sx:0,sz:0,c:0,idx:[]};grp.push(G);}G.idx.push(i);G.sx+=x;G.sz+=z;G.c++;G.x=G.sx/G.c;G.z=G.sz/G.c;}
+  SCR={m,pos,nrm,grp,lift:.04/(m.scale.x||1),last:-1};}
+function screwPose(){if(!SCR||SCR.last===st.screw)return;SCR.last=st.screw;const a=st.screw*Math.PI*8,c=Math.cos(a),s=Math.sin(a),dy=st.screw*SCR.lift;
+  const g=SCR.m.geometry,pa=g.attributes.position.array,na=g.attributes.normal&&g.attributes.normal.array,p0=SCR.pos,n0=SCR.nrm;
+  for(const q of SCR.grp)for(const i of q.idx){const x=p0[3*i]-q.x,z=p0[3*i+2]-q.z;pa[3*i]=q.x+x*c+z*s;pa[3*i+1]=p0[3*i+1]+dy;pa[3*i+2]=q.z-x*s+z*c;if(na){const nx=n0[3*i],nz=n0[3*i+2];na[3*i]=nx*c+nz*s;na[3*i+2]=-nx*s+nz*c;}}
+  g.attributes.position.needsUpdate=true;if(na)g.attributes.normal.needsUpdate=true;}
+
+const turn=(o,th,px,pz)=>{const c=Math.cos(th),s=Math.sin(th);o.rotation.set(0,th,0);o.position.set(px-(px*c+pz*s),0,pz-(-px*s+pz*c));};
+const ez=k=>k<.5?4*k*k*k:1-((-2*k+2)**3)/2;
+function pose(){if(!R)return;const {V,Q}=R;screwPose();
+  R.drone.position.set(0,st.lift,0);
+  for(const q of QS){const sx=q[0]==='p'?1:-1,sz=q[1]==='p'?1:-1;turn(R.arms[q],(sz/sx)*Math.PI/4*st.arms,sx*1.35,sz*1.35);
+    const L=R.legs[q],d=st.pull*1.2,att=new V(sx*1.35/L.n*d,st.lift-2.6/L.n*d,sz*1.35/L.n*d);
+    if(st.flat<=0){L.o.quaternion.set(0,0,0,1);L.o.position.copy(att);}
+    else{const k=st.flat,qk=new Q().slerp(L.qs,k),ca=L.c0.clone().add(att),cs=L.slot.clone().add(new V((1-st.caseIn)*CASE_SLIDE,0,0));
+      const c=ca.lerp(cs,k);c.y+=Math.sin(Math.PI*k)*1.2;L.o.quaternion.copy(qk);L.o.position.copy(c.sub(L.c0.clone().applyQuaternion(qk)));}}
+  const mo=spinRate>0&&st.arms<.02;
+  for(const b of R.blades){if(!b.o)continue;const sx=b.q[0]==='p'?1:-1,sz=b.q[1]==='p'?1:-1;let d=b.a-Math.atan2(-sz,-sx);d=Math.atan2(Math.sin(d),Math.cos(d));
+    if(mo)turn(b.o,spin*(sx*sz>0?-1:1),sx*4.39,sz*4.39);else turn(b.o,d*st.arms,b.px,b.pz);}
+  const cs=st.caseIn>0.001?1:0;R.cas.scale.set(cs,cs,cs);R.cas.position.set((1-st.caseIn)*CASE_SLIDE,0,0);R.lid.rotation.set(LID_OPEN*st.lid,0,0);
+  for(const id in R.pay){const k=payK[id],o=R.pay[id],p=MOUNT[id],u=(1-k)**3,s=k>0.001?1:0;o.scale.set(s,s,s);o.position.set(p[0],p[1],p[2]+4.5*u);}
+  if(S.updateShadow)S.updateShadow();if(S.queueRender)S.queueRender();}
+
+/* tween any set of state keys together */
+function anim(to,ms){return new Promise(res=>{const from={};for(const k in to)from[k]=st[k];const t0=performance.now(),D=still?1:ms;
+  const f=now=>{const k=Math.min(1,(now-t0)/D),e=ez(k);for(const key in to)st[key]=from[key]+(to[key]-from[key])*e;pose();onTick&&onTick(k);if(k<1)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});}
+function slidePay(id,to,ms){return new Promise(res=>{const a=payK[id],t0=performance.now(),D=still?1:ms;const f=now=>{const k=Math.min(1,(now-t0)/D);payK[id]=a+(to-a)*k;pose();if(k<1)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});}
+let spinRaf=0,lastT=0;
+function spinLoop(now){const dt=lastT?Math.min(.05,(now-lastT)/1000):0;lastT=now;spin+=spinRate*dt;pose();if(spinRate>0)spinRaf=requestAnimationFrame(spinLoop);else{spinRaf=0;lastT=0;spin=0;pose();}}
+function setSpin(r){spinRate=r;if(r>0&&!spinRaf){lastT=0;spinRaf=requestAnimationFrame(spinLoop);}}
+const rampSpin=(a,b,ms)=>new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);setSpin(a+(b-a)*k);if(k<1)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});
+
+/* ---- payloads ---- */
+async function pick(id){if(busy||packed||id===payload)return;busy=true;ui();
+  if(payload){await slidePay(payload,0,900);}
+  payload=id;chipsUI();if(id)await slidePay(id,1,1700);busy=false;ui();}
+
+/* ---- pack into the case ---- */
+let onTick=null;
+async function pack(){if(busy||packed)return;busy=true;ui();
+  if(payload){await slidePay(payload,0,900);payload='';chipsUI();}
+  await anim({screw:1},1300);
+  await anim({arms:1},1500);
+  await anim({lift:LIFT_UP},1300);
+  await anim({caseIn:1,lid:1},1600);
+  await anim({pull:1},800);
+  await anim({flat:1},1500);
+  await anim({lift:LIFT_CASE},1500);
+  await anim({lid:0},1100);
+  packed=true;busy=false;ui();}
+
+/* ---- deploy, with the setup clock ---- */
+const STEPS=[['open','Open case'],['lift','Lift out'],['legs','Click in legs'],['set','Set down'],['arms','Unfold arms & props'],['lock','Lock thumbscrews'],['power','Power on']];
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+async function deploy(){if(busy||!packed)return;busy=true;ui();
+  const T=$('timer'),segs=$('segs');segs.innerHTML=STEPS.map(()=>'<i><b></b></i>').join('');T.classList.remove('fin');T.classList.add('on');
+  let base=0;const run=async(i,fn)=>{const key=STEPS[i][0],real=REAL[key];$('step').textContent=STEPS[i][1];const bar=segs.children[i].firstChild;
+    const t0=performance.now();let dur=1;const tick=()=>{const k=Math.min(1,(performance.now()-t0)/dur);$('clock').textContent=fmt(base+real*k);bar.style.width=(k*100)+'%';};
+    const iv=setInterval(tick,50);const ms=await fn(m=>dur=m);clearInterval(iv);dur=1;tick();base+=real;};
+  const go=(parts,ms)=>(set=>{set(ms);return anim(parts,ms);});
+  await run(0,go({lid:1},1100));
+  await run(1,go({lift:LIFT_UP},1400));
+  await run(2,async set=>{set(2300);await anim({flat:0},1600);await anim({pull:0},700);});
+  await run(3,async set=>{set(2400);await anim({caseIn:0,lid:0},1200);await anim({lift:0},1200);});
+  await run(4,go({arms:0},1700));
+  await run(5,go({screw:0},1400));
+  packed=false;
+  await run(6,async set=>{set(1800);await rampSpin(0,40,1800);});
+  $('step').textContent='';T.classList.add('fin');$('done').textContent='Ready to fly';
+  await new Promise(r=>setTimeout(r,1600));await rampSpin(40,0,1400);setSpin(0);
+  setTimeout(()=>T.classList.remove('on','fin'),2600);
+  busy=false;ui();}
+
+/* ---- UI ---- */
+function chipsUI(){document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p===payload));}
+function ui(){document.querySelectorAll('.chip').forEach(c=>c.disabled=busy||packed);$('bCase').disabled=busy||packed;$('bDeploy').disabled=busy||!packed;}
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)pick(c.dataset.p);});
+$('bCase').addEventListener('click',pack);$('bDeploy').addEventListener('click',deploy);
+/* taps on the panel are for the buttons, not for moving the drone in AR */
+$('panel').addEventListener('beforexrselect',e=>e.preventDefault());
+
+if(innerWidth<=900){mv.setAttribute('camera-orbit','38deg 68deg 2.45m');mv.setAttribute('camera-target','0m 0.22m 0m');}
+mv.addEventListener('progress',e=>{const p=Math.round(e.detail.totalProgress*100);$('load').textContent=p<100?`Loading CX10… ${p}%`:'';});
+mv.addEventListener('load',()=>{$('load').textContent='';if(!rig())return;pose();ui();
+  const d=mv.getDimensions();$('dims').innerHTML=`Real size <span>1:1</span><br>${d.x.toFixed(2)} × ${d.z.toFixed(2)} × ${d.y.toFixed(2)} m`;
+  const wide=matchMedia('(min-width:901px)').matches;
+  if(wide){$('specs').classList.add('on');if(!mv.canActivateAR){$('qr').classList.add('on');try{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]);q.make();$('qrcode').innerHTML=q.createImgTag(6,0);}catch(_){}}}
+  if(isIOS)$('iosnote').classList.add('on');});
+</script>
+</body>
+</html>
