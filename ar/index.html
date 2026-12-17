@@ -41,8 +41,9 @@ model-viewer{position:fixed;inset:0;width:100%;height:100%;background:radial-gra
 @keyframes ring{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
 .arxr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom));background:none;border:0;color:var(--mute);font:500 12px/1 Poppins;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .arbtn[hidden],.arxr[hidden]{display:none}
-.diag{position:absolute;left:0;right:0;text-align:center;top:calc(100px + env(safe-area-inset-top));font-size:10px;color:var(--mute);pointer-events:none}
+.diag{position:absolute;left:12px;right:12px;text-align:center;top:calc(104px + env(safe-area-inset-top));font:500 14px/1.35 Poppins;color:#fff;background:rgba(221,90,34,.92);border-radius:12px;padding:10px 12px}
 .diag[hidden]{display:none}
+model-viewer[ar-status="session-started"] .diag{display:none}
 .arxr.warn{color:#fff;background:rgba(221,90,34,.9);text-decoration:none;border-radius:999px;padding:9px 14px;white-space:nowrap}
 model-viewer[ar-status="session-started"] .arxr{display:none}
 /* timer */
@@ -256,18 +257,23 @@ if(innerWidth<=900){mv.setAttribute('camera-orbit','38deg 68deg 2.45m');mv.setAt
    The in-page AR (with the payload / case / deploy buttons working inside it) is offered as a beta: it is less steady on some phones. */
 const isAndroid=/Android/i.test(navigator.userAgent);
 const SVFILE=()=>packed?'sv-packed.glb':payload?'sv-'+payload+'.glb':'sv-base.glb';
+let svTry=0;
 function sceneViewer(){const file=new URL(SVFILE(),location.href).href,back=new URL(location.href);back.hash='no-ar';
   const t=packed?'CX10 in its transport case':payload?'CX10 with '+({dragoneye:'DragonEye 2',raptor:'Raptor',quantum:'Quantum radar'}[payload]):'CX10';
-  const p=new URLSearchParams({mode:'ar_preferred',disable_occlusion:'true',resizable:'false',title:t});
-  const intent='intent://arvr.google.com/scene-viewer/1.2?'+p.toString()+'&file='+encodeURIComponent(file)
-    +'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(back.toString())+';end;';
-  const lbl=$('arbtn').lastChild;lbl.textContent='Opening AR…';setTimeout(()=>lbl.textContent='Place it on your table',3000);
-  const a=document.createElement('a');a.href=intent;a.click();
-  /* never left the page within 4 s: say so and offer the in-page AR */
+  const n=svTry%3,p=new URLSearchParams({mode:n===1?'ar_only':'ar_preferred',disable_occlusion:'true',resizable:'false',title:t});
+  const q=p.toString()+'&file='+encodeURIComponent(file),fb=';S.browser_fallback_url='+encodeURIComponent(back.toString())+';end;';
+  /* three ways in: through the Google app, straight to Google Play Services for AR, then a plain link Android may hand to either */
+  const url=n===0?'intent://arvr.google.com/scene-viewer/1.2?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW'+fb
+    :n===1?'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW'+fb
+    :'intent://arvr.google.com/scene-viewer/1.2?'+q+'#Intent;scheme=https;action=android.intent.action.VIEW'+fb;
+  const lbl=$('arbtn').lastChild;lbl.textContent='Opening AR…';
+  const a=document.createElement('a');a.href=url;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
   let left=false;const onV=()=>{if(document.hidden)left=true;};document.addEventListener('visibilitychange',onV);
-  setTimeout(()=>{document.removeEventListener('visibilitychange',onV);if(!left)arFail('A');},4000);}
-function arFail(code){$('arxr').hidden=false;$('arxr').textContent='Google AR didn\u2019t open — tap here for in-page AR';$('arxr').classList.add('warn');
-  const m=navigator.userAgent.match(/(SamsungBrowser|EdgA|Firefox|OPR|Chrome)\/(\d+)/)||[];$('diag').textContent='Code '+code+' · '+(m[1]||'?')+' '+(m[2]||'')+(/; wv\)/.test(navigator.userAgent)?' in-app':'')+' · '+((navigator.userAgent.match(/Android [\d.]+; ([^)]+)\)/)||[])[1]||'');$('diag').hidden=false;}
+  setTimeout(()=>{document.removeEventListener('visibilitychange',onV);if(!left)arFail('A');else lbl.textContent='Place it on your table';},4000);}
+function arFail(code){const n=svTry%3;svTry++;$('arbtn').lastChild.textContent=svTry<3?'Try again · way '+(svTry+1)+' of 3':'Place it on your table';
+  $('arxr').hidden=false;$('arxr').textContent='or use in-page AR';
+  const u=navigator.userAgent,m=u.match(/(SamsungBrowser|EdgA|Firefox|OPR|Chrome)\/(\d+)/)||[];
+  $('diag').textContent='Google AR didn\u2019t open. Tell Claude: '+code+(n+1)+' · '+(m[1]||'?')+' '+(m[2]||'')+(/; wv\)/.test(u)?' in-app':'')+' · '+((u.match(/Android [\d.]+; ([^)]+)\)/)||[])[1]||'?')+' · v5';$('diag').hidden=false;}
 addEventListener('hashchange',()=>{if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);arFail('B');}});
 if(location.hash==='#no-ar'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>arFail('B'),500);}
 $('arbtn').addEventListener('click',()=>{if(busy)return;if(isAndroid)return sceneViewer();if(isIOS){mv.setAttribute('ar-modes','quick-look');mv.activateAR();}});
@@ -277,7 +283,7 @@ if(isAndroid&&navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessi
 
 mv.addEventListener('progress',e=>{const p=Math.round(e.detail.totalProgress*100);$('load').textContent=p<100?`Loading CX10… ${p}%`:'';});
 mv.addEventListener('load',()=>{$('load').textContent='';if(!rig())return;pose();ui();
-  const d=mv.getDimensions();$('dims').innerHTML=`Real size <span>1:1</span><br>${d.x.toFixed(2)} × ${d.z.toFixed(2)} × ${d.y.toFixed(2)} m`;
+  const d=mv.getDimensions();$('dims').innerHTML=`Real size <span>1:1</span> · v5<br>${d.x.toFixed(2)} × ${d.z.toFixed(2)} × ${d.y.toFixed(2)} m`;
   const wide=matchMedia('(min-width:901px)').matches;
   if(wide){$('specs').classList.add('on');if(!isAndroid&&!isIOS){$('qr').classList.add('on');try{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]);q.make();$('qrcode').innerHTML=q.createImgTag(6,0);}catch(_){}}}
   if(isIOS)$('iosnote').classList.add('on');});
