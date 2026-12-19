@@ -114,9 +114,9 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
   <div class="sl">Pitch and roll expo<b id="sEpT"></b><input id="sEp" type="range" min="0" max="1" step="0.05"></div>
   <div class="sl">Yaw rate<b id="sYwT"></b><input id="sYw" type="range" min="100" max="800" step="10"></div>
   <div class="sl">Yaw expo<b id="sEyT"></b><input id="sEy" type="range" min="0" max="1" step="0.05"></div>
-  <div class="sl">Thrust<b id="sThT"></b><input id="sTh" type="range" min="10" max="300" step="5"></div>
+  <div class="sl">Thrust<b id="sThT"></b><input id="sTh" type="range" min="10" max="1000" step="10"></div>
   <div class="row"><button type="button" id="sDef">Defaults</button><button type="button" id="sOk" class="go">Done</button></div>
-  <p style="font-size:11px;opacity:.6">Rates = how fast the drone turns at full stick. Expo = softer around the middle of the stick (0 = none). Thrust = punch at full throttle; 100 % is the normal drone, above 100 % is the crazy stage (up to 300 %), hover stays at mid stick. Saved on this device.</p>
+  <p style="font-size:11px;opacity:.6">Rates = how fast the drone turns at full stick. Expo = softer around the middle of the stick (0 = none). Thrust = punch at full throttle; 100 % is the normal drone, above 100 % is the crazy stage (up to 1000 %), hover stays at mid stick. Saved on this device.</p>
 </div>
 <div id="plcp" class="pan" hidden>
   <label for="ll">Fly somewhere else in the world</label>
@@ -193,7 +193,7 @@ dcam.rotation.order='YXZ';
 const fcam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.1,60000);   // Acro: fixed front FPV camera, 20 deg up, 130 deg wide (as in the game)
 /* Acro settings (Cameron 16 Dec 19:40): camera angle, field of view and rates from the Settings button; saved on this device.
    Field of view = horizontal degrees; the mm figure is the 35 mm film equivalent. Defaults: 20 deg up, 110 deg (was 130, "20 less"), 372 / 229 deg/s */
-const PSD={ca:45,fl:120,pr:720,yw:400,epr:.5,eyw:.4,th:100,v:2};   /* Cameron 19 Dec 23:32: new defaults 45 deg up, 120 deg, 720 / 400 deg/s, expo .50 / .40; th: thrust slider, 100 % = the normal drone (3.45 g top), 10-300 % (above 100 = crazy stage, 300 % = 8.35 g). v:2 = settings saved before this change are dropped once (old th scale, old defaults) */   /* expo: 0 = straight line, 1 = full cube (Cameron 20:10) */let PS=Object.assign({},PSD);try{const o=JSON.parse(localStorage.getItem('dePgSet')||'{}');if(o.v===PSD.v)Object.assign(PS,o)}catch(e){}
+const PSD={ca:45,fl:120,pr:720,yw:400,epr:.5,eyw:.4,th:100,v:2};   /* Cameron 19 Dec 23:32: new defaults 45 deg up, 120 deg, 720 / 400 deg/s, expo .50 / .40; th: thrust slider, 100 % = the normal drone (3.45 g top), 10-1000 % (above 100 = crazy stage, 300 % = 8.35 g, 1000 % = 25.5 g; Cameron 23:36). v:2 = settings saved before this change are dropped once (old th scale, old defaults) */   /* expo: 0 = straight line, 1 = full cube (Cameron 20:10) */let PS=Object.assign({},PSD);try{const o=JSON.parse(localStorage.getItem('dePgSet')||'{}');if(o.v===PSD.v)Object.assign(PS,o)}catch(e){}
 const FPV_TILT=new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),PS.ca*D2R);
 const FOGC=new THREE.Color().setRGB(.76,.83,.90,THREE.SRGBColorSpace);
 scene.fog=new THREE.Fog(FOGC,6000,45000);
