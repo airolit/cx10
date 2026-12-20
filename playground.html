@@ -105,7 +105,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
 <div id="tel"><span>↑ <b>0</b> m</span><span>↕ <b>0.0</b> m/s</span><span>⏱ <b>00:00:00</b></span><span>⇡ <b>0</b>°</span><span>→ <b>0.0</b> m/s</span><span>⌂ <b>0</b> m</span></div>
 <div class="stick" id="sl"><i></i></div>
 <div class="stick" id="sr"><i></i></div>
-<p id="keys" hidden>W S A D fly · Q E turn · G altitude mode · R / Space climb · F descend · arrows or drag point the camera · wheel or + − zoom · V swap view · M acro · B boost · gamepad works (a UXV or other controller: set it up once with “Set up a controller” on the game's start screen)</p>
+<p id="keys" hidden>W S A D fly · Q E turn · G altitude mode · R / Space climb · F descend · arrows or drag point the camera · wheel or + − zoom · V swap view · M acro · B boost · gamepad or DualSense works like in the game: L2 + right stick aims the camera, R2 / L1 zoom, R1 boost, △ acro, Options altitude, Create swap view, ○ centre camera (buttons learned with the ⚙ controller set-up on the game's start screen win)</p>
 <div id="credit"></div>
 <div id="msg"></div>
 <div id="setp" class="pan" hidden style="gap:6px;max-height:calc(100vh - 60px);overflow-y:auto">
@@ -301,15 +301,33 @@ function stick(el,cb){let id=null,cx=0,cy=0;const knob=el.querySelector('i'),RD=
   el.addEventListener('pointermove',move);const up=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform='';cb(0,0)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 stick($('sl'),(x,y)=>{T.yaw=x;T.thr=y});stick($('sr'),(x,y)=>{T.roll=x;T.pitch=y});
 const dz=v=>Math.abs(v)<.08?0:v;
-function pad(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(p=>p&&p.connected&&p.axes.length>=4);if(!g)return null;const a=g.axes,B=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
-  const o={yaw:dz(a[0]||0),thr:-dz(a[1]||0),roll:dz(a[2]||0),pitch:-dz(a[3]||0),boost:B(5),zin:B(7),zout:B(6)||B(4),cu:B(12),cd:B(13),cl:B(14),cr:B(15),wt:0,wp:0,wz:0};
-  // a layout learned with 'Set up a controller' on the game's start screen (e.g. the UXV controller) wins
-  let pm=null;try{pm=(JSON.parse(localStorage.getItem('dePadMap')||'{}')||{})[g.id]}catch(e){}
-  if(pm){const A=k=>{const m=pm[k];if(!m)return null;const v=((a[m[0]]||0)-(m[2]||0))*m[1];return Math.abs(v)<.1?0:clamp(v)};const s=(k,f)=>{const v=A(k);if(v!==null)o[f]=v};
-    s('lx','yaw');s('ly','thr');s('rx','roll');s('ry','pitch');
-    const bp=i=>i!=null&&B(i)?1:0,C=(k,old)=>{const m=pm[k];if(!m)return A(old)||0;if(m.a){const v=((a[m.a[0]]||0)-(m.a[2]||0))*m.a[1];return Math.abs(v)<.1?0:clamp(v)}return bp(m.p)-bp(m.n)};
-    o.wt=C('tilt','wt');o.wp=C('pan','wp');o.wz=C('zoom','wz')}
-  return o}
+// gamepads read like the game (Cameron 20 Dec 17:19 'playground doesnt work with the dualsense'): EVERY connected pad counts (a headset or virtual pad
+// listed first must not hide the DualSense), the raw Sony layout some browsers give is understood, and the buttons learned with 'Set up a controller' work
+const padPrev={};let padSeen=false;
+const padAct=a=>{if(a==='acro')setAcro(!acro);else if(a==='alt')setAlt(!altm);else if(a==='view')swap();else if(a==='hud')setHud();else if(a==='stop'){gPan=0;gTilt=-12*D2R;setZoom(1)}
+  else msg('That button has no job in the Playground',1200)};
+function pad(){let pads=[];try{pads=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){}
+  let PM={};try{PM=JSON.parse(localStorage.getItem('dePadMap')||'{}')||{}}catch(e){}
+  const o={yaw:0,thr:0,roll:0,pitch:0,boost:false,zin:false,zout:false,cu:false,cd:false,cl:false,cr:false,wt:0,wp:0,wz:0};let n=0;
+  for(const g of pads){if(!g||!g.connected||g.axes.length<2)continue;n++;
+    const a=g.axes,S2=g.mapping==='standard',sony=/054c|sony|dualsense|wireless controller/i.test(g.id),B=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
+    let LX=dz(a[0]||0),LY=dz(a[1]||0),RX=dz(a[2]||0),RY=dz(a[3]||0),L2=B(6),R2=B(7),L1=B(4),R1=B(5),X=B(0),O=B(1),SQ=B(2),TR=B(3),OPT=B(9),CR=B(8),du=B(12),dd=B(13),dl=B(14),dr=B(15);
+    if(!S2&&sony&&a.length>=6){RY=dz(a[5]||0);L2=L2||(a[3]+1)/2>.3;R2=R2||(a[4]+1)/2>.3;SQ=B(0);X=B(1);O=B(2);TR=B(3);
+      const hat=a[9];if(hat!==undefined&&hat>=-1.01&&hat<=1.01){const k=Math.round((hat+1)*3.5);du=[0,1,7].includes(k);dr=[1,2,3].includes(k);dd=[3,4,5].includes(k);dl=[5,6,7].includes(k)}}
+    let WT=0,WP=0,WZ=0;const pm=PM[g.id];
+    if(pm){const A=k=>{const m=pm[k];if(!m)return null;const v=((a[m[0]]||0)-(m[2]||0))*m[1];return Math.abs(v)<.1?0:clamp(v)};
+      const lx=A('lx'),ly=A('ly'),rx=A('rx'),ry=A('ry');if(lx!==null)LX=lx;if(ly!==null)LY=-ly;if(rx!==null)RX=rx;if(ry!==null)RY=-ry;
+      const bp=i=>i!=null&&B(i)?1:0,C=(k,old)=>{const m=pm[k];if(!m)return A(old)||0;if(m.a){const v=((a[m.a[0]]||0)-(m.a[2]||0))*m.a[1];return Math.abs(v)<.1?0:clamp(v)}return bp(m.p)-bp(m.n)};
+      WT=C('tilt','wt');WP=C('pan','wp');WZ=C('zoom','wz')}
+    const pv=padPrev[g.index]||(padPrev[g.index]={}),edge=(k,v)=>{const e=!!v&&!pv[k];pv[k]=!!v;return e};
+    // mode 2 like the game: left stick climb + turn, right stick fly; hold L2 and the right stick aims the camera; R2 zoom in, L1 zoom out, R1 boost
+    o.yaw+=LX;o.thr-=LY;if(L2){o.wp+=RX*1.4;o.wt-=RY*1.4}else{o.roll+=RX;o.pitch-=RY}
+    o.boost=o.boost||R1;o.zin=o.zin||R2;o.zout=o.zout||L1;o.cu=o.cu||du;o.cd=o.cd||dd;o.cl=o.cl||dl;o.cr=o.cr||dr;o.wt+=WT;o.wp+=WP;o.wz+=WZ;
+    const PA=pm?Object.keys(pm).filter(k=>k.startsWith('b_')&&pm[k].p!=null):[];
+    for(const k of PA)if(edge(k,B(pm[k].p)))padAct(k.slice(2));
+    if(!PA.length){if(edge('op',OPT))padAct('alt');if(edge('tr',TR))padAct('acro');if(edge('cr',CR))padAct('view');if(edge('o',O))padAct('stop')}
+    if(!padSeen&&(LX||LY||RX||RY||R2||L1||R1||X||O||SQ||TR||OPT)){padSeen=true;msg('Controller working · L2 + right stick aims the camera · R2 zoom in · L1 zoom out · R1 boost · △ acro · Options altitude mode · Create swap view · ○ centre camera',6000)}}
+  if(!n)return null;o.yaw=clamp(o.yaw);o.thr=clamp(o.thr);o.roll=clamp(o.roll);o.pitch=clamp(o.pitch);return o}
 
 /* the DragonEye gimbal: pan relative to the nose, tilt, zoom 1-30x */
 let gPan=0,gTilt=-12*D2R,zoom=1;const HF1=62;   // horizontal field of view at 1x
