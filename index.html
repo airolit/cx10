@@ -2713,7 +2713,8 @@ window.deFly={open};
 <script>
 // Fly the DragonEye: the computer is the screen, a phone is the controller. They pair by QR code and talk
 // directly (WebRTC, set up through the free PeerJS service).
-{const $=id=>document.getElementById(id),btn=$('deFly'),mv=$('mv'),vid=$('flyV');let busy=false,peer=null;
+{const $=id=>document.getElementById(id),btn=$('deFly'),mv=$('mv'),vid=$('flyV');let busy=false,peer=null,busyAt=0;
+ const stuck=()=>busy&&(document.getElementById('defly')||Date.now()-busyAt<8000);   // a start still loading, or a game open
  const OPTS={base:'assets/',flightMin:88,mount:{pos:[-.025,-.06,.65],ry:-Math.PI/2}};
  // map: the start screen's choice, or the commander's choice in the pilot's QR link
  const MAPSEL=()=>{if(OPTS.free||/[#&]map=gbg\b/.test(location.hash))return 'gbg';try{return localStorage.getItem('deMap')==='gbg'?'gbg':'sh';}catch(e){return 'sh';}};Object.defineProperty(OPTS,'map',{enumerable:true,get:MAPSEL});
@@ -2722,24 +2723,30 @@ window.deFly={open};
  const SHOW=/[?&#]show\b/.test(location.search+location.hash);OPTS.show=SHOW;
  const link=()=>{const s={last:{},conn:null,send(k,v){if(s.conn&&s.conn.open)try{s.conn.send({k,v});}catch(e){}},get(k){return s.last[k]||null;}};
   s.attach=c=>{s.conn=c;c.on('data',m=>{if(m&&typeof m.k==='string'&&m.v&&typeof m.v==='object')s.last[m.k]={d:m.v,at:Date.now()};});};return s;};
- const waitFly=async()=>{for(let i=0;i<50&&!window.deFly;i++)await new Promise(r=>setTimeout(r,100));return window.deFly;};
+ // the hidden button id="deFly" is also window.deFly until the game code has loaded: wait for the real open()
+ const waitFly=async()=>{for(let i=0;i<200&&!(window.deFly&&typeof window.deFly.open==='function');i++)await new Promise(r=>setTimeout(r,100));
+  if(!(window.deFly&&typeof window.deFly.open==='function'))throw new Error('the game code did not load (check the connection, then press Ctrl+F5)');return window.deFly;};
+ // a start that fails must never leave the button dead: say why on the start screen and let the next press try again (Cameron 20 Dec 16:52)
+ const failed=e=>{busy=false;try{const r=document.getElementById('defly');if(r)r.remove();}catch(x){}if(mv)mv.autoRotate=true;
+  const h=document.getElementById('startHint');const t='Could not start: '+((e&&e.message)||e||'unknown error')+'. Press the button again; if it keeps failing, press Ctrl+F5.';
+  if(h){h.textContent=t;h.hidden=false;h.style.color='#ffb4a0';}else alert(t);console.error('start failed',e);};
  const done=()=>{busy=false;if(peer){try{peer.destroy();}catch(e){}peer=null;}if(mv)mv.autoRotate=!document.getElementById('top').classList.contains('photo');};
  {const pb=$('playBtn');for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if(e.isTrusted)window.deFree=OPTS.free=false;},true);}
   if(pb)pb.addEventListener('click',()=>{window.deFree=OPTS.free=true;const b=phone?btn:$('pcSolo');if(b)b.click();});
   if(/[#&]play\b/.test(location.hash)&&pb)setTimeout(()=>pb.click(),900);}
- {const pcb=$('pcSolo');if(pcb)pcb.addEventListener('click',async()=>{if(busy)return;busy=true;if(vid)vid.pause();const F=await waitFly();await F.open(Object.assign({},OPTS,{onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));});}
+ {const pcb=$('pcSolo');if(pcb)pcb.addEventListener('click',async()=>{if(stuck())return;busyAt=Date.now();busy=true;if(vid)vid.pause();try{const F=await waitFly();await F.open(Object.assign({},OPTS,{onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));}catch(e){failed(e);}});}
  const qrSvg=txt=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});}catch(e){return '';}};
  // the phone must open a public address: inside Airolab (or any local copy) the QR points at the GitHub page instead
  const here=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://airolit.github.io/cx10/';
  // computer
  const phone=(matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
- const go=async asHost=>{if(busy)return;if(phone&&asHost){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}if(phone&&!asHost){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(false)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));return;}
+ const go=async asHost=>{if(stuck())return;busyAt=Date.now();if(phone&&asHost){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}if(phone&&!asHost){try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}let mo=Promise.resolve('granted');try{if(false)mo=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();const motion=(await mo)==='granted';try{const F=await waitFly();await F.open(Object.assign({},OPTS,{motion,onClose:()=>{done();}}));}catch(e){failed(e);}return;}
   if(!window.Peer){alert('Could not load the phone link. Check the connection and try again.');return;}busy=true;if(mv)mv.autoRotate=false;if(vid)vid.pause();
   const L=link();const tryOpen=n=>new Promise((res,rej)=>{const code=String(100000+Math.floor(Math.random()*900000));const p=new Peer('airolitcx10-'+code,{debug:0});
     p.on('open',()=>res({p,code}));p.on('error',e=>{try{p.destroy();}catch(x){}if(n>0&&e&&e.type==='unavailable-id')tryOpen(n-1).then(res,rej);else rej(e);});});
   let o;try{o=await tryOpen(3);}catch(e){done();alert('Could not start the phone link. Try again in a moment.');return;}
   peer=o.p;peer.on('connection',c=>c.on('open',()=>{L.attach(c);if(MAPSEL()==='gbg'){let k='';try{const it=localStorage.getItem('deIonToken')||'';k=it?'ion:'+it:(localStorage.getItem('deGoogleKey')||'');}catch(e){}if(k)try{c.send({k:'gkey',v:{k}});}catch(e){}}}));
-  const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code+MAPQ()),invite:here+'#cam='+o.code+MAPQ(),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));};
+  let F;try{F=await waitFly();}catch(e){failed(e);return;}await F.open(Object.assign({},OPTS,{mode:'host',net:L,code:o.code,qr:qrSvg(here+'#cam='+o.code+MAPQ()),invite:here+'#cam='+o.code+MAPQ(),onClose:()=>{done();if(vid&&vid.preload==='auto')vid.play().catch(()=>{});}}));};
  btn&&btn.addEventListener('click',()=>go(false));{const q=$('pcSolo');if(q&&phone)q.style.display='none';}{const ch=$('cmdPh');if(ch){ch.hidden=!phone;ch.addEventListener('click',()=>go(true));}}
  if(SHOW&&!/cam=/.test(location.hash))setTimeout(()=>btn&&btn.click(),900);
  // phone (opened from the QR code)
