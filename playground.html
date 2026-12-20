@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0e;font:14px/1.4 
 #qt .bt{font-size:14px}#qt .bi{position:relative;width:11px;height:20px;border:1.5px solid #fff;border-radius:2px}#qt .bi:before{content:'';position:absolute;left:2px;right:2px;top:-4px;height:2px;background:#fff}#qt .bi u{position:absolute;left:1px;right:1px;bottom:1px;max-height:calc(100% - 2px);background:#fff}
 #qt .pl{margin-left:auto;font:400 12px 'Open Sans',sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);border-radius:4px;height:28px;padding:0 10px;cursor:pointer;white-space:nowrap}#qt .pl:before{content:'📍 '}#qt .pl:hover{background:rgba(255,255,255,.2)}
 #qt a.x{color:#fff;text-decoration:none;font-size:22px;width:32px;height:32px;display:grid;place-items:center;flex:none}
+#qt #qrec{width:auto;gap:5px;padding:0 4px;color:#ff8a7a;font:700 12px 'Open Sans',sans-serif;font-variant-numeric:tabular-nums}#qt #qrec:before{content:'';width:9px;height:9px;border-radius:50%;background:#e5392b}
 #bar{position:fixed;z-index:5;left:5px;top:calc(env(safe-area-inset-top) + 44px);bottom:6px;width:52px;display:flex;flex-direction:column;padding:4px 0;background:rgba(28,28,28,.55);border-radius:4px;overflow-y:auto;scrollbar-width:none}
 #bar:before{content:'Fly';display:block;text-align:center;font:400 9px 'Open Sans',sans-serif;color:#ddd;padding:1px 0 2px}
 #bar button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:50px;padding:0;margin:0;background:none;border:0;color:#eee;font:400 9px 'Open Sans',sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -62,7 +63,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
 .pan label{font-weight:700}
 .pan .sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:13px}.pan .sl b{font-weight:400;font-variant-numeric:tabular-nums}.pan .sl input{grid-column:1/3;padding:0;min-height:30px;border:0;background:none;accent-color:#c14829}.pan p{margin:0;font-size:13px;opacity:.85}
 .pan input{width:100%;font:16px 'Open Sans',sans-serif;padding:10px;border:1px solid rgba(255,255,255,.3);background:#0d0d0e;color:#fff;min-height:44px;-webkit-user-select:text;user-select:text}
-.pan .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pan .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pan .row.l{justify-content:flex-start}
 .pan button,#gate button,#gate a{font:600 14px 'Open Sans',sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .pan button.go,#gate button{background:#c14829;border-color:#c14829}
 #msg{position:fixed;z-index:6;left:50%;top:30%;transform:translate(-50%,-50%);background:rgba(20,20,20,.8);padding:10px 16px;font:600 13px 'Open Sans',sans-serif;text-align:center;max-width:80vw;pointer-events:none}
@@ -79,6 +80,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
   <span class="ic"><svg width="20" height="20" viewBox="0 0 22 22" fill="#fff"><rect x="8" y="5" width="6" height="12" rx="1" transform="rotate(45 11 11)"/><rect x="1" y="2" width="6" height="4" transform="rotate(45 4 4)"/><rect x="15" y="16" width="6" height="4" transform="rotate(45 18 18)"/><path d="M3 15q0 4 4 4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span id="qgs">30<br>0.6</span></span>
   <span class="ic"><svg width="18" height="16" viewBox="0 0 20 18"><rect x="1" y="7" width="18" height="10" rx="2" fill="#bbb"/><circle cx="6" cy="12" r="2" fill="#1c1c1c"/><circle cx="14" cy="12" r="2" fill="#1c1c1c"/><path d="M10 7V1" stroke="#bbb" stroke-width="1.6"/></svg><svg width="14" height="13" viewBox="0 0 16 14" fill="#fff"><rect x="0" y="10" width="2.5" height="4"/><rect x="4.5" y="7" width="2.5" height="7"/><rect x="9" y="4" width="2.5" height="10"/><rect x="13.5" y="0" width="2.5" height="14"/></svg></span>
   <span class="ic bt"><i class="bi"><u id="qbu"></u></i><b id="qbt">100%</b></span>
+  <button type="button" class="ic" id="qrec" hidden aria-label="Stop recording and save the clip">REC 0:00</button>
   <button type="button" class="ic" id="hlp" aria-label="Controls">?</button><button type="button" class="ic" id="fsb" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
   <button type="button" class="pl" id="qpl" aria-label="Change place">Playground</button>
   <a class="x" href="index.html" aria-label="Back to the game">✕</a>
@@ -107,6 +109,11 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
 <div id="credit"></div>
 <div id="msg"></div>
 <div id="setp" class="pan" hidden style="gap:6px;max-height:calc(100vh - 60px);overflow-y:auto">
+  <label>Playground</label>
+  <div class="sl">Time played<b id="sTp"></b></div>
+  <div class="row l"><button type="button" id="sRec">Record a clip</button><button type="button" id="sSav" hidden>Save the clip</button><button type="button" id="sShr" hidden>Share</button></div>
+  <div class="sl">Sound<b id="sVoT"></b><input id="sVo" type="range" min="0" max="100" step="5"></div>
+  <div class="sl">Map quality<b id="sMqT"></b><input id="sMq" type="range" min="1" max="3" step="1"></div>
   <label>Acro settings</label>
   <div class="sl">Camera angle (up)<b id="sCaT"></b><input id="sCa" type="range" min="0" max="60" step="1"></div>
   <div class="sl">Field of view (focal length)<b id="sFlT"></b><input id="sFl" type="range" min="60" max="150" step="1"></div>
@@ -116,7 +123,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
   <div class="sl">Yaw expo<b id="sEyT"></b><input id="sEy" type="range" min="0" max="1" step="0.05"></div>
   <div class="sl">Thrust<b id="sThT"></b><input id="sTh" type="range" min="10" max="1000" step="10"></div>
   <div class="row"><button type="button" id="sDef">Defaults</button><button type="button" id="sOk" class="go">Done</button></div>
-  <p style="font-size:11px;opacity:.6">Rates = how fast the drone turns at full stick. Expo = softer around the middle of the stick (0 = none). Thrust = punch at full throttle; 100 % is the normal drone, above 100 % is the crazy stage (up to 1000 %), hover stays at mid stick. Saved on this device.</p>
+  <p style="font-size:11px;opacity:.6">Rates = how fast the drone turns at full stick. Expo = softer around the middle of the stick (0 = none). Thrust = punch at full throttle; 100 % is the normal drone, above 100 % is the crazy stage (up to 1000 %), hover stays at mid stick. Record films the picture with the sound to a video file, 3 minutes at most. Map quality: Sharp shows more detail but needs a fast phone and more data; Smooth is for a slow one. Defaults resets the acro settings. Saved on this device.</p>
 </div>
 <div id="plcp" class="pan" hidden>
   <label for="ll">Fly somewhere else in the world</label>
@@ -176,7 +183,8 @@ addEventListener('pointerdown',firstFs,true);addEventListener('keydown',firstFs,
 $('fsb').addEventListener('click',()=>{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFull()});
 const isIon=k=>/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k||'');   /* a Cesium ion token (JWT): Google's 3D tiles through ion, asset 2275207 (works in the EEA, where Google refuses its own keys) */
 let KEY='';try{KEY=localStorage.getItem('deIonToken')||localStorage.getItem('deGoogleKey')||''}catch(e){}
-$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;fsAsked=true;goFull();try{if(isIon(KEY))localStorage.setItem('deIonToken',KEY);else{localStorage.setItem('deGoogleKey',KEY);localStorage.removeItem('deIonToken')}}catch(e){}$('gate').remove();start()});
+let tapped=false;   // true when the page starts from the Take off button: a tap, so the sound may start at once
+$('gf').addEventListener('submit',e=>{e.preventDefault();KEY=$('gk').value.trim();if(!KEY)return;tapped=true;fsAsked=true;goFull();try{if(isIon(KEY))localStorage.setItem('deIonToken',KEY);else{localStorage.setItem('deGoogleKey',KEY);localStorage.removeItem('deIonToken')}}catch(e){}$('gate').remove();start()});
 if(KEY){$('gate').remove();start()}
 async function explain(){if(isIon(KEY)){try{const r=await fetch('https://api.cesium.com/v1/assets/2275207/endpoint',{headers:{Authorization:'Bearer '+KEY}});return r.ok?'':'Cesium ion refused the token, or Google Photorealistic 3D Tiles is not added to My Assets in that ion account'}catch(e){return''}}
   try{const r=await fetch('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(KEY));const j=await r.json();const m=j&&j.error?j.error.message:'';return /region|EEA|European/i.test(m)?'Google does not give its 3D tiles to keys billed in the EEA (Google\'s own rule, not a fault in the key). Use a Cesium ion token instead: it brings the same Google 3D world':m}catch(e){return''}}
@@ -193,7 +201,7 @@ dcam.rotation.order='YXZ';
 const fcam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.1,60000);   // Acro: fixed front FPV camera, 20 deg up, 130 deg wide (as in the game)
 /* Acro settings (Cameron 16 Dec 19:40): camera angle, field of view and rates from the Settings button; saved on this device.
    Field of view = horizontal degrees; the mm figure is the 35 mm film equivalent. Defaults: 20 deg up, 110 deg (was 130, "20 less"), 372 / 229 deg/s */
-const PSD={ca:50,fl:120,pr:720,yw:400,epr:.6,eyw:.4,th:100,v:3};   /* Cameron 19 Dec 23:32: new defaults 50 deg up (23:42), 120 deg, 720 / 400 deg/s, expo .60 (23:42) / .40; th: thrust slider, 100 % = the normal drone (3.45 g top), 10-1000 % (above 100 = crazy stage, 300 % = 8.35 g, 1000 % = 25.5 g; Cameron 23:36). v:3 = settings saved before the last default change are dropped once (old th scale, old defaults) */   /* expo: 0 = straight line, 1 = full cube (Cameron 20:10) */let PS=Object.assign({},PSD);try{const o=JSON.parse(localStorage.getItem('dePgSet')||'{}');if(o.v===PSD.v)Object.assign(PS,o)}catch(e){}
+const PSD={ca:50,fl:120,pr:720,yw:400,epr:.6,eyw:.4,th:100,vol:100,mq:2,v:3};   /* vol: sound 0-100 %, mq: map quality 1 Smooth, 2 Normal (as it was), 3 Sharp (Cameron 20 Dec) */   /* Cameron 19 Dec 23:32: new defaults 50 deg up (23:42), 120 deg, 720 / 400 deg/s, expo .60 (23:42) / .40; th: thrust slider, 100 % = the normal drone (3.45 g top), 10-1000 % (above 100 = crazy stage, 300 % = 8.35 g, 1000 % = 25.5 g; Cameron 23:36). v:3 = settings saved before the last default change are dropped once (old th scale, old defaults) */   /* expo: 0 = straight line, 1 = full cube (Cameron 20:10) */let PS=Object.assign({},PSD);try{const o=JSON.parse(localStorage.getItem('dePgSet')||'{}');if(o.v===PSD.v)Object.assign(PS,o)}catch(e){}
 const FPV_TILT=new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),PS.ca*D2R);
 const FOGC=new THREE.Color().setRGB(.76,.83,.90,THREE.SRGBColorSpace);
 scene.fog=new THREE.Fog(FOGC,6000,45000);
@@ -227,6 +235,19 @@ tiles.errorTarget=mobile?20:10;
 Object.assign(tiles.lruCache,mobile?{minSize:3500,maxSize:5500,minBytesSize:.25*2**30,maxBytesSize:.35*2**30}:{minSize:9000,maxSize:13000,minBytesSize:.6*2**30,maxBytesSize:.9*2**30});
 tiles.parseQueue.maxJobs=mobile?4:10;tiles.downloadQueue.maxJobsPerOrigin=mobile?20:40;
 for(const c of[dcam]){tiles.setCamera(c);tiles.setResolutionFromRenderer(c,renderer)}
+/* Map quality and loading ahead (Cameron 20 Dec 'a sharp city at speed').
+   Quality: how fine the city is drawn (error target, lower = finer) and how many screen pixels are drawn (pixel ratio). Normal is what it was.
+   Loading ahead: a second camera that is never drawn sits where the drone will be in about 3 seconds, looking along the flight path. The tile
+   loader takes every registered camera into account, so that part of the city is asked for before the drone gets there. Its 'screen' is
+   smaller than the real one (a) so that it brings the city ahead to nearly full detail without drawing much more than before. */
+const MQ=[0,{n:'Smooth',e:[16,28],pr:[1.25,1],a:.5},{n:'Normal',e:[10,20],pr:[1.6,1.4],a:.7},{n:'Sharp',e:[6,12],pr:[2,2],a:1}],mqOf=()=>MQ[PS.mq]||MQ[2];
+const acam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.3,60000);acam.rotation.order='YXZ';let AHEAD=true;
+tiles.autoDisableRendererCulling=false;   // two cameras now: three.js itself leaves out the tiles that the drawn camera cannot see
+tiles.setCamera(acam);
+const _rs=new THREE.Vector2();
+function setQuality(){const m=mqOf(),i=mobile?1:0;tiles.errorTarget=m.e[i];renderer.setPixelRatio(Math.min(devicePixelRatio,m.pr[i]));
+  for(const c of[dcam,fcam])tiles.setResolutionFromRenderer(c,renderer);renderer.getSize(_rs);tiles.setResolution(acam,_rs.x*m.a,_rs.y*m.a)}
+setQuality();
 /* Cameron 16 Dec 19:46 'the maps dont line up': the ReorientationPlugin puts north on +Z and east on -X, but the map, compass and
    waypoints use north = -Z, east = +X (toXZ). Turning the world half a turn makes them agree (checked: a point 2 km north lands at z -2000). */
 const tilesTurn=new THREE.Group();tilesTurn.rotation.y=Math.PI;scene.add(tilesTurn);tilesTurn.add(tiles.group);
@@ -235,15 +256,19 @@ for(const ev of['load-root-tileset','load-tileset','load-tile-set'])tiles.addEve
 tiles.addEventListener('load-error',async()=>{if(loaded||failed)return;failed=true;const why=await explain();msg(isIon(KEY)?'The 3D world did not load'+(why?': '+why:'')+'.':'Google refused the map'+(why?': '+why:'')+(/EEA/.test(why)?'.':'. Check the key and that the Map Tiles API is on.'),0);
   const b=document.createElement('button');b.textContent='Enter the key again';b.style.cssText='position:fixed;z-index:8;left:50%;top:40%;transform:translateX(-50%);background:#c14829;border:0;color:#fff;min-height:44px;padding:0 16px;font:600 14px Open Sans,sans-serif';b.onclick=()=>{try{localStorage.removeItem(isIon(KEY)?'deIonToken':'deGoogleKey')}catch(e){}location.reload()};document.body.appendChild(b)});
 
-/* ---------- the CX10 with the DragonEye under it (same models and mount as the game) ---------- */
+/* ---------- the CX10 with the DragonEye under it (same models and mount as the game) ----------
+   Cameron 20 Dec: the gimbal camera sees the drone, as in the game, so the model is drawn in the DragonEye view and the camera sits at the
+   DragonEye (see the loop). Acro does not need the model: there it is not drawn, and it is not even downloaded until the DragonEye view is
+   first used, 3 seconds after the map has started, so the map comes first. */
 const drone=new THREE.Group();drone.rotation.order='YXZ';scene.add(drone);
-const discs=[];
+const discs=[];let gimbalNode=null,HC=.3,modelAsked=false,mdlT=0;   // HC: how far the feet are under the middle of the drone
 const stand=new THREE.Group();{const dm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.3});
   const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);stand.add(o);return o};
   add(new THREE.BoxGeometry(.5,.16,.6),dm(0x2a2d31),0,0,0);for(const r of[Math.PI/4,-Math.PI/4])add(new THREE.BoxGeometry(1.5,.06,.08),dm(0x2a2d31),0,0,0).rotation.y=r;
   for(const[x,z]of[[.53,.53],[-.53,.53],[.53,-.53],[-.53,-.53]])discs.push(add(new THREE.CylinderGeometry(.34,.34,.01,24),new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:.28,depthWrite:false}),x,.1,z))}
 drone.add(stand);
 const gl=new GLTFLoader();
+function loadModel(){if(modelAsked)return;modelAsked=true;
 Promise.all([gl.loadAsync('assets/cx10.gltf.json'),gl.loadAsync('assets/de2.gltf.json').catch(()=>null)]).then(([cx,de])=>{
   const model=cx.scene,inner=new THREE.Group();inner.add(model);inner.rotation.y=Math.PI;
   model.updateMatrixWorld(true);const q={};
@@ -253,10 +278,10 @@ Promise.all([gl.loadAsync('assets/cx10.gltf.json'),gl.loadAsync('assets/de2.gltf
   const nd=[];for(const key in q){const b=q[key],c=b.getCenter(new V()),s=b.getSize(new V());const d=new THREE.Mesh(new THREE.CircleGeometry(Math.max(s.x,s.z)/2,28).rotateX(-Math.PI/2),discMat);d.position.copy(c);model.add(d);nd.push(d)}
   const mc=new V();let mn=0;for(const key in q){mc.add(q[key].getCenter(new V()));mn++}if(mn)mc.divideScalar(mn);
   const A=model.getObjectByName('ARM_pp');
-  if(de&&A){const h=new THREE.Group();de.scene.traverse(m=>{if(m.isMesh&&m.material&&/^(WEB_|Label)/.test(m.material.name||''))h.add(m.clone())});h.position.set(-.025,-.06,.65);h.rotation.y=-Math.PI/2;A.parent.add(h)}
-  model.position.set(-mc.x,-mc.y,-mc.z);inner.scale.setScalar(k);
+  if(de&&A){const h=new THREE.Group();de.scene.traverse(m=>{if(m.isMesh&&m.material&&/^(WEB_|Label)/.test(m.material.name||''))h.add(m.clone())});h.position.set(-.025,-.06,.65);h.rotation.y=-Math.PI/2;A.parent.add(h);gimbalNode=h}
+  model.position.set(-mc.x,-mc.y,-mc.z);inner.scale.setScalar(k);HC=(mc.y-mb.min.y)*k;
   drone.remove(stand);drone.add(inner);discs.length=0;discs.push(...nd);
-}).catch(()=>{});
+}).catch(()=>{})}
 
 /* ---------- controls: keyboard, touch sticks, drag to aim, zoom slider, gamepad (same keys as the game) ---------- */
 const T={thr:0,yaw:0,pitch:0,roll:0},keys={};
@@ -312,11 +337,12 @@ $('bHud').addEventListener('click',setHud);$('hudb').addEventListener('click',se
 const showPlc=on=>{$('plcp').hidden=!on;$('bPlc').setAttribute('aria-expanded',on);$('bPlc').setAttribute('aria-pressed',on);if(on)$('ll').value=HASH?`${HASH.lat}, ${HASH.lon}`:''};
 $('bPlc').addEventListener('click',()=>showPlc($('plcp').hidden));
 const mmOf=hf=>18/Math.tan(hf*D2R/2);
-function setUi(){$('sCa').value=PS.ca;$('sFl').value=PS.fl;$('sPr').value=PS.pr;$('sYw').value=PS.yw;$('sCaT').textContent=PS.ca+'°';$('sFlT').textContent=PS.fl+'° · '+mmOf(PS.fl).toFixed(1)+' mm';$('sPrT').textContent=PS.pr+'°/s';$('sYwT').textContent=PS.yw+'°/s';$('sEp').value=PS.epr;$('sEy').value=PS.eyw;$('sEpT').textContent=(+PS.epr).toFixed(2);$('sEyT').textContent=(+PS.eyw).toFixed(2);$('sTh').value=PS.th;$('sThT').textContent=PS.th+' % · '+(1+2.45*PS.th/100).toFixed(1)+' g'+(PS.th>100?' · crazy':'')}
+function setUi(){$('sCa').value=PS.ca;$('sFl').value=PS.fl;$('sPr').value=PS.pr;$('sYw').value=PS.yw;$('sCaT').textContent=PS.ca+'°';$('sFlT').textContent=PS.fl+'° · '+mmOf(PS.fl).toFixed(1)+' mm';$('sPrT').textContent=PS.pr+'°/s';$('sYwT').textContent=PS.yw+'°/s';$('sEp').value=PS.epr;$('sEy').value=PS.eyw;$('sEpT').textContent=(+PS.epr).toFixed(2);$('sEyT').textContent=(+PS.eyw).toFixed(2);$('sVo').value=PS.vol;$('sVoT').textContent=PS.vol>0?PS.vol+' %':'off';$('sMq').value=PS.mq;$('sMqT').textContent=mqOf().n;$('sTp').textContent=playedText();$('sTh').value=PS.th;$('sThT').textContent=PS.th+' % · '+(1+2.45*PS.th/100).toFixed(1)+' g'+(PS.th>100?' · crazy':'')}
 function setApply(){FPV_TILT.setFromAxisAngle(new V(1,0,0),PS.ca*D2R);applyCams();try{localStorage.setItem('dePgSet',JSON.stringify(PS))}catch(e){}setUi()}
-for(const[id,k]of[['sCa','ca'],['sFl','fl'],['sPr','pr'],['sYw','yw'],['sEp','epr'],['sEy','eyw'],['sTh','th']])$(id).addEventListener('input',e=>{PS[k]=+e.target.value;setApply()});
+for(const[id,k]of[['sCa','ca'],['sFl','fl'],['sPr','pr'],['sYw','yw'],['sEp','epr'],['sEy','eyw'],['sTh','th'],['sVo','vol'],['sMq','mq']])$(id).addEventListener('input',e=>{PS[k]=+e.target.value;if(k==='mq')setQuality();setApply()});
 const showSet=on=>{$('setp').hidden=!on;$('bSet').setAttribute('aria-expanded',on);$('bSet').setAttribute('aria-pressed',on);if(on){showPlc(false);setUi()}};
-$('bSet').addEventListener('click',()=>showSet($('setp').hidden));$('sOk').addEventListener('click',()=>showSet(false));$('sDef').addEventListener('click',()=>{PS=Object.assign({},PSD);setApply()});$('qpl').addEventListener('click',()=>{showPlc($('plcp').hidden);if(!$('plcp').hidden)$('ll').focus()});
+$('bSet').addEventListener('click',()=>showSet($('setp').hidden));$('sOk').addEventListener('click',()=>showSet(false));$('sDef').addEventListener('click',()=>{for(const k of['ca','fl','pr','yw','epr','eyw','th'])PS[k]=PSD[k];setApply()});   /* the acro settings only: sound and map quality stay */
+$('sRec').addEventListener('click',()=>REC.mr?recStop():recStart());$('qrec').addEventListener('click',()=>recStop());$('sSav').addEventListener('click',()=>recSave());$('sShr').addEventListener('click',()=>recShare());$('qpl').addEventListener('click',()=>{showPlc($('plcp').hidden);if(!$('plcp').hidden)$('ll').focus()});
 const goPlace=ll=>{if(ll)location.hash=ll.lat.toFixed(6)+','+ll.lon.toFixed(6);else history.replaceState(null,'',location.pathname+location.search);location.reload()};
 $('llGo').addEventListener('click',async()=>{const t=$('ll').value.trim();if(!t){msg('Type a place or paste coordinates',2500);return}const ll=parseLL(t);if(ll){goPlace(ll);return}
   msg('Looking up '+t+'…',0);try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t));const j=await r.json();
@@ -326,12 +352,98 @@ $('ll').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$(
 for(const[n,c]of PLACES){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>goPlace(c&&{lat:c[0],lon:c[1]}));$('presets').append(b)}
 for(const ev of['pointerdown','touchstart','wheel'])for(const id of['plcp','bar','qt','qpl'])$(id).addEventListener(ev,e=>e.stopPropagation(),{passive:true});
 
+/* ---------- time played (Cameron 20 Dec): all the time flown in the Playground on this device, shown in the Settings menu ---------- */
+let played=0,sess=0,saveT=0;try{played=+localStorage.getItem('dePgTime')||0}catch(e){}
+const savePlayed=()=>{try{localStorage.setItem('dePgTime',String(Math.round(played)))}catch(e){}};
+const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?`${h} h ${m} min`:m?`${m} min ${s%60} s`:`${s%60} s`};
+const playedText=()=>fmtT(played)+(played-sess>1?' · this visit '+fmtT(sess):'');
+addEventListener('pagehide',savePlayed);
+
+/* ---------- sound (Cameron 20 Dec): the game's motor hum, here following the thrust, and wind noise that grows with the speed ----------
+   Browsers only let sound start from a tap, a click or a key, so it starts with the first one. The Sound slider in Settings sets the level. */
+let AC=null,snd=null,thrG=1;
+function startSound(){if(AC){if(AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{});return}
+  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+  /* master (the Sound slider), then a soft limiter: nothing changes below 60 % of full level, above that it rounds off, so the loud crazy stage cannot crackle */
+  const master=AC.createGain();master.gain.value=0;const out=AC.createWaveShaper(),cu=new Float32Array(2049);
+  for(let i=0;i<2049;i++){const x=i/1024-1,a=Math.abs(x);cu[i]=Math.sign(x)*(a<=.6?a:.6+.4*Math.tanh((a-.6)/.4))}out.curve=cu;master.connect(out);out.connect(AC.destination);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;const mg=AC.createGain();mg.gain.value=0;lp.connect(mg);mg.connect(master);
+  const osc=[0,1,2,3].map(i=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=110*(1+i*.013);const g=AC.createGain();g.gain.value=.045;o.connect(g);g.connect(lp);o.start();return o});
+  const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.7;const ng=AC.createGain();ng.gain.value=.55;ns.connect(bp);bp.connect(ng);ng.connect(mg);ns.start();
+  /* wind: the same noise through a low-pass that opens as the speed grows */
+  const ws=AC.createBufferSource();ws.buffer=nb;ws.loop=true;const wl=AC.createBiquadFilter();wl.type='lowpass';wl.frequency.value=300;wl.Q.value=.5;const wg=AC.createGain();wg.gain.value=0;ws.connect(wl);wl.connect(wg);wg.connect(master);ws.start(0,.7);
+  snd={osc,lp,mg,bp,wl,wg,master,out,nb};if(AC.state!=='running')AC.resume().catch(()=>{})}
+for(const ev of['pointerup','touchend','mousedown','click','keydown'])addEventListener(ev,startSound,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){savePlayed();if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
+/* every frame: the pitch and level of the hum from the load on the motors, the wind from the speed.
+   The hum is the game's, about 12 dB louder: there it is a quiet background under speech, here it is the main thing to hear.
+   Position and Altitude use the game's own formula. Acro has the real thrust (0 to 25 g with the Thrust slider): motor speed goes with its
+   square root, so hover sounds as in the game and the crazy stage screams; hard pitch and roll pull the four motors apart a little. */
+function soundTick(pIn,rIn,sp,landed,boost){if(!snd||AC.state!=='running')return;const tn=AC.currentTime;let f0,g0,lc=1100,bc=380,dp=0,dr=0;
+  if(spawning||landed){f0=84;g0=landed?.15:0}
+  else if(acro){const L=Math.sqrt(clamp(thrG,.15,30));f0=128*Math.pow(L,.9);g0=Math.min(1.3,.26+.31*L);lc=700+400*L;bc=380*Math.pow(L,.6);dp=pIn*.05;dr=rIn*.05}
+  else{const ld=clamp(.62+vel.y*.06+(Math.abs(tiltF)+Math.abs(tiltR))*1.4+(boost?.12:0),.3,1.45);f0=92+ld*58;g0=.44+ld*.22}
+  snd.osc.forEach((o,i)=>o.frequency.setTargetAtTime(f0*(1+i*.013)*(1+(i<2?dp:-dp)+(i%2?-dr:dr)),tn,.07));
+  snd.mg.gain.setTargetAtTime(g0,tn,.15);snd.lp.frequency.setTargetAtTime(lc,tn,.1);snd.bp.frequency.setTargetAtTime(bc,tn,.1);
+  snd.wg.gain.setTargetAtTime(spawning?0:.5*Math.pow(clamp(sp/60,0,1),1.3),tn,.2);snd.wl.frequency.setTargetAtTime(Math.min(5000,250+sp*30),tn,.2);
+  snd.master.gain.setTargetAtTime(spawning?0:PS.vol/100,tn,.12)}
+function thud(){if(!snd||AC.state!=='running')return;const t0=AC.currentTime,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=snd.nb;fl.type='lowpass';
+  fl.frequency.setValueAtTime(900,t0);fl.frequency.exponentialRampToValueAtTime(90,t0+.35);g.gain.setValueAtTime(1,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.45);s.connect(fl);fl.connect(g);g.connect(snd.master);s.start(t0,Math.random());s.stop(t0+.5)}
+
+/* ---------- record a clip (Cameron 20 Dec): Record in the Settings menu films the picture, with the sound, to a video file ----------
+   The picture is copied every frame to a second canvas of an even size (1280 px wide on a phone, 1920 on a computer at most) and the map credit
+   is written on it, because the credit has to stay with Google's imagery. That canvas and the sound go to the browser's own recorder.
+   MP4 where the browser can (it plays and shares everywhere), else WebM. 3 minutes at most, then it stops and saves by itself.
+   The screen's dials and menus are not in the clip. With the map as the big view the clip shows the small camera window, enlarged. */
+const REC={mr:null,arm:0,user:0,t:0,last:null,dest:null,con:0,cv:null,g:null,max:180,cs:null,ct:'',type:'',bad:{}};let credTxt='';
+const RTYPES=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4',''];
+const recShareOk=()=>{try{return!!(REC.last&&navigator.canShare&&navigator.canShare({files:[new File([REC.last.blob],REC.last.name,{type:REC.last.blob.type})]}))}catch(e){return false}};
+function recUi(){const on=!!REC.mr,s=Math.floor(REC.t),tx=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('sRec').textContent=on?'Stop and save · '+tx:'Record a clip';$('sRec').classList.toggle('go',on);$('qrec').hidden=!on;$('qrec').textContent='REC '+tx;
+  $('sSav').hidden=on||!REC.last;$('sShr').hidden=on||!recShareOk()}
+function recStart(){if(REC.mr||REC.arm)return;if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)){msg('This browser cannot record video',3500);return}
+  startSound();REC.arm=1;showSet(false)}   // the recorder itself starts in the loop, right after the next picture is drawn, so the clip does not open on a black frame
+function recBegin(pr){REC.arm=0;
+  const src=renderer.domElement,k=Math.min(1,(mobile?1280:1920)/src.width,Math.sqrt(2073600/(src.width*src.height))),cv=REC.cv=REC.cv||document.createElement('canvas');   // 1920 x 1080 worth of pixels at most
+  cv.width=Math.round(src.width*k)&~1;cv.height=Math.round(src.height*k)&~1;REC.g=cv.getContext('2d',{alpha:false});REC.cs=null;recDraw(pr);
+  /* the first kind of file that this browser can make and that starts: MP4 with H.264 and AAC plays and shares everywhere, WebM is the fallback.
+     A kind that fails in its first seconds is not tried again (recEnd), and the next one starts by itself. */
+  let mr=null,st=null;
+  try{const tr=[...cv.captureStream(30).getVideoTracks()];
+    if(AC&&snd){REC.dest=REC.dest||AC.createMediaStreamDestination();if(!REC.con){snd.out.connect(REC.dest);REC.con=1}tr.push(...REC.dest.stream.getAudioTracks())}
+    st=new MediaStream(tr)}catch(e){st=null}
+  if(st)for(const type of RTYPES){if(REC.bad[type]||(type&&!MediaRecorder.isTypeSupported(type)))continue;
+    try{mr=new MediaRecorder(st,Object.assign({videoBitsPerSecond:mobile?5e6:9e6,audioBitsPerSecond:128e3},type?{mimeType:type}:{}));mr.start(1000);REC.type=type;break}
+    catch(e){REC.bad[type]=1;mr=null}}
+  if(!mr){if(st)for(const t of st.getVideoTracks())t.stop();recUi();msg('Recording did not start on this device',3500);return}
+  const ch=mr._ch=[];REC.mr=mr;REC.t=0;REC.user=0;   // each recorder keeps its own pieces: a late piece from one that failed must not land in the next one's file
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onerror=()=>recEnd(mr,false);mr.onstop=()=>recEnd(mr,true);
+  recUi();msg('Recording · stop it in Settings or with REC at the top · 3 minutes at most',4000)}
+function recStop(){const mr=REC.mr;REC.user=1;if(mr&&mr.state!=='inactive')try{mr.stop()}catch(e){recEnd(mr,false)}}
+function recEnd(mr,ok){if(REC.mr!==mr)return;REC.mr=null;for(const t of mr.stream.getVideoTracks())t.stop();
+  const type=(mr.mimeType||'video/webm').split(';')[0],blob=new Blob(mr._ch,{type});mr._ch.length=0;
+  if(!ok||blob.size<2000){if(!REC.user&&REC.t<5&&!REC.bad[REC.type]){REC.bad[REC.type]=1;REC.arm=1;recUi();return}recUi();msg(REC.user&&ok?'Too short to save':'The recording failed on this device',3500);return}
+  const d=new Date(),p=v=>String(v).padStart(2,'0');
+  REC.last={blob,name:`dragoneye-playground-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${/mp4/.test(type)?'mp4':'webm'}`};
+  recUi();recSave();msg('Clip saved to your downloads · Settings has Save and Share for it',4500)}
+function recSave(){const c=REC.last;if(!c)return;const u=URL.createObjectURL(c.blob),a=document.createElement('a');a.href=u;a.download=c.name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function recShare(){const c=REC.last;if(!c)return;try{navigator.share({files:[new File([c.blob],c.name,{type:c.blob.type})],title:'Fly the DragonEye · Playground'}).catch(()=>{})}catch(e){recSave()}}
+function recDraw(pr){const g=REC.g,cv=REC.cv,src=renderer.domElement,w=cv.width,h=cv.height;
+  if(deBig)g.drawImage(src,0,0,w,h);
+  else{const k=src.width/innerWidth,dw=Math.min(w,h*pr.w/pr.h),dh=dw*pr.h/pr.w;g.fillStyle='#000';g.fillRect(0,0,w,h);if(!document.body.classList.contains('clean'))g.drawImage(src,pr.x*k,pr.y*k,pr.w*k,pr.h*k,(w-dw)/2,(h-dh)/2,dw,dh)}
+  const fs=Math.max(11,Math.round(h/42)),x=Math.round(fs*.9),y=h-Math.round(fs*.7);g.textBaseline='alphabetic';g.textAlign='left';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=fs/4;g.fillStyle='#fff';
+  g.font=`700 ${Math.round(fs*1.15)}px 'Open Sans',sans-serif`;g.fillText('Google',x,y);const gw=g.measureText('Google').width;g.font=`400 ${fs}px 'Open Sans',sans-serif`;
+  if(REC.cs!==credTxt){REC.cs=credTxt;let t=credTxt;while(t.length>4&&g.measureText(t).width>w*.6)t=t.slice(0,-5)+'…';REC.ct=t}
+  if(REC.ct)g.fillText(REC.ct,x+gw+fs*.6,y);g.shadowBlur=0}
+function recFrame(pr,rdt){recDraw(pr);REC.t+=rdt;if(REC.t>=REC.max)recStop()}
+
 /* ---------- state ---------- */
 const pos=new V(),vel=new V(),q=new THREE.Quaternion(),safe=new V(),home=new V();let yaw=0,tiltF=0,tiltR=0,air=0,bat=1,vy=0;
 let spawning=true,settle=0;   // settle: the first seconds after the start the drone keeps 60 m over the ground as finer map pieces arrive
 function reset(){spawning=true;pos.set(0,2500,0);vel.set(0,0,0);yaw=0;q.setFromEuler(new THREE.Euler(0,0,0,'YXZ'));ccam.position.set(0,pos.y+4,12);safe.copy(pos)}
 reset();$('bRst').addEventListener('click',()=>{reset();msg('Back to the start point',1500)});
-addEventListener('resize',()=>{for(const c of[ccam,dcam,fcam]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();tiles.setResolutionFromRenderer(c,renderer)}renderer.setSize(innerWidth,innerHeight);applyCams()});
+addEventListener('resize',()=>{for(const c of[ccam,dcam,fcam]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();tiles.setResolutionFromRenderer(c,renderer)}renderer.setSize(innerWidth,innerHeight);acam.aspect=innerWidth/innerHeight;acam.updateProjectionMatrix();setQuality();applyCams()});
 setZoom(1);
 
 /* ---------- collision with the real world ---------- */
@@ -339,13 +451,13 @@ const ray=new THREE.Raycaster();ray.firstHitOnly=true;
 const DOWN=new V(0,-1,0),tv=new V(),tn=new V();
 const hit=(o,d,far)=>{ray.set(o,d);ray.far=far;const h=ray.intersectObject(tiles.group,true);return h.length?h[0]:null};
 let groundY=null,gT=0,crashT=0;
-function crash(){msg('Crashed! Back to a hover',2200);pos.copy(safe);pos.y+=10;vel.set(0,0,0);q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));crashT=1}
+function crash(){thud();msg('Crashed! Back to a hover',2200);pos.copy(safe);pos.y+=10;vel.set(0,0,0);q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));crashT=1}
 
 /* ---------- acro: same rate-mode model as the game ---------- */
 const _aw=new V(),_aq=new THREE.Quaternion(),_au=new V(),_af=new V();
 function acroStep(dt,f,r,u,yw,boost){const ex=(v,e)=>(1-e)*v+e*v*v*v;
   _aw.set(-ex(f,PS.epr)*PS.pr*D2R,-ex(yw,PS.eyw)*PS.yw*D2R,-ex(r,PS.epr)*PS.pr*D2R);const ang=_aw.length()*dt;if(ang>1e-6){_aq.setFromAxisAngle(_aw.normalize(),ang);q.multiply(_aq).normalize()}
-  _au.set(0,1,0).applyQuaternion(q);const thrust=9.81*Math.max(0,u>=0?1+u*(boost?4.9:2.45)*PS.th/100:1+u*1.3);   /* 50 % more thrust (Cameron 16 Dec 19:40): top 3.45 g, was 2.3 g; x Thrust slider / 100 (19 Dec) */const sp=vel.length(),drag=.06+.009*sp;
+  _au.set(0,1,0).applyQuaternion(q);const thrust=9.81*Math.max(0,u>=0?1+u*(boost?4.9:2.45)*PS.th/100:1+u*1.3);thrG=thrust/9.81;   /* 50 % more thrust (Cameron 16 Dec 19:40): top 3.45 g, was 2.3 g; x Thrust slider / 100 (19 Dec) */const sp=vel.length(),drag=.06+.009*sp;
   vel.x+=(_au.x*thrust-vel.x*drag)*dt;vel.y+=(_au.y*thrust-9.81-vel.y*drag)*dt;vel.z+=(_au.z*thrust-vel.z*drag)*dt;
   _af.set(0,0,-1).applyQuaternion(q);if(Math.hypot(_af.x,_af.z)>.05)yaw=Math.atan2(-_af.x,-_af.z)}
 
@@ -467,7 +579,8 @@ const pipRT=new THREE.WebGLRenderTarget(16,16,{colorSpace:THREE.SRGBColorSpace})
 pipS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:pipRT.texture,toneMapped:false,depthTest:false,depthWrite:false})));let pipN=0;
 function pipRect(){if(mobile){const w=Math.round(Math.min(innerWidth*.26,300)),h=Math.round(w*.5625);return{x:64,y:44,w,h}}const w=Math.round(Math.min(innerWidth*.3,380)),h=Math.round(w*.5625);return{x:64,y:innerHeight-h-60,w,h}}
 function frame(){
-  const dt=Math.min(clock.getDelta(),.033);U.uTime.value+=dt;frameN++;crashT=Math.max(0,crashT-dt);
+  const rdt=Math.min(clock.getDelta(),1),dt=Math.min(rdt,.033);U.uTime.value+=dt;frameN++;crashT=Math.max(0,crashT-dt);   // rdt: real time, for the time played and the clip length
+  if(!spawning){played+=rdt;sess+=rdt;if((saveT+=rdt)>10){saveT=0;savePlayed()}if(!acro&&!modelAsked&&(mdlT+=rdt)>3)loadModel()}
   const P=pad()||{yaw:0,thr:0,roll:0,pitch:0};
   const pitch=clamp(T.pitch+P.pitch+K('KeyW','KeyS')),roll=clamp(T.roll+P.roll+K('KeyD','KeyA'));
   const yIn=clamp(T.yaw+P.yaw+K('KeyE','KeyQ')),thr=clamp(T.thr+P.thr+K('KeyR','KeyF')+(keys.Space?1:0)-(keys.ShiftLeft?1:0));
@@ -493,26 +606,38 @@ function frame(){
   let landed=false;
   if(groundY!==null&&pos.y<groundY+.5){if(acro&&(sp>7||_au.set(0,1,0).applyQuaternion(q).y<.55)&&crashT<=0)crash();else{pos.y=groundY+.5;if(vel.y<0)vel.y=0;vel.x*=.9;vel.z*=.9;landed=true}}
   if(groundY!==null&&pos.y>groundY+1500){pos.y=groundY+1500;if(vel.y>0)vel.y=0}
+  soundTick(pitch,roll,sp,landed,boost);
   if(frameN%30===0&&groundY!==null&&pos.y-groundY>3)safe.copy(pos);
   drone.position.copy(pos);drone.quaternion.copy(q);
   for(const d of discs)d.rotation.y+=dt*(40+Math.abs(thr)*30);
   /* CX10 view: behind and above the drone */
   f.set(-Math.sin(yaw),0,-Math.cos(yaw));tmp.copy(pos).addScaledVector(f,-9);tmp.y+=3;ccam.position.lerp(tmp,1-Math.exp(-dt*5));
   if(groundY!==null&&ccam.position.y<groundY+1.5)ccam.position.y=groundY+1.5;look.copy(pos).addScaledVector(f,5);look.y+=.8;ccam.lookAt(look);ccam.updateMatrixWorld();
-  /* DragonEye: under the drone, stabilised (no roll), pan from the nose */
-  dcam.position.copy(pos);dcam.position.y-=.35;dcam.rotation.set(gTilt,yaw-gPan,0);dcam.updateMatrixWorld();
+  /* DragonEye: at the gimbal under the drone, stabilised (no roll), pan from the nose. As in the game the camera sits a little in front of and
+     below the mount, lower than the feet, so the CX10 itself is in the picture when the camera looks back or up (Cameron 20 Dec) */
+  drone.updateMatrixWorld(true);if(gimbalNode)gimbalNode.getWorldPosition(tv);else tv.set(pos.x,pos.y-.2,pos.z);
+  dcam.position.set(tv.x+f.x*.25,Math.min(tv.y-.12,pos.y-HC-.06),tv.z+f.z*.25);if(groundY!==null&&dcam.position.y<groundY+.35)dcam.position.y=groundY+.35;
+  dcam.rotation.set(gTilt,yaw-gPan,0);dcam.updateMatrixWorld();
   fcam.position.copy(pos);fcam.quaternion.copy(q).multiply(FPV_TILT);fcam.updateMatrixWorld();
+  /* loading ahead: the unseen camera goes where the drone will be in 3 s (1200 m away at most), looking along the flight path and a little down.
+     Slower than 8 m/s, and while the map is still starting, it looks straight down from the drone instead: the ground under the drone is then
+     always loaded, also when the acro camera (50 deg up) sees nothing but sky. */
+  {const hs=Math.hypot(vel.x,vel.z);if(!AHEAD){const c=eye();acam.position.copy(c.position);acam.quaternion.copy(c.quaternion)}
+    else if(sp>8&&!spawning){acam.position.copy(pos).addScaledVector(vel,Math.min(3,1200/sp));if(groundY!==null&&acam.position.y<groundY+3)acam.position.y=groundY+3;
+      acam.rotation.set(clamp(Math.atan2(vel.y,hs),-1.4,.2)-.17,hs>2?Math.atan2(-vel.x,-vel.z):yaw,0)}
+    else{acam.position.copy(pos);acam.rotation.set(-Math.PI/2,yaw,0)}acam.updateMatrixWorld()}
   tiles.update();
   /* draw: big view, then the small window */
   const W=innerWidth,H=innerHeight,cam=eye(),pr=pipRect(),hd=((yaw*-1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ag=groundY===null?0:pos.y-groundY;
   if(!spawning&&(!track.length||Math.hypot(...(()=>{const l=toLL(pos.x,pos.z),t=track[track.length-1];return[(l[0]-t[0])*111320,(l[1]-t[1])*111320*Math.cos(l[0]*D2R)]})())>3)){track.push(toLL(pos.x,pos.z));if(track.length>4000)track.splice(0,1000)}
-  drone.visible=false;sky.position.copy(cam.position);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();
+  drone.visible=!acro;sky.position.copy(cam.position);   /* the CX10 is in the gimbal camera's picture, not in the acro camera's (Cameron 20 Dec) */renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();
   const CLEAN=document.body.classList.contains('clean');MC.style.display=CLEAN&&deBig?'none':'';   /* HUD off = no second screen either (Cameron 16 Dec 20:21) */
   if(deBig){cam.aspect=W/H;cam.updateProjectionMatrix();renderer.render(scene,cam);MC.style.clipPath='';if(!CLEAN&&mapN++%3===0)drawMap(pr,false,hd,ag)}
   else if(CLEAN){MC.style.clipPath='';drawMap({x:0,y:0,w:W,h:H},true,hd,ag)}
   else{const sa=cam.aspect;cam.aspect=pr.w/pr.h;cam.updateProjectionMatrix();renderer.setScissorTest(true);renderer.setViewport(pr.x,H-pr.y-pr.h,pr.w,pr.h);renderer.setScissor(pr.x,H-pr.y-pr.h,pr.w,pr.h);renderer.render(scene,cam);renderer.setScissorTest(false);cam.aspect=sa;cam.updateProjectionMatrix();applyCams();
     MC.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${pr.x}px ${pr.y}px,${pr.x+pr.w}px ${pr.y}px,${pr.x+pr.w}px ${pr.y+pr.h}px,${pr.x}px ${pr.y+pr.h}px,${pr.x}px ${pr.y}px)`;drawMap({x:0,y:0,w:W,h:H},true,hd,ag)}
   const pe=$('pip').style;pe.left=pr.x+'px';pe.top=pr.y+'px';pe.width=pr.w+'px';pe.height=pr.h+'px';
+  if(REC.arm)recBegin(pr);else if(REC.mr)recFrame(pr,rdt);
   /* ground-station readouts */
   if(!landed&&!spawning){air+=dt;bat=Math.max(0,bat-dt/(88*60))}
   hudT-=dt;if(hudT<=0){const el=.1-hudT;hudT=.1;vy+=((pos.y-lastY)/el-vy)*.5;lastY=pos.y;
@@ -525,12 +650,13 @@ function frame(){
     const [la,lo]=toLL(pos.x,pos.z),az=((hdg+gPan)/D2R%360+360)%360;
     $('osd').textContent=deBig&&acro?`FPV  ACRO\nCAMERA ${PS.ca}° UP · ${PS.fl}°\n${la.toFixed(5)} ${la>=0?'N':'S'}  ${Math.abs(lo).toFixed(5)} ${lo>=0?'E':'W'}`:deBig?`EO  DAY\nZOOM ${zoom.toFixed(1)}x\nAZ ${Math.round(az)}°  EL ${Math.round(gTilt/D2R)}°\n${la.toFixed(5)} ${la>=0?'N':'S'}  ${Math.abs(lo).toFixed(5)} ${lo>=0?'E':'W'}`:`MAP\n${la.toFixed(5)} ${la>=0?'N':'S'}  ${Math.abs(lo).toFixed(5)} ${lo>=0?'E':'W'}`;
     if(AP.m)$('osd').textContent+='\n'+apText();
+    if(REC.mr)recUi();if(!$('setp').hidden)$('sTp').textContent=playedText();
     drawAtt();drawCmp(hdg)}
-  credT-=dt;if(credT<=0){credT=1;const txt=tiles.getAttributions().filter(a=>a.type==='string').map(a=>a.value).join(' · ');$('credit').textContent='';const b=document.createElement('b');b.textContent='Google';$('credit').append(b,document.createTextNode(txt?'  '+txt:''))}
+  credT-=dt;if(credT<=0){credT=1;const txt=tiles.getAttributions().filter(a=>a.type==='string').map(a=>a.value).join(' · ');credTxt=txt;$('credit').textContent='';const b=document.createElement('b');b.textContent='Google';$('credit').append(b,document.createTextNode(txt?'  '+txt:''))}
   requestAnimationFrame(frame);
 }
-window._pg={WP,AP,apStart,menuAt,mapAt,get mapV(){return mapV},pos,vel,get yaw(){return yaw},set view(v){},tiles,swap,setZoom,get gTilt(){return gTilt}};
-setAcro(acro);modeUi();msg('',1);frame();
+window._pg={WP,AP,apStart,menuAt,mapAt,get mapV(){return mapV},pos,vel,get yaw(){return yaw},set view(v){},tiles,swap,setZoom,get gTilt(){return gTilt},get ahead(){return AHEAD},set ahead(v){AHEAD=!!v},acam,q,REC,get snd(){return snd},get AC(){return AC},get model(){return gimbalNode}};
+setAcro(acro);modeUi();msg('',1);recUi();if(tapped)startSound();frame();
 }
 </script>
 </body></html>
