@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fly the DragonEye · Airolit CX10</title>
-<meta name="description" content="Fly the Airolit CX10 over the Sandhamn archipelago at dusk and work the DragonEye 2 camera yourself: zoom, thermal and tracking. Runs in your browser.">
+<meta name="description" content="Fly the Airolit CX10 over the Sandhamn archipelago at dusk and work the DragonEye 2 camera yourself: zoom, thermal and tracking. On a phone, a computer or in VR.">
 <meta property="og:title" content="Fly the DragonEye · Airolit CX10">
-<meta property="og:description" content="Fly the CX10 over Sandhamn. Zoom, thermal and tracking, level by level, right in your browser.">
+<meta property="og:description" content="Fly the CX10 over Sandhamn. Zoom, thermal and tracking, level by level, on your phone or computer.">
 <meta property="og:image" content="assets/og.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d0d0e">
@@ -37,6 +37,8 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
 .list{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.list span{font-size:12px;padding:5px 10px;background:rgba(236,233,228,.12)}
 .maps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:20px}.maps span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfcac3;margin-right:4px}.maps button{border:1px solid rgba(255,255,255,.35);background:rgba(13,13,14,.55);color:#fff;padding:10px 14px;font:500 14px Poppins,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.maps button[aria-pressed=true]{background:#c14829;border-color:#c14829}.gkey{margin-top:12px;max-width:540px;background:rgba(13,13,14,.78);padding:14px 16px;border-left:3px solid #c14829}.gkey p{margin:0 0 10px;font-size:13px;max-width:none}.gkey div{display:flex;gap:8px}.gkey input{flex:1;min-width:0;font:15px Poppins,sans-serif;padding:10px;background:#0d0d0e;color:#fff;border:1px solid rgba(255,255,255,.35)}.gkey button{border:0;background:#c14829;color:#fff;font:600 14px Poppins,sans-serif;padding:0 16px;cursor:pointer}.gkey a{color:#ffb4a0}
 .foot{margin-top:22px;font-size:11px;color:rgba(255,255,255,.6);max-width:620px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:18px}.pick>span{flex-basis:100%;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfcac3}.pick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;border:1px solid rgba(255,255,255,.35);background:rgba(13,13,14,.55);color:#fff;padding:10px 14px;font:600 15px Poppins,sans-serif;cursor:pointer;text-align:left;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.pick button small{font:400 12px Poppins,sans-serif;color:#cfcac3}.pick button[aria-pressed=true]{background:#c14829;border-color:#c14829}.pick button[aria-pressed=true] small{color:#fff}.pick button:disabled{opacity:.45;cursor:not-allowed}.pick button:hover:not(:disabled){border-color:#db5c3d}.cog{width:52px;height:52px;border:1px solid rgba(255,255,255,.35);background:rgba(13,13,14,.55);color:#fff;font-size:22px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.cog:hover{border-color:#db5c3d}.cogm{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-width:360px}.cogm button{border:1px solid rgba(255,255,255,.35);background:rgba(13,13,14,.78);color:#fff;padding:12px 14px;font:500 14px Poppins,sans-serif;cursor:pointer;text-align:left}.cogm button:hover{border-color:#db5c3d}.cogm p{margin:0;font-size:13px;color:#ffb4a0}.hint{font-size:13px;color:#e9e5de;margin-top:12px}.go:disabled{background:#555;cursor:not-allowed;transform:none}.simcard{display:block;margin-top:18px;max-width:420px;background:rgba(13,13,14,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:14px 18px;border-left:3px solid #6fa3a8;color:#fff;text-decoration:none}.simcard:hover{border-left-color:#db5c3d}.simcard b{display:block;font:700 22px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase}.simcard span{font-size:13px;color:#cfcac3}
+@media(max-height:520px){.pick{margin-top:10px}.pick button{padding:7px 10px;min-width:120px}}
 </style>
 </head>
 <body>
@@ -45,13 +47,15 @@ p{max-width:470px;margin:16px 0 0;font-size:15px;line-height:1.55;color:#e9e5de;
   <img class="logo" src="assets/airolit-logo.png" alt="Airolit">
   <div class="k">Airolit CX10 · DragonEye 2</div>
   <h1>Fly the <em>DragonEye</em></h1>
-  <p id="lead">Fly the CX10 over the Sandhamn archipelago at sunset, at night and by day. <b>1 player:</b> play on your phone. <b>2 players:</b> the commander starts first, on a computer or a phone, then the pilot joins with a phone.</p>
-  <div class="maps" id="mapSel" role="group" aria-label="Map"><span>Map</span><button type="button" data-m="sh" aria-pressed="true">Sandhamn archipelago</button><button type="button" data-m="gbg" aria-pressed="false">Gothenburg · real 3D city</button></div>
+  <p id="lead">Fly the CX10 and work the DragonEye 2 camera yourself: zoom, thermal and tracking.</p>
+  <div class="pick" id="whereSel" role="group" aria-label="Where"><span>Where</span><button type="button" data-w="sh" aria-pressed="true">Sandhamn<small>archipelago missions</small></button><button type="button" data-w="gbg" aria-pressed="false">Gothenburg<small>real 3D city</small></button><button type="button" data-w="pg" aria-pressed="false">Playground<small>free flight anywhere on Google 3D</small></button></div>
+  <div class="pick" id="whoSel" role="group" aria-label="Who"><span>Who</span><button type="button" data-p="1" aria-pressed="true">1 player<small>you fly</small></button><button type="button" data-p="2" aria-pressed="false">2 players<small>pilot and commander</small></button></div>
   <form class="gkey" id="gkeyBox" hidden><p>Gothenburg is Google's photorealistic 3D map. Paste your own Google Maps key with the <b>Map Tiles API</b> turned on, or a <b>Cesium ion token</b> (with Google Photorealistic 3D Tiles added to My Assets; this works in Europe, where Google refuses its own keys). It is kept on this device only, and the pilot's phone gets it over the direct game link.</p><div><input id="gkeyIn" type="password" autocomplete="off" placeholder="Google Maps key or Cesium ion token"><button type="submit">Save key</button></div><p id="gkeyMsg" style="margin:8px 0 0"></p></form>
-  <div class="acts"><button class="go" id="deFly">Start 2-player mission <small>→</small></button><button class="alt" type="button" onclick="location.href='playground.html'">🏙️ Playground: fly anywhere over Google's real 3D world</button><button class="alt" id="pcSolo" type="button">🎮 1 player on this computer · gamepad, DualSense or keyboard</button><button class="alt" id="cmdPh" type="button" hidden>⚓ 2 players: be the commander on this phone</button><button class="alt" id="padSet" type="button">🎮 Set up a controller (UXV or other)</button></div>
-  <div class="ways"><div class="w best"><span>1 player</span><h4>Your phone</h4><p>Open this page on your phone and press <em>Fly on this phone</em>. You fly the CX10 and work the DragonEye camera.</p></div><div class="w"><span class="ok">2 players</span><h4>Commander first, then the pilot</h4><p>The commander starts on a computer, or on a phone in landscape: it becomes the command screen on HMS Visby, with the chart, the guns and the CX10's camera. Then the pilot scans its QR code with a phone and flies the CX10.</p></div></div><p class="hh">How to start 2 players</p><div class="howto"><div><b>1</b><h4>Start the commander</h4><p>On a computer press <em>Start 2-player mission</em>, on a phone <em>Be the commander on this phone</em>. A QR code appears.</p></div><div><b>2</b><h4>Scan it with the phone</h4><p>It connects by itself. The phone is the CX10 pilot.</p></div><div><b>3</b><h4>Work together</h4><p>The commander tasks the pilot, confirms each contact and fires the Visby's gun. The pilot finds, locks on and photographs.</p></div></div>
-  
-  
+  <div class="acts"><button class="go" id="deStart" type="button"><span id="deStartT">Fly on this computer</span> <small id="deStartS">→</small></button><button class="cog" id="padCog" type="button" aria-label="Controller settings" aria-expanded="false" title="Controller settings">⚙</button></div>
+  <div class="cogm" id="cogMenu" hidden><button type="button" id="padSet">🎮 Set up a controller (UXV or other)</button><button type="button" id="padForget">Forget this controller</button><p id="cogMsg"></p></div>
+  <p class="hint" id="startHint"></p>
+  <a class="simcard" id="simCard" href="http://127.0.0.1:8765/#/fly" hidden><b>Airolit Simulator - the real PX4 sim</b><span id="simCardT">Installed on this computer. Opens the Fly page in Airolab.</span></a>
+  <div hidden><button id="deFly" type="button">Start</button><button id="pcSolo" type="button">1 player on this computer</button><button id="cmdPh" type="button">Commander on this phone</button></div>
   <div class="foot">Simulated view: simplified 3D, not real DragonEye footage. Map from the Airolit simulator, coastlines © OpenStreetMap contributors.</div>
 </div>
 
@@ -2746,21 +2750,21 @@ window.deFly={open};
      const motion=(await mo)==='granted';let gk='';if(MAPSEL()==='gbg'){try{const it=localStorage.getItem('deIonToken')||'';gk=it?'ion:'+it:(localStorage.getItem('deGoogleKey')||'');}catch(e){}for(let i=0;i<50&&!gk;i++){const g=L.get('gkey');if(g&&g.d&&g.d.k)gk=String(g.d.k);else await new Promise(r=>setTimeout(r,100));}}const F=await waitFly();await F.open(Object.assign({},OPTS,{mode:'cam',net:L,motion,gkey:gk,onClose:()=>{done();ov.style.display='';}}));});});});setTimeout(()=>go.click(),200);}
 }
 </script>
-<script>if((matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))){const b=document.getElementById('deFly'),l=document.getElementById('lead');{const q=document.getElementById('pcSolo');if(q)q.hidden=true;}if(b)b.firstChild.textContent='Fly on this phone ';if(l)l.innerHTML='<b>1 player:</b> press Fly on this phone. <b>2 players:</b> one phone (or a computer) presses <i>Be the commander</i> and shows a QR code. The pilot scans it with this phone.';}</script>
+
 <script>
 // map choice on the start screen; Gothenburg needs a Google Maps key (Map Tiles API) once per device
-{const $=id=>document.getElementById(id),sel=$('mapSel'),box=$('gkeyBox'),inp=$('gkeyIn'),say=$('gkeyMsg');
+{const $=id=>document.getElementById(id),sel=$('whereSel'),box=$('gkeyBox'),inp=$('gkeyIn'),say=$('gkeyMsg');
  const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
  const has=()=>!!(get('deGoogleKey')||get('deIonToken'));
- const show=()=>{const m=get('deMap')==='gbg'?'gbg':'sh';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));box.hidden=!(m==='gbg'&&!has());};
- sel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('deMap',b.dataset.m==='gbg'?'gbg':'');say.textContent='';show();});
+ const show=()=>{const m=get('deMap')==='gbg'?'gbg':'sh';box.hidden=!(m==='gbg'&&!has()&&(get('deWhere')||m)!=='pg');};
+ sel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.w==='pg')return;put('deMap',b.dataset.w==='gbg'?'gbg':'');say.textContent='';show();});
  box.addEventListener('submit',e=>{e.preventDefault();const k=inp.value.trim();
   if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k)){put('deIonToken',k);}   // a Cesium ion token (JWT)
   else if(k.length>=20){put('deGoogleKey',k);put('deIonToken','');}
   else{say.textContent='That does not look like a Google key or a Cesium ion token.';return;}inp.value='';say.textContent='';show();});
  // a start button with Gothenburg chosen and no key: ask for the key first
  for(const id of['deFly','pcSolo','cmdPh']){const b=$(id);if(b)b.addEventListener('click',e=>{if((get('deMap')==='gbg'||window.deFree)&&!has()&&!/cam=/.test(location.hash)){e.stopImmediatePropagation();e.preventDefault();box.hidden=false;say.textContent='Paste the key first, then press start again.';inp.focus();}},true);}
- if(/cam=/.test(location.hash))sel.hidden=true;show();}
+ if(/cam=/.test(location.hash))sel.hidden=true;window.deKeyShow=show;show();}
 </script>
 <div id="padW" hidden><div class="pw"><h3>Set up a controller</h3><p id="pwName">Press a button on the controller…</p><p class="big" id="pwAsk"></p><div id="pwAx"></div>
 <div class="row"><button type="button" id="pwSkip">Skip this one</button><button type="button" id="pwClr">Forget this controller</button><button type="button" id="pwX">Close</button></div></div></div>
@@ -2805,10 +2809,56 @@ window.deFly={open};
  if(/[#&]pad\b/.test(location.hash))setTimeout(open,500);}
 </script>
 <script>
+// Start screen (Cameron 20 Dec 2026): WHERE (Sandhamn / Gothenburg / Playground) + WHO (1 / 2 players) + ONE start button
+// whose label follows the device. The old buttons (deFly / pcSolo / cmdPh) stay hidden and do the actual start.
+{const $=id=>document.getElementById(id),get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+ const q=(/[?&]dev=(phone|computer|headset)\b/.exec(location.search)||[])[1];   // ?dev=... only for checking the look
+ const HEADSET=q?q==='headset':/OculusBrowser|Quest|Pico|Wolvic|MobileVR|VR Browser/i.test(navigator.userAgent);
+ const PHONE=q?q==='phone':!HEADSET&&(matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
+ const DEV=HEADSET?'headset':PHONE?'phone':'computer';
+ const where=()=>{const w=get('deWhere');return w==='pg'?'pg':get('deMap')==='gbg'?'gbg':'sh'};
+ const who=()=>where()==='pg'?'1':(get('dePlayers')==='2'?'2':'1');
+ const T=$('deStartT'),S=$('deStartS'),B=$('deStart'),H=$('startHint');
+ const draw=()=>{const w=where(),p=who();
+  $('whereSel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===w)));
+  $('whoSel').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.p===p));b.disabled=w==='pg'&&b.dataset.p==='2';});
+  let t,sub='→',hint='',off=false;
+  if(p==='2'){t=DEV==='headset'?'Join in VR as the pilot':'Start as commander';
+   hint=DEV==='headset'?'Joining a 2-player mission as the pilot in VR is not built yet. Fly it on a phone instead, or pick Playground and 1 player.':'A QR code appears. The phone that scans it is the pilot (callsign CX10); this '+(DEV==='phone'?'phone':'computer')+' is the commander on HMS Visby.';off=DEV==='headset';}
+  else{t=DEV==='headset'?'Fly in VR':DEV==='phone'?'Fly on this phone':'Fly on this computer';
+   if(DEV==='computer')sub='gamepad, DualSense or keyboard';
+   if(DEV==='headset'&&w!=='pg'){hint='Sandhamn and Gothenburg are not in VR yet. Pick Playground to fly in VR.';off=true;}
+   else if(w==='pg')hint='Free flight, no missions. Needs a Google Maps key or a Cesium ion token the first time.';}
+  T.textContent=t;S.textContent=sub;B.disabled=off;H.textContent=hint;H.hidden=!hint;
+  $('padCog').hidden=DEV==='headset';if(window.deKeyShow)window.deKeyShow();};
+ $('whereSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('deWhere',b.dataset.w==='pg'?'pg':'');draw();});
+ $('whoSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;put('dePlayers',b.dataset.p==='2'?'2':'');draw();});
+ B.addEventListener('click',()=>{const w=where(),p=who();
+  if(w==='pg'){location.href=DEV==='headset'?'playground-vr.html':'playground.html';return;}
+  if(DEV==='headset')return;
+  const id=p==='2'?(DEV==='phone'?'cmdPh':'deFly'):(DEV==='phone'?'deFly':'pcSolo');$(id).click();});
+ // controller set-up behind the cog
+ $('padCog').addEventListener('click',()=>{const m=$('cogMenu');m.hidden=!m.hidden;$('padCog').setAttribute('aria-expanded',String(!m.hidden));$('cogMsg').textContent='';});
+ $('padForget').addEventListener('click',()=>{let ps=[];try{ps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(x=>x&&x.connected)}catch(e){}
+  if(!ps.length){$('cogMsg').textContent='No controller seen: connect it and press a button on it, then try again.';return;}
+  let all={};try{all=JSON.parse(get('dePadMap')||'{}')||{}}catch(e){}let n=0;for(const x of ps)if(all[x.id]){delete all[x.id];n++;}
+  put('dePadMap',Object.keys(all).length?JSON.stringify(all):'');$('cogMsg').textContent=n?'Forgotten: the standard layout is used again.':'This controller had no set-up of its own: it already uses the standard layout.';});
+ if(/cam=/.test(location.hash)){$('whoSel').hidden=true;}
+ draw();
+ // Airolit Simulator card: only on the PC that opened this page from Airolab (flag), never on phones or headsets.
+ // The flag keeps ordinary visitors from ever getting the "look for devices on your local network" question.
+ if(/#from-airolab\b/.test(location.hash)){put('deFromAirolab','1');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ if(get('deFromAirolab')&&DEV==='computer'){const c=window.AbortController?new AbortController():null,to=setTimeout(()=>c&&c.abort(),1500);
+  fetch('http://127.0.0.1:8765/api/presence',{cache:'no-store',signal:c?c.signal:undefined}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(to);
+   if(!j||j.product!=='Airolit Simulator')return;const k=$('simCard');k.hidden=false;
+   $('simCardT').textContent='Installed on this computer'+(j.simReady?'':' (busy with a test right now)')+'. Opens the Fly page in Airolab.';}).catch(()=>clearTimeout(to));}
+}
+</script>
+<script>
 {const show=t=>{let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#7a1f12;color:#fff;font:12px/1.4 ui-monospace,Consolas,monospace;padding:8px 10px;white-space:pre-wrap;max-height:30vh;overflow:auto';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent=('Something went wrong (tap to hide). Please send Airolit a photo of this:\n'+t+'\n'+navigator.userAgent).slice(0,1200)};
  addEventListener('error',e=>{if(e.message)show(e.message+(e.filename?' · '+e.filename.split('/').pop()+':'+e.lineno:''))});
  addEventListener('unhandledrejection',e=>{const r=e.reason;show('Promise: '+(r&&(r.stack||r.message)||r))});
- try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))show('This browser has no WebGL: the 3D game cannot draw here.')}catch(x){}}
+ try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))show('This device has no WebGL: the 3D game cannot draw here.')}catch(x){}}
 </script>
 </body>
 </html>
