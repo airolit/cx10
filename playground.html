@@ -114,6 +114,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
   <div class="row l"><button type="button" id="sRec">Record a clip</button><button type="button" id="sSav" hidden>Save the clip</button><button type="button" id="sShr" hidden>Share</button></div>
   <div class="sl">Sound<b id="sVoT"></b><input id="sVo" type="range" min="0" max="100" step="5"></div>
   <div class="sl">Map quality<b id="sMqT"></b><input id="sMq" type="range" min="1" max="3" step="1"></div>
+  <div class="sl">Load map ahead<b id="sAhT"></b><input id="sAh" type="range" min="0" max="1" step="1"></div>
   <label>Acro settings</label>
   <div class="sl">Camera angle (up)<b id="sCaT"></b><input id="sCa" type="range" min="0" max="60" step="1"></div>
   <div class="sl">Field of view (focal length)<b id="sFlT"></b><input id="sFl" type="range" min="60" max="150" step="1"></div>
@@ -123,7 +124,7 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
   <div class="sl">Yaw expo<b id="sEyT"></b><input id="sEy" type="range" min="0" max="1" step="0.05"></div>
   <div class="sl">Thrust<b id="sThT"></b><input id="sTh" type="range" min="10" max="1000" step="10"></div>
   <div class="row"><button type="button" id="sDef">Defaults</button><button type="button" id="sOk" class="go">Done</button></div>
-  <p style="font-size:11px;opacity:.6">Rates = how fast the drone turns at full stick. Expo = softer around the middle of the stick (0 = none). Thrust = punch at full throttle; 100 % is the normal drone, above 100 % is the crazy stage (up to 1000 %), hover stays at mid stick. Record films the picture with the sound to a video file, 3 minutes at most. Map quality: Sharp shows more detail but needs a fast phone and more data; Smooth is for a slow one. Defaults resets the acro settings. Saved on this device.</p>
+  <p style="font-size:11px;opacity:.6">Rates = how fast the drone turns at full stick. Expo = softer around the middle of the stick (0 = none). Thrust = punch at full throttle; 100 % is the normal drone, above 100 % is the crazy stage (up to 1000 %), hover stays at mid stick. Record films the picture with the sound to a video file, 3 minutes at most. Map quality: Sharp shows more detail but needs a fast phone and more data; Smooth is for a slow one. Load map ahead fetches the city in front of you when flying fast: sharper at speed, but heavier, so it is off on phones unless you turn it on. Defaults resets the acro settings. Saved on this device.</p>
 </div>
 <div id="plcp" class="pan" hidden>
   <label for="ll">Fly somewhere else in the world</label>
@@ -201,7 +202,7 @@ dcam.rotation.order='YXZ';
 const fcam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.1,60000);   // Acro: fixed front FPV camera, 20 deg up, 130 deg wide (as in the game)
 /* Acro settings (Cameron 16 Dec 19:40): camera angle, field of view and rates from the Settings button; saved on this device.
    Field of view = horizontal degrees; the mm figure is the 35 mm film equivalent. Defaults: 20 deg up, 110 deg (was 130, "20 less"), 372 / 229 deg/s */
-const PSD={ca:50,fl:120,pr:720,yw:400,epr:.6,eyw:.4,th:100,vol:100,mq:2,v:3};   /* vol: sound 0-100 %, mq: map quality 1 Smooth, 2 Normal (as it was), 3 Sharp (Cameron 20 Dec) */   /* Cameron 19 Dec 23:32: new defaults 50 deg up (23:42), 120 deg, 720 / 400 deg/s, expo .60 (23:42) / .40; th: thrust slider, 100 % = the normal drone (3.45 g top), 10-1000 % (above 100 = crazy stage, 300 % = 8.35 g, 1000 % = 25.5 g; Cameron 23:36). v:3 = settings saved before the last default change are dropped once (old th scale, old defaults) */   /* expo: 0 = straight line, 1 = full cube (Cameron 20:10) */let PS=Object.assign({},PSD);try{const o=JSON.parse(localStorage.getItem('dePgSet')||'{}');if(o.v===PSD.v)Object.assign(PS,o)}catch(e){}
+const PSD={ca:50,fl:120,pr:720,yw:400,epr:.6,eyw:.4,th:100,vol:100,mq:2,ah:-1,v:3};   /* ah: load map ahead, -1 = not chosen (on for computers, off for phones; Cameron 20 Dec 12:05 phone less smooth) */   /* vol: sound 0-100 %, mq: map quality 1 Smooth, 2 Normal (as it was), 3 Sharp (Cameron 20 Dec) */   /* Cameron 19 Dec 23:32: new defaults 50 deg up (23:42), 120 deg, 720 / 400 deg/s, expo .60 (23:42) / .40; th: thrust slider, 100 % = the normal drone (3.45 g top), 10-1000 % (above 100 = crazy stage, 300 % = 8.35 g, 1000 % = 25.5 g; Cameron 23:36). v:3 = settings saved before the last default change are dropped once (old th scale, old defaults) */   /* expo: 0 = straight line, 1 = full cube (Cameron 20:10) */let PS=Object.assign({},PSD);try{const o=JSON.parse(localStorage.getItem('dePgSet')||'{}');if(o.v===PSD.v)Object.assign(PS,o)}catch(e){}
 const FPV_TILT=new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),PS.ca*D2R);
 const FOGC=new THREE.Color().setRGB(.76,.83,.90,THREE.SRGBColorSpace);
 scene.fog=new THREE.Fog(FOGC,6000,45000);
@@ -241,9 +242,11 @@ for(const c of[dcam]){tiles.setCamera(c);tiles.setResolutionFromRenderer(c,rende
    loader takes every registered camera into account, so that part of the city is asked for before the drone gets there. Its 'screen' is
    smaller than the real one (a) so that it brings the city ahead to nearly full detail without drawing much more than before. */
 const MQ=[0,{n:'Smooth',e:[16,28],pr:[1.25,1],a:.5},{n:'Normal',e:[10,20],pr:[1.6,1.4],a:.7},{n:'Sharp',e:[6,12],pr:[2,2],a:1}],mqOf=()=>MQ[PS.mq]||MQ[2];
-const acam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.3,60000);acam.rotation.order='YXZ';let AHEAD=true;
-tiles.autoDisableRendererCulling=false;   // two cameras now: three.js itself leaves out the tiles that the drawn camera cannot see
-tiles.setCamera(acam);
+const acam=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.3,60000);acam.rotation.order='YXZ';let AHEAD=true,acamOn=false;
+const aheadWanted=()=>PS.ah===-1?!mobile:!!PS.ah;
+/* the look-ahead camera is only given to the tile loader while it is wanted and the drone is fast (above 25 m/s). Otherwise the loader has
+   one camera, exactly as before 20 Dec. On phones it is off by default: it nearly doubles the tiles held and decoded, which made acro less smooth. */
+function setAhead(on){if(on===acamOn)return;acamOn=on;if(on){tiles.autoDisableRendererCulling=false;tiles.setCamera(acam);setQuality()}else{tiles.deleteCamera(acam);tiles.autoDisableRendererCulling=true}}
 const _rs=new THREE.Vector2();
 function setQuality(){const m=mqOf(),i=mobile?1:0;tiles.errorTarget=m.e[i];renderer.setPixelRatio(Math.min(devicePixelRatio,m.pr[i]));
   for(const c of[dcam,fcam])tiles.setResolutionFromRenderer(c,renderer);renderer.getSize(_rs);tiles.setResolution(acam,_rs.x*m.a,_rs.y*m.a)}
@@ -337,9 +340,9 @@ $('bHud').addEventListener('click',setHud);$('hudb').addEventListener('click',se
 const showPlc=on=>{$('plcp').hidden=!on;$('bPlc').setAttribute('aria-expanded',on);$('bPlc').setAttribute('aria-pressed',on);if(on)$('ll').value=HASH?`${HASH.lat}, ${HASH.lon}`:''};
 $('bPlc').addEventListener('click',()=>showPlc($('plcp').hidden));
 const mmOf=hf=>18/Math.tan(hf*D2R/2);
-function setUi(){$('sCa').value=PS.ca;$('sFl').value=PS.fl;$('sPr').value=PS.pr;$('sYw').value=PS.yw;$('sCaT').textContent=PS.ca+'°';$('sFlT').textContent=PS.fl+'° · '+mmOf(PS.fl).toFixed(1)+' mm';$('sPrT').textContent=PS.pr+'°/s';$('sYwT').textContent=PS.yw+'°/s';$('sEp').value=PS.epr;$('sEy').value=PS.eyw;$('sEpT').textContent=(+PS.epr).toFixed(2);$('sEyT').textContent=(+PS.eyw).toFixed(2);$('sVo').value=PS.vol;$('sVoT').textContent=PS.vol>0?PS.vol+' %':'off';$('sMq').value=PS.mq;$('sMqT').textContent=mqOf().n;$('sTp').textContent=playedText();$('sTh').value=PS.th;$('sThT').textContent=PS.th+' % · '+(1+2.45*PS.th/100).toFixed(1)+' g'+(PS.th>100?' · crazy':'')}
+function setUi(){$('sCa').value=PS.ca;$('sFl').value=PS.fl;$('sPr').value=PS.pr;$('sYw').value=PS.yw;$('sCaT').textContent=PS.ca+'°';$('sFlT').textContent=PS.fl+'° · '+mmOf(PS.fl).toFixed(1)+' mm';$('sPrT').textContent=PS.pr+'°/s';$('sYwT').textContent=PS.yw+'°/s';$('sEp').value=PS.epr;$('sEy').value=PS.eyw;$('sEpT').textContent=(+PS.epr).toFixed(2);$('sEyT').textContent=(+PS.eyw).toFixed(2);$('sVo').value=PS.vol;$('sVoT').textContent=PS.vol>0?PS.vol+' %':'off';$('sMq').value=PS.mq;$('sMqT').textContent=mqOf().n;$('sAh').value=aheadWanted()?1:0;$('sAhT').textContent=aheadWanted()?'on':'off';$('sTp').textContent=playedText();$('sTh').value=PS.th;$('sThT').textContent=PS.th+' % · '+(1+2.45*PS.th/100).toFixed(1)+' g'+(PS.th>100?' · crazy':'')}
 function setApply(){FPV_TILT.setFromAxisAngle(new V(1,0,0),PS.ca*D2R);applyCams();try{localStorage.setItem('dePgSet',JSON.stringify(PS))}catch(e){}setUi()}
-for(const[id,k]of[['sCa','ca'],['sFl','fl'],['sPr','pr'],['sYw','yw'],['sEp','epr'],['sEy','eyw'],['sTh','th'],['sVo','vol'],['sMq','mq']])$(id).addEventListener('input',e=>{PS[k]=+e.target.value;if(k==='mq')setQuality();setApply()});
+for(const[id,k]of[['sCa','ca'],['sFl','fl'],['sPr','pr'],['sYw','yw'],['sEp','epr'],['sEy','eyw'],['sTh','th'],['sVo','vol'],['sMq','mq'],['sAh','ah']])$(id).addEventListener('input',e=>{PS[k]=+e.target.value;if(k==='mq')setQuality();setApply()});
 const showSet=on=>{$('setp').hidden=!on;$('bSet').setAttribute('aria-expanded',on);$('bSet').setAttribute('aria-pressed',on);if(on){showPlc(false);setUi()}};
 $('bSet').addEventListener('click',()=>showSet($('setp').hidden));$('sOk').addEventListener('click',()=>showSet(false));$('sDef').addEventListener('click',()=>{for(const k of['ca','fl','pr','yw','epr','eyw','th'])PS[k]=PSD[k];setApply()});   /* the acro settings only: sound and map quality stay */
 $('sRec').addEventListener('click',()=>REC.mr?recStop():recStart());$('qrec').addEventListener('click',()=>recStop());$('sSav').addEventListener('click',()=>recSave());$('sShr').addEventListener('click',()=>recShare());$('qpl').addEventListener('click',()=>{showPlc($('plcp').hidden);if(!$('plcp').hidden)$('ll').focus()});
@@ -622,10 +625,12 @@ function frame(){
   /* loading ahead: the unseen camera goes where the drone will be in 3 s (1200 m away at most), looking along the flight path and a little down.
      Slower than 8 m/s, and while the map is still starting, it looks straight down from the drone instead: the ground under the drone is then
      always loaded, also when the acro camera (50 deg up) sees nothing but sky. */
-  {const hs=Math.hypot(vel.x,vel.z);if(!AHEAD){const c=eye();acam.position.copy(c.position);acam.quaternion.copy(c.quaternion)}
-    else if(sp>8&&!spawning){acam.position.copy(pos).addScaledVector(vel,Math.min(3,1200/sp));if(groundY!==null&&acam.position.y<groundY+3)acam.position.y=groundY+3;
-      acam.rotation.set(clamp(Math.atan2(vel.y,hs),-1.4,.2)-.17,hs>2?Math.atan2(-vel.x,-vel.z):yaw,0)}
-    else{acam.position.copy(pos);acam.rotation.set(-Math.PI/2,yaw,0)}acam.updateMatrixWorld()}
+  /* while the map is starting, the extra camera looks straight down from the drone so the ground under it loads (the acro camera, 50 deg up,
+     may see only sky); after that it is only used for loading ahead */
+  {const hs=Math.hypot(vel.x,vel.z),on=AHEAD&&aheadWanted()&&!spawning&&sp>(acamOn?20:25);setAhead(on||spawning);
+    if(spawning){acam.position.copy(pos);acam.rotation.set(-Math.PI/2,yaw,0);acam.updateMatrixWorld()}
+    else if(on){acam.position.copy(pos).addScaledVector(vel,Math.min(3,1200/sp));if(groundY!==null&&acam.position.y<groundY+3)acam.position.y=groundY+3;
+      acam.rotation.set(clamp(Math.atan2(vel.y,hs),-1.4,.2)-.17,hs>2?Math.atan2(-vel.x,-vel.z):yaw,0);acam.updateMatrixWorld()}}
   tiles.update();
   /* draw: big view, then the small window */
   const W=innerWidth,H=innerHeight,cam=eye(),pr=pipRect(),hd=((yaw*-1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ag=groundY===null?0:pos.y-groundY;
