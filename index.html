@@ -439,7 +439,7 @@ async function open(o = {}) {
   renderer.outputColorSpace = T3.SRGBColorSpace; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .93;
   const scene = new T3.Scene();
   // computers get the expensive look: water reflections, sun shadows, glow and light rays. Phones keep the light version.
-  const HQ = renderer.capabilities.isWebGL2 && (QSET === 'high' || (QSET === 'auto' && !touch));
+  const HQ = renderer.capabilities.isWebGL2 && (QSET === 'high' || (QSET === 'auto' && !touch && !GB));
   if (HQ) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; }
   const FOG_EO = new T3.Fog(0xc29270, 150, 4300);
   const gcam = new T3.PerspectiveCamera(50, 1, 0.3, 12000); gcam.rotation.order = 'YXZ';
@@ -589,7 +589,7 @@ async function open(o = {}) {
     // the map centre at the origin, up = +y; h = ellipsoid height of the sea here, so the sea is at about y = 0
     tiles.registerPlugin(new ReorientationPlugin({ lat: LAT0 * Math.PI / 180, lon: LON0 * Math.PI / 180, height: GB_H }));
     // phones: coarser detail and a smaller tile cache so they stay smooth; computers get more detail
-    tiles.errorTarget = touch ? 20 : 10;
+    tiles.errorTarget = 20;   // the same tile detail on every screen (Cameron 20 Dec 16:42: computers at 10 ran at ~16 fps, at 20 the city still looks sharp)
     Object.assign(tiles.lruCache, touch ? { minSize: 3500, maxSize: 5500, minBytesSize: .25 * 2 ** 30, maxBytesSize: .35 * 2 ** 30 } : { minSize: 9000, maxSize: 13000, minBytesSize: .6 * 2 ** 30, maxBytesSize: .9 * 2 ** 30 });
     tiles.parseQueue.maxJobs = touch ? 4 : 10; tiles.downloadQueue.maxJobsPerOrigin = touch ? 20 : 40;
     // the plugin places tiles.group itself; our own lift and turn go on a parent group
