@@ -2843,6 +2843,10 @@ window.deFly={open};
   if(!ps.length){$('cogMsg').textContent='No controller seen: connect it and press a button on it, then try again.';return;}
   let all={};try{all=JSON.parse(get('dePadMap')||'{}')||{}}catch(e){}let n=0;for(const x of ps)if(all[x.id]){delete all[x.id];n++;}
   put('dePadMap',Object.keys(all).length?JSON.stringify(all):'');$('cogMsg').textContent=n?'Forgotten: the standard layout is used again.':'This controller had no set-up of its own: it already uses the standard layout.';});
+ // a link can make the choice: #where=sh|gbg|pg&who=1|2 (the CX10 page in Airolab uses it for Gothenburg)
+ {const h=/[#&]where=(sh|gbg|pg)\b/.exec(location.hash),h2=/[#&]who=([12])\b/.exec(location.hash);
+  if(h){put('deWhere',h[1]==='pg'?'pg':'');if(h[1]!=='pg')put('deMap',h[1]==='gbg'?'gbg':'');}if(h2)put('dePlayers',h2[1]==='2'?'2':'');
+  if((h||h2)&&!/from-airolab/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
  if(/cam=/.test(location.hash)){$('whoSel').hidden=true;}
  draw();
  // Airolit Simulator card: only on the PC that opened this page from Airolab (flag), never on phones or headsets.
