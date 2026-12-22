@@ -59,11 +59,6 @@ canvas.dial{position:fixed;z-index:4;pointer-events:none;top:calc(env(safe-area-
 @media (pointer:coarse){#zm{top:150px;bottom:120px}.stick{display:block}#keys{display:none}#credit{left:50%;transform:translateX(-50%);bottom:52px;max-width:60vw}}
 body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys,body.clean #qt,body.clean #bar,body.clean #pip{display:none}
 #hudb{display:none;position:fixed;z-index:6;left:8px;top:8px;min-height:36px;padding:0 12px;border:0;background:rgba(28,28,28,.55);color:#fff;font:600 12px 'Open Sans',sans-serif;cursor:pointer}body.clean #hudb{display:block}
-/* acro HUD (Cameron 22 Dec): only height on the left, a horizon line in the middle and speed on the right, in yellow; HUD off removes it too */
-#ah{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}body.ah #ah{display:block}body.ah #att,body.ah #cmp,body.ah #tel,body.ah #osd,body.ah #keys,body.ah #pip,body.ah #mapz{display:none}
-#ah canvas{position:absolute;inset:0;width:100%;height:100%}
-#ah b{position:absolute;top:50%;transform:translateY(-50%);color:#ffd21f;font:600 18px 'Open Sans',sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 0 3px rgba(0,0,0,.8),0 1px 2px #000;white-space:nowrap}
-#ahA{left:calc(env(safe-area-inset-left) + 72px)}#ahS{right:calc(env(safe-area-inset-right) + 18px)}
 .pan{position:fixed;z-index:7;left:64px;top:calc(env(safe-area-inset-top) + 46px);width:min(330px,80vw);background:rgba(20,20,20,.85);padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-family:'Open Sans',sans-serif}
 .pan label{font-weight:700}
 .pan .sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:13px}.pan .sl b{font-weight:400;font-variant-numeric:tabular-nums}.pan .sl input{grid-column:1/3;padding:0;min-height:30px;border:0;background:none;accent-color:#c14829}.pan p{margin:0;font-size:13px;opacity:.85}
@@ -103,7 +98,6 @@ body.clean #att,body.clean #cmp,body.clean #tel,body.clean #osd,body.clean #keys
 </nav>
 <canvas class="dial" id="att"></canvas><canvas class="dial" id="cmp"></canvas>
 <div id="osd"></div>
-<div id="ah" aria-hidden="true"><canvas id="ahc"></canvas><b id="ahA">Alt 0</b><b id="ahS">⇉ 0 km/h</b></div>
 <button type="button" id="hudb" aria-label="Show the screen again">HUD</button>
 <canvas id="mapc"></canvas><div id="mapz" hidden><button type="button" id="mzIn" aria-label="Map zoom in">+</button><button type="button" id="mzOut" aria-label="Map zoom out">−</button><button type="button" id="mzFol" aria-label="Follow the drone" title="Follow the drone" hidden>◎</button></div><div id="mapm" hidden></div>
 <div id="pip"><span id="pipT">CX10 · tap to swap</span></div>
@@ -351,21 +345,6 @@ addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.pan'))retur
 let acro=false,altm=false,deBig=true;try{acro=localStorage.getItem('dePlayAcro')==='1'}catch(e){}
 const eye=()=>acro?fcam:dcam;
 function labels(){$('pipT').textContent=(deBig?'MAP':(acro?'FPV':'DRAGONEYE'))+' · tap to swap';$('xh').hidden=!deBig||acro;$('zm').hidden=acro;$('mapz').hidden=deBig}
-/* ---------- acro HUD: a horizon line that tilts with roll and moves with pitch, worked out from the FPV camera itself, so the camera angle
-   setting is taken into account. Fixed yellow arrows mark the middle of the screen. Shown in acro with the FPV as the big view and HUD on. ---------- */
-let ahOn=false;const ahC=$('ahc'),ahG=ahC.getContext('2d'),_hf=new V(),_hp=new V(),_hq=new V(),_hg=new V();
-function ahud(){const on=acro&&deBig&&!spawning&&!document.body.classList.contains('clean');if(on!==ahOn){ahOn=on;document.body.classList.toggle('ah',on);if(on)hudT=0}
-  if(!on)return;const k=Math.min(devicePixelRatio,2),W=innerWidth,H=innerHeight,cw=Math.round(W*k),ch=Math.round(H*k);if(ahC.width!==cw||ahC.height!==ch){ahC.width=cw;ahC.height=ch}
-  const g=ahG;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);const Y='#ffd21f',L=clamp(W*.16,90,260),cx=W/2,cy=H/2;
-  g.lineCap='round';g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=3;g.strokeStyle=Y;g.fillStyle=Y;g.lineWidth=2;
-  for(const sd of[-1,1]){const x=cx+sd*(L+16);g.beginPath();g.moveTo(x,cy);g.lineTo(x+sd*9,cy-6);g.lineTo(x+sd*9,cy+6);g.closePath();g.fill()}   // the fixed arrows
-  fcam.getWorldDirection(_hf);if(Math.abs(_hf.y)>.97)return;   // looking straight up or down: no horizon in view
-  const hx=_hf.x,hz=_hf.z,hl=Math.hypot(hx,hz),P=(a,dy,o)=>{const c=Math.cos(a),s=Math.sin(a),x=(hx*c+hz*s)/hl,z=(-hx*s+hz*c)/hl;o.set(fcam.position.x+x*1e4,fcam.position.y+dy,fcam.position.z+z*1e4).project(fcam);return[(o.x+1)/2*W,(1-o.y)/2*H]};
-  const c0=P(0,0,_hp),a1=P(.2,0,_hq),a2=P(-.2,0,_hg);let ang=Math.atan2(a2[1]-a1[1],a2[0]-a1[0]);
-  const gr=P(0,-3000,_hg);if(-(gr[0]-c0[0])*Math.sin(ang)+(gr[1]-c0[1])*Math.cos(ang)<0)ang+=Math.PI;   // the notch always points at the ground, so upside down shows
-  g.save();g.translate(c0[0],c0[1]);g.rotate(ang);g.beginPath();
-  for(let x=-L;x<-L*.42;x+=L*.13){g.moveTo(x,0);g.lineTo(Math.min(x+L*.07,-L*.42),0)}for(let x=L*.42;x<L;x+=L*.13){g.moveTo(x,0);g.lineTo(Math.min(x+L*.07,L),0)}   // dashes
-  g.moveTo(-L*.34,0);g.lineTo(-9,0);g.lineTo(0,6);g.lineTo(9,0);g.lineTo(L*.34,0);g.stroke();g.restore()}
 function setAcro(on){if(on!==acro||!setAcro.done){try{tiles.deleteCamera(on?dcam:fcam)}catch(e){}tiles.setCamera(on?fcam:dcam);tiles.setResolutionFromRenderer(on?fcam:dcam,renderer);setAcro.done=1}acro=on;pipN=0;labels();$('bAcro').setAttribute('aria-pressed',on);$('bPos').setAttribute('aria-pressed',!on);if(on)altm=false;modeUi();try{localStorage.setItem('dePlayAcro',on?'1':'0')}catch(e){}
   if(on){q.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'));msg('ACRO: no self-levelling. Left stick throttle and yaw, right stick pitch and roll',3500)}else msg('Position: self-levelling, holds height',1800)}
 function modeUi(){$('qmd').textContent=acro?'Acro':altm?'Altitude':'Position';$('bAlt').setAttribute('aria-pressed',!acro&&altm);$('bPos').setAttribute('aria-pressed',!acro&&!altm);$('bAcro').setAttribute('aria-pressed',acro)}
@@ -675,12 +654,11 @@ function frame(){
   const W=innerWidth,H=innerHeight,cam=eye(),pr=pipRect(),hd=((yaw*-1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ag=groundY===null?0:pos.y-groundY;
   if(!spawning&&(!track.length||Math.hypot(...(()=>{const l=toLL(pos.x,pos.z),t=track[track.length-1];return[(l[0]-t[0])*111320,(l[1]-t[1])*111320*Math.cos(l[0]*D2R)]})())>3)){track.push(toLL(pos.x,pos.z));if(track.length>4000)track.splice(0,1000)}
   drone.visible=!acro;sky.position.copy(cam.position);   /* the CX10 is in the gimbal camera's picture, not in the acro camera's (Cameron 20 Dec) */renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();
-  const CLEAN=document.body.classList.contains('clean');MC.style.display=(CLEAN||ahOn)&&deBig?'none':'';   /* the acro HUD has no map window either (Cameron 22 Dec) */   /* HUD off = no second screen either (Cameron 16 Dec 20:21) */
-  if(deBig){cam.aspect=W/H;cam.updateProjectionMatrix();renderer.render(scene,cam);MC.style.clipPath='';if(!CLEAN&&!ahOn&&mapN++%3===0)drawMap(pr,false,hd,ag)}
+  const CLEAN=document.body.classList.contains('clean');MC.style.display=CLEAN&&deBig?'none':'';   /* HUD off = no second screen either (Cameron 16 Dec 20:21) */
+  if(deBig){cam.aspect=W/H;cam.updateProjectionMatrix();renderer.render(scene,cam);MC.style.clipPath='';if(!CLEAN&&mapN++%3===0)drawMap(pr,false,hd,ag)}
   else if(CLEAN){MC.style.clipPath='';drawMap({x:0,y:0,w:W,h:H},true,hd,ag)}
   else{const sa=cam.aspect;cam.aspect=pr.w/pr.h;cam.updateProjectionMatrix();renderer.setScissorTest(true);renderer.setViewport(pr.x,H-pr.y-pr.h,pr.w,pr.h);renderer.setScissor(pr.x,H-pr.y-pr.h,pr.w,pr.h);renderer.render(scene,cam);renderer.setScissorTest(false);cam.aspect=sa;cam.updateProjectionMatrix();applyCams();
     MC.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${pr.x}px ${pr.y}px,${pr.x+pr.w}px ${pr.y}px,${pr.x+pr.w}px ${pr.y+pr.h}px,${pr.x}px ${pr.y+pr.h}px,${pr.x}px ${pr.y}px)`;drawMap({x:0,y:0,w:W,h:H},true,hd,ag)}
-  ahud();
   const pe=$('pip').style;pe.left=pr.x+'px';pe.top=pr.y+'px';pe.width=pr.w+'px';pe.height=pr.h+'px';
   if(REC.arm)recBegin(pr);else if(REC.mr)recFrame(pr,rdt);
   /* ground-station readouts */
@@ -690,7 +668,6 @@ function frame(){
     $('qfs').textContent=spawning?(failed?'No map':'Loading'):landed?'Landed':'Flying';
     if((satT-=el)<=0){satT=4+Math.random()*6;satN=clamp(satN+(Math.random()<.5?-1:1),28,32);$('qgs').innerHTML=satN+'<br>0.6'}
     $('qbt').textContent=Math.round(bat*100)+'%';$('qbu').style.height=Math.round(bat*100)+'%';$('qt').classList.toggle('w30',bat<=.3&&bat>.1);$('qt').classList.toggle('w10',bat<=.1);
-    if(ahOn){$('ahA').textContent='Alt '+Math.round(agl);$('ahS').textContent='⇉ '+Math.round(vel.length()*3.6)+' km/h'}
     TV[0].textContent=Math.round(agl);TV[1].textContent=(landed?0:vy).toFixed(1);TV[2].textContent=[Math.floor(s2/3600),Math.floor(s2/60)%60,s2%60].map(v=>String(v).padStart(2,'0')).join(':');
     TV[3].textContent=Math.round(hdg/D2R)%360;TV[4].textContent=Math.hypot(vel.x,vel.z).toFixed(1);TV[5].textContent=Math.round(Math.hypot(pos.x-home.x,pos.z-home.z));
     const [la,lo]=toLL(pos.x,pos.z),az=((hdg+gPan)/D2R%360+360)%360;
